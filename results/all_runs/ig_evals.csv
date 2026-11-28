@@ -1,0 +1,150 @@
+experiment_dir,train_job,label,mode,eval_seed,episodes,rotation_reward,duration_s,ge_pi,file
+penspin-16831-dagger-20261012,712860,,baseline,42,64,6.9484,2.1125,3,penspin-16831-dagger-20261012/runs/bc_pilot712860_seed42_712870.json
+penspin-16831-dagger-20261012,712872,,baseline,42,64,7.796,1.8594,0,penspin-16831-dagger-20261012/runs/bc_pilot712872_seed42_712874.json
+penspin-16831-dagger-20261012,712872,,baseline,43,64,10.8231,2.1672,1,penspin-16831-dagger-20261012/runs/bc_pilot712872_seed43_712874.json
+penspin-16831-dagger-20261012,712872,,baseline,44,64,9.5149,1.9406,1,penspin-16831-dagger-20261012/runs/bc_pilot712872_seed44_712874.json
+penspin-16831-dagger-20261012,712860,,baseline,42,64,9.375,1.5484,0,penspin-16831-dagger-20261012/runs/dagger_pilot712860_seed42_712870.json
+penspin-16831-dagger-20261012,712872,,baseline,42,64,18.6665,2.9203,2,penspin-16831-dagger-20261012/runs/dagger_pilot712872_seed42_712874.json
+penspin-16831-dagger-20261012,712872,,baseline,43,64,20.1923,3.35,3,penspin-16831-dagger-20261012/runs/dagger_pilot712872_seed43_712874.json
+penspin-16831-dagger-20261012,712872,,baseline,44,64,18.5817,2.9125,3,penspin-16831-dagger-20261012/runs/dagger_pilot712872_seed44_712874.json
+penspin-16831-dagger-resume400-20261012,713051,,baseline,42,64,4.5797,1.4711,0,penspin-16831-dagger-resume400-20261012/runs/bc_pilot713051_seed42_713054.json
+penspin-16831-dagger-resume400-20261012,713051,,baseline,43,64,7.1484,1.9719,0,penspin-16831-dagger-resume400-20261012/runs/bc_pilot713051_seed43_713054.json
+penspin-16831-dagger-resume400-20261012,713051,,baseline,44,64,5.9008,1.5625,0,penspin-16831-dagger-resume400-20261012/runs/bc_pilot713051_seed44_713054.json
+penspin-16831-dagger-resume400-20261012,713051,,baseline,42,64,17.3465,2.9141,3,penspin-16831-dagger-resume400-20261012/runs/dagger_pilot713051_seed42_713054.json
+penspin-16831-dagger-resume400-20261012,713051,,baseline,43,64,21.6119,3.4562,5,penspin-16831-dagger-resume400-20261012/runs/dagger_pilot713051_seed43_713054.json
+penspin-16831-dagger-resume400-20261012,713051,,baseline,44,64,17.1288,2.9109,4,penspin-16831-dagger-resume400-20261012/runs/dagger_pilot713051_seed44_713054.json
+penspin-16831-dagger-scratch-20261012,713473,,baseline,42,64,10.8409,1.8227,0,penspin-16831-dagger-scratch-20261012/runs/dagger_scratch_pilot713473_seed42_713474.json
+penspin-16831-dagger-scratch-20261012,713476,proprio t0 (from-scratch DAgger; round-400 checkpoint used),baseline,42,64,15.4341,2.6813,6,penspin-16831-dagger-scratch-20261012/runs/dagger_scratch_pilot713476_seed42_713477.json
+penspin-16831-dagger-scratch-20261012,713476,proprio t0 (from-scratch DAgger; round-400 checkpoint used),baseline,43,64,17.3869,2.9898,4,penspin-16831-dagger-scratch-20261012/runs/dagger_scratch_pilot713476_seed43_713477.json
+penspin-16831-dagger-scratch-20261012,713476,proprio t0 (from-scratch DAgger; round-400 checkpoint used),baseline,44,64,15.5056,2.5969,6,penspin-16831-dagger-scratch-20261012/runs/dagger_scratch_pilot713476_seed44_713477.json
+penspin-student-falign-20261029,777476,f v3 student (first f),baseline,42,64,25.1244,3.5375,13,penspin-student-falign-20261029/runs/objpose_proprio_tactile_ends_est_pilot777476_seed42_777477.json
+penspin-student-falign-20261029,777476,f v3 student (first f),baseline,43,64,27.2801,3.9187,7,penspin-student-falign-20261029/runs/objpose_proprio_tactile_ends_est_pilot777476_seed43_777477.json
+penspin-student-falign-20261029,777476,f v3 student (first f),baseline,44,64,22.4226,3.4578,8,penspin-student-falign-20261029/runs/objpose_proprio_tactile_ends_est_pilot777476_seed44_777477.json
+penspin-student-fv5-20261106,803318,f v5 t0,baseline,42,64,24.0672,3.4563,10,penspin-student-fv5-20261106/runs/objpose_proprio_tactile_ends_est_pilot803318_seed42_803319.json
+penspin-student-fv5-20261106,803318,f v5 t0,baseline,43,64,26.0529,3.7242,10,penspin-student-fv5-20261106/runs/objpose_proprio_tactile_ends_est_pilot803318_seed43_803319.json
+penspin-student-fv5-20261106,803318,f v5 t0,baseline,44,64,21.6547,3.1937,7,penspin-student-fv5-20261106/runs/objpose_proprio_tactile_ends_est_pilot803318_seed44_803319.json
+penspin-student-fv5-20261106,803320,f v5 t1,baseline,42,64,24.2622,3.507,12,penspin-student-fv5-20261106/runs/objpose_proprio_tactile_ends_est_pilot803320_seed42_803321.json
+penspin-student-fv5-20261106,803320,f v5 t1,baseline,43,64,29.3454,4.0797,17,penspin-student-fv5-20261106/runs/objpose_proprio_tactile_ends_est_pilot803320_seed43_803321.json
+penspin-student-fv5-20261106,803320,f v5 t1,baseline,44,64,25.186,3.6172,12,penspin-student-fv5-20261106/runs/objpose_proprio_tactile_ends_est_pilot803320_seed44_803321.json
+penspin-student-fv5-20261106,803322,f v5 t2,baseline,42,64,24.6546,3.4039,13,penspin-student-fv5-20261106/runs/objpose_proprio_tactile_ends_est_pilot803322_seed42_803323.json
+penspin-student-fv5-20261106,803322,f v5 t2,baseline,43,64,26.3526,3.582,13,penspin-student-fv5-20261106/runs/objpose_proprio_tactile_ends_est_pilot803322_seed43_803323.json
+penspin-student-fv5-20261106,803322,f v5 t2,baseline,44,64,20.6669,2.9445,4,penspin-student-fv5-20261106/runs/objpose_proprio_tactile_ends_est_pilot803322_seed44_803323.json
+penspin-student-mjalign-20261107,807066,f_M (MuJoCo-aligned) t0,baseline,42,64,26.6135,3.7391,16,penspin-student-mjalign-20261107/runs/objpose_proprio_tactile_ends_est_pilot807066_seed42_807067.json
+penspin-student-mjalign-20261107,807066,f_M (MuJoCo-aligned) t0,baseline,43,64,29.3228,4.0312,19,penspin-student-mjalign-20261107/runs/objpose_proprio_tactile_ends_est_pilot807066_seed43_807067.json
+penspin-student-mjalign-20261107,807066,f_M (MuJoCo-aligned) t0,baseline,44,64,26.1824,3.6078,18,penspin-student-mjalign-20261107/runs/objpose_proprio_tactile_ends_est_pilot807066_seed44_807067.json
+penspin-student-mjalign-20261107,807068,f_M t1,baseline,42,64,22.5639,3.3133,13,penspin-student-mjalign-20261107/runs/objpose_proprio_tactile_ends_est_pilot807068_seed42_807069.json
+penspin-student-mjalign-20261107,807068,f_M t1,baseline,43,64,28.2475,3.932,18,penspin-student-mjalign-20261107/runs/objpose_proprio_tactile_ends_est_pilot807068_seed43_807069.json
+penspin-student-mjalign-20261107,807068,f_M t1,baseline,44,64,26.7703,3.6547,20,penspin-student-mjalign-20261107/runs/objpose_proprio_tactile_ends_est_pilot807068_seed44_807069.json
+penspin-student-mjalign-20261107,807070,f_M t2,baseline,42,64,27.2622,3.757,20,penspin-student-mjalign-20261107/runs/objpose_proprio_tactile_ends_est_pilot807070_seed42_807071.json
+penspin-student-mjalign-20261107,807070,f_M t2,baseline,43,64,27.2156,3.6148,17,penspin-student-mjalign-20261107/runs/objpose_proprio_tactile_ends_est_pilot807070_seed43_807071.json
+penspin-student-mjalign-20261107,807070,f_M t2,baseline,44,64,23.755,3.35,20,penspin-student-mjalign-20261107/runs/objpose_proprio_tactile_ends_est_pilot807070_seed44_807071.json
+penspin-student-mjalign-20261107,807072,calib_M (MuJoCo-calibrated) t0,baseline,42,64,38.1437,5.0531,27,penspin-student-mjalign-20261107/runs/objpose_proprio_tactile_ends_est_pilot807072_seed42_807073.json
+penspin-student-mjalign-20261107,807072,calib_M (MuJoCo-calibrated) t0,baseline,43,64,50.7097,6.5687,32,penspin-student-mjalign-20261107/runs/objpose_proprio_tactile_ends_est_pilot807072_seed43_807073.json
+penspin-student-mjalign-20261107,807072,calib_M (MuJoCo-calibrated) t0,baseline,44,64,41.2026,5.2719,32,penspin-student-mjalign-20261107/runs/objpose_proprio_tactile_ends_est_pilot807072_seed44_807073.json
+penspin-student-mjalign-20261107,807074,calib_M t1,baseline,42,64,34.0103,4.4539,25,penspin-student-mjalign-20261107/runs/objpose_proprio_tactile_ends_est_pilot807074_seed42_807075.json
+penspin-student-mjalign-20261107,807074,calib_M t1,baseline,43,64,38.8244,5.1039,28,penspin-student-mjalign-20261107/runs/objpose_proprio_tactile_ends_est_pilot807074_seed43_807075.json
+penspin-student-mjalign-20261107,807074,calib_M t1,baseline,44,64,34.7512,4.5125,29,penspin-student-mjalign-20261107/runs/objpose_proprio_tactile_ends_est_pilot807074_seed44_807075.json
+penspin-student-mjalign-20261107,807076,calib_M t2,baseline,42,64,36.1618,4.7477,26,penspin-student-mjalign-20261107/runs/objpose_proprio_tactile_ends_est_pilot807076_seed42_807077.json
+penspin-student-mjalign-20261107,807076,calib_M t2,baseline,43,64,44.0751,5.5367,30,penspin-student-mjalign-20261107/runs/objpose_proprio_tactile_ends_est_pilot807076_seed43_807077.json
+penspin-student-mjalign-20261107,807076,calib_M t2,baseline,44,64,47.0655,6.0211,33,penspin-student-mjalign-20261107/runs/objpose_proprio_tactile_ends_est_pilot807076_seed44_807077.json
+penspin-student-objpose-dagger-20261022,754013,,baseline,42,64,9.0059,2.1805,0,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_ends_est_pilot754013_seed42_754031.json
+penspin-student-objpose-dagger-20261022,754033,,baseline,42,64,12.4722,2.2578,2,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_ends_est_pilot754033_seed42_755325.json
+penspin-student-objpose-dagger-20261022,754033,,baseline,43,64,16.3614,2.7687,0,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_ends_est_pilot754033_seed43_755325.json
+penspin-student-objpose-dagger-20261022,754033,,baseline,44,64,14.7408,2.5305,3,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_ends_est_pilot754033_seed44_755325.json
+penspin-student-objpose-dagger-20261022,754045,A true pen pose t0,baseline,42,64,31.1864,4.2023,20,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_ends_gt_pilot754045_seed42_755336.json
+penspin-student-objpose-dagger-20261022,754045,A true pen pose t0,baseline,43,64,35.9545,4.9047,23,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_ends_gt_pilot754045_seed43_755336.json
+penspin-student-objpose-dagger-20261022,754045,A true pen pose t0,baseline,44,64,34.604,4.5836,26,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_ends_gt_pilot754045_seed44_755336.json
+penspin-student-objpose-dagger-20261022,755392,,baseline,42,64,29.3457,3.8031,21,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_ends_gt_pilot755392_seed42_755393.json
+penspin-student-objpose-dagger-20261022,755392,,baseline,43,64,36.7221,4.8227,21,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_ends_gt_pilot755392_seed43_755393.json
+penspin-student-objpose-dagger-20261022,755392,,baseline,44,64,31.9466,4.1258,22,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_ends_gt_pilot755392_seed44_755393.json
+penspin-student-objpose-dagger-20261022,755394,,baseline,42,64,28.7166,3.9547,15,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_ends_gt_pilot755394_seed42_755395.json
+penspin-student-objpose-dagger-20261022,755394,,baseline,43,64,37.5942,5.0547,23,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_ends_gt_pilot755394_seed43_755395.json
+penspin-student-objpose-dagger-20261022,755394,,baseline,44,64,33.0677,4.4242,23,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_ends_gt_pilot755394_seed44_755395.json
+penspin-student-objpose-dagger-20261022,755396,,baseline,42,64,23.7659,3.2477,13,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_ends_gt_pilot755396_seed42_755397.json
+penspin-student-objpose-dagger-20261022,755396,,baseline,43,64,31.9747,4.4203,23,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_ends_gt_pilot755396_seed43_755397.json
+penspin-student-objpose-dagger-20261022,755396,,baseline,44,64,27.6646,3.8648,19,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_ends_gt_pilot755396_seed44_755397.json
+penspin-student-objpose-dagger-20261022,772987,A true pen pose t1,baseline,42,64,27.4087,3.8016,19,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_ends_gt_pilot772987_seed42_772988.json
+penspin-student-objpose-dagger-20261022,772987,A true pen pose t1,baseline,43,64,46.3022,6.0703,34,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_ends_gt_pilot772987_seed43_772988.json
+penspin-student-objpose-dagger-20261022,772987,A true pen pose t1,baseline,44,64,37.4942,4.9141,25,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_ends_gt_pilot772987_seed44_772988.json
+penspin-student-objpose-dagger-20261022,772989,A true pen pose t2,baseline,42,64,29.6077,4.0391,15,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_ends_gt_pilot772989_seed42_772990.json
+penspin-student-objpose-dagger-20261022,772989,A true pen pose t2,baseline,43,64,40.966,5.3937,26,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_ends_gt_pilot772989_seed43_772990.json
+penspin-student-objpose-dagger-20261022,772989,A true pen pose t2,baseline,44,64,34.1534,4.5437,23,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_ends_gt_pilot772989_seed44_772990.json
+penspin-student-objpose-dagger-20261022,765803,equal-capacity no-tactile control,baseline,42,64,12.1895,2.2289,5,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_extra_ends_est_pilot765803_seed42_765804.json
+penspin-student-objpose-dagger-20261022,765803,equal-capacity no-tactile control,baseline,43,64,17.8563,2.9469,6,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_extra_ends_est_pilot765803_seed43_765804.json
+penspin-student-objpose-dagger-20261022,765803,equal-capacity no-tactile control,baseline,44,64,13.6417,2.4641,3,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_extra_ends_est_pilot765803_seed44_765804.json
+penspin-student-objpose-dagger-20261022,867247,proprio t1,baseline,42,64,11.4581,2.3625,2,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_pilot867247_seed42_907803.json
+penspin-student-objpose-dagger-20261022,867247,proprio t1,baseline,43,64,14.3828,2.6133,1,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_pilot867247_seed43_907803.json
+penspin-student-objpose-dagger-20261022,867247,proprio t1,baseline,44,64,12.5531,2.3805,2,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_pilot867247_seed44_907803.json
+penspin-student-objpose-dagger-20261022,776979,"privileged student, drop angular velocity",baseline,42,64,119.792,13.3367,47,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_priv_gt_no_angvel_pilot776979_seed42_776980.json
+penspin-student-objpose-dagger-20261022,776979,"privileged student, drop angular velocity",baseline,43,64,140.2671,15.4805,53,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_priv_gt_no_angvel_pilot776979_seed43_776980.json
+penspin-student-objpose-dagger-20261022,776979,"privileged student, drop angular velocity",baseline,44,64,104.7128,11.6461,39,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_priv_gt_no_angvel_pilot776979_seed44_776980.json
+penspin-student-objpose-dagger-20261022,776985,"privileged student, drop contact",baseline,42,64,116.0604,12.9867,44,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_priv_gt_no_contact_pilot776985_seed42_776986.json
+penspin-student-objpose-dagger-20261022,776985,"privileged student, drop contact",baseline,43,64,145.2609,15.9578,51,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_priv_gt_no_contact_pilot776985_seed43_776986.json
+penspin-student-objpose-dagger-20261022,776985,"privileged student, drop contact",baseline,44,64,113.9517,12.5516,42,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_priv_gt_no_contact_pilot776985_seed44_776986.json
+penspin-student-objpose-dagger-20261022,776983,"privileged student, drop fingertip pos",baseline,42,64,119.2804,13.1867,47,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_priv_gt_no_ftpos_pilot776983_seed42_776984.json
+penspin-student-objpose-dagger-20261022,776983,"privileged student, drop fingertip pos",baseline,43,64,143.6266,15.8164,53,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_priv_gt_no_ftpos_pilot776983_seed43_776984.json
+penspin-student-objpose-dagger-20261022,776983,"privileged student, drop fingertip pos",baseline,44,64,109.3338,12.0461,43,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_priv_gt_no_ftpos_pilot776983_seed44_776984.json
+penspin-student-objpose-dagger-20261022,776539,,baseline,42,64,13.6279,4.1234,0,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_priv_gt_no_objpose_pilot776539_seed42_776540.json
+penspin-student-objpose-dagger-20261022,776977,"privileged student, drop object pose",baseline,42,64,122.0122,13.5016,48,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_priv_gt_no_objpose_pilot776977_seed42_776978.json
+penspin-student-objpose-dagger-20261022,776977,"privileged student, drop object pose",baseline,43,64,145.5018,15.993,55,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_priv_gt_no_objpose_pilot776977_seed43_776978.json
+penspin-student-objpose-dagger-20261022,776977,"privileged student, drop object pose",baseline,44,64,116.4079,12.7797,45,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_priv_gt_no_objpose_pilot776977_seed44_776978.json
+penspin-student-objpose-dagger-20261022,776537,,baseline,42,64,14.9656,3.1937,2,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_priv_gt_no_pc_pilot776537_seed42_776538.json
+penspin-student-objpose-dagger-20261022,776987,"privileged student, drop point cloud",baseline,42,64,112.1249,12.4883,45,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_priv_gt_no_pc_pilot776987_seed42_776988.json
+penspin-student-objpose-dagger-20261022,776987,"privileged student, drop point cloud",baseline,43,64,142.0736,15.7391,54,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_priv_gt_no_pc_pilot776987_seed43_776988.json
+penspin-student-objpose-dagger-20261022,776987,"privileged student, drop point cloud",baseline,44,64,111.1898,12.357,43,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_priv_gt_no_pc_pilot776987_seed44_776988.json
+penspin-student-objpose-dagger-20261022,776981,"privileged student, drop physics params",baseline,42,64,120.1722,13.4539,49,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_priv_gt_no_phys_pilot776981_seed42_776982.json
+penspin-student-objpose-dagger-20261022,776981,"privileged student, drop physics params",baseline,43,64,140.4325,15.5453,53,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_priv_gt_no_phys_pilot776981_seed43_776982.json
+penspin-student-objpose-dagger-20261022,776981,"privileged student, drop physics params",baseline,44,64,120.7748,13.3023,44,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_priv_gt_no_phys_pilot776981_seed44_776982.json
+penspin-student-objpose-dagger-20261022,774485,,baseline,42,64,10.845,2.5312,0,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_priv_gt_pilot774485_seed42_774486.json
+penspin-student-objpose-dagger-20261022,774499,privileged-input student (upper bound),baseline,42,64,120.3305,13.293,46,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_priv_gt_pilot774499_seed42_774500.json
+penspin-student-objpose-dagger-20261022,774499,privileged-input student (upper bound),baseline,43,64,139.1395,15.3539,53,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_priv_gt_pilot774499_seed43_774500.json
+penspin-student-objpose-dagger-20261022,774499,privileged-input student (upper bound),baseline,44,64,106.8651,11.8172,41,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_priv_gt_pilot774499_seed44_774500.json
+penspin-student-objpose-dagger-20261022,758850,B+tactile (raw contact) t0,baseline,42,64,41.375,5.307,23,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_tactile_ends_est_pilot758850_seed42_758851.json
+penspin-student-objpose-dagger-20261022,758850,B+tactile (raw contact) t0,baseline,43,64,47.3428,5.9086,32,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_tactile_ends_est_pilot758850_seed43_758851.json
+penspin-student-objpose-dagger-20261022,758850,B+tactile (raw contact) t0,baseline,44,64,42.9051,5.4539,24,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_tactile_ends_est_pilot758850_seed44_758851.json
+penspin-student-objpose-dagger-20261022,772991,B+tactile (raw contact) t1,baseline,42,64,40.4849,5.2406,27,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_tactile_ends_est_pilot772991_seed42_772992.json
+penspin-student-objpose-dagger-20261022,772991,B+tactile (raw contact) t1,baseline,43,64,47.3742,5.9164,32,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_tactile_ends_est_pilot772991_seed43_772992.json
+penspin-student-objpose-dagger-20261022,772991,B+tactile (raw contact) t1,baseline,44,64,45.3865,5.7445,26,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_tactile_ends_est_pilot772991_seed44_772992.json
+penspin-student-objpose-dagger-20261022,772994,B+tactile (raw contact) t2,baseline,42,64,40.6052,5.4852,26,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_tactile_ends_est_pilot772994_seed42_772995.json
+penspin-student-objpose-dagger-20261022,772994,B+tactile (raw contact) t2,baseline,43,64,47.8398,6.2555,33,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_tactile_ends_est_pilot772994_seed43_772995.json
+penspin-student-objpose-dagger-20261022,772994,B+tactile (raw contact) t2,baseline,44,64,32.4817,4.268,22,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_tactile_ends_est_pilot772994_seed44_772995.json
+penspin-student-objpose-dagger-20261022,774501,B+tactile t0 continued to round 1200,baseline,42,64,40.2755,5.2758,23,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_tactile_ends_est_pilot774501_seed42_774504.json
+penspin-student-objpose-dagger-20261022,774501,B+tactile t0 continued to round 1200,baseline,43,64,51.009,6.6461,28,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_tactile_ends_est_pilot774501_seed43_774504.json
+penspin-student-objpose-dagger-20261022,774501,B+tactile t0 continued to round 1200,baseline,44,64,41.9239,5.5664,31,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_tactile_ends_est_pilot774501_seed44_774504.json
+penspin-student-objpose-dagger-20261022,765801,B+tactile stop-gradient control,baseline,42,64,26.9531,3.718,13,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_tactile_ends_est_sg_pilot765801_seed42_765802.json
+penspin-student-objpose-dagger-20261022,765801,B+tactile stop-gradient control,baseline,43,64,27.2192,3.9094,15,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_tactile_ends_est_sg_pilot765801_seed43_765802.json
+penspin-student-objpose-dagger-20261022,765801,B+tactile stop-gradient control,baseline,44,64,20.5662,3.0852,11,penspin-student-objpose-dagger-20261022/runs/objpose_proprio_tactile_ends_est_sg_pilot765801_seed44_765802.json
+penspin-student-officialtips-dagger-v2-20261016,728008,,baseline,42,64,6.1832,1.6336,0,penspin-student-officialtips-dagger-v2-20261016/runs/dagger_officialtips_pilot728008_seed42_728017.json
+penspin-student-officialtips-dagger-v2-20261016,728018,,baseline,42,64,16.2971,2.4273,9,penspin-student-officialtips-dagger-v2-20261016/runs/dagger_officialtips_pilot728018_seed42_728019.json
+penspin-student-officialtips-dagger-v2-20261016,728018,,baseline,43,64,20.0999,3.0164,6,penspin-student-officialtips-dagger-v2-20261016/runs/dagger_officialtips_pilot728018_seed43_728019.json
+penspin-student-officialtips-dagger-v2-20261016,728018,,baseline,44,64,13.2856,2.1641,3,penspin-student-officialtips-dagger-v2-20261016/runs/dagger_officialtips_pilot728018_seed44_728019.json
+penspin-student-penlen-20261031,783805,f v4 t0,baseline,42,64,22.959,3.2672,14,penspin-student-penlen-20261031/runs/objpose_proprio_tactile_ends_est_pilot783805_seed42_783807.json
+penspin-student-penlen-20261031,783805,f v4 t0,baseline,43,64,30.1485,4.1664,20,penspin-student-penlen-20261031/runs/objpose_proprio_tactile_ends_est_pilot783805_seed43_783807.json
+penspin-student-penlen-20261031,783805,f v4 t0,baseline,44,64,23.1861,3.5602,14,penspin-student-penlen-20261031/runs/objpose_proprio_tactile_ends_est_pilot783805_seed44_783807.json
+penspin-student-penlen-20261031,783806,calibration v4 t0,baseline,42,64,27.4952,3.7078,17,penspin-student-penlen-20261031/runs/objpose_proprio_tactile_ends_est_pilot783806_seed42_783808.json
+penspin-student-penlen-20261031,783806,calibration v4 t0,baseline,43,64,35.0168,4.5781,28,penspin-student-penlen-20261031/runs/objpose_proprio_tactile_ends_est_pilot783806_seed43_783808.json
+penspin-student-penlen-20261031,783806,calibration v4 t0,baseline,44,64,31.1917,4.1156,20,penspin-student-penlen-20261031/runs/objpose_proprio_tactile_ends_est_pilot783806_seed44_783808.json
+penspin-student-penlen-20261031,789400,f v4 t1,baseline,42,64,25.831,3.6617,17,penspin-student-penlen-20261031/runs/objpose_proprio_tactile_ends_est_pilot789400_seed42_789401.json
+penspin-student-penlen-20261031,789400,f v4 t1,baseline,43,64,27.3036,3.9,16,penspin-student-penlen-20261031/runs/objpose_proprio_tactile_ends_est_pilot789400_seed43_789401.json
+penspin-student-penlen-20261031,789400,f v4 t1,baseline,44,64,25.4288,3.5742,19,penspin-student-penlen-20261031/runs/objpose_proprio_tactile_ends_est_pilot789400_seed44_789401.json
+penspin-student-penlen-20261031,789402,calibration v4 t1,baseline,42,64,36.0792,4.793,28,penspin-student-penlen-20261031/runs/objpose_proprio_tactile_ends_est_pilot789402_seed42_789403.json
+penspin-student-penlen-20261031,789402,calibration v4 t1,baseline,43,64,41.978,5.5445,37,penspin-student-penlen-20261031/runs/objpose_proprio_tactile_ends_est_pilot789402_seed43_789403.json
+penspin-student-penlen-20261031,789402,calibration v4 t1,baseline,44,64,31.0187,4.1805,25,penspin-student-penlen-20261031/runs/objpose_proprio_tactile_ends_est_pilot789402_seed44_789403.json
+penspin-student-penlen-20261031,789404,contact randomization t1,baseline,42,64,24.2669,3.4086,11,penspin-student-penlen-20261031/runs/objpose_proprio_tactile_ends_est_pilot789404_seed42_789405.json
+penspin-student-penlen-20261031,789404,contact randomization t1,baseline,43,64,30.5641,4.3656,18,penspin-student-penlen-20261031/runs/objpose_proprio_tactile_ends_est_pilot789404_seed43_789405.json
+penspin-student-penlen-20261031,789404,contact randomization t1,baseline,44,64,21.5181,3.1984,12,penspin-student-penlen-20261031/runs/objpose_proprio_tactile_ends_est_pilot789404_seed44_789405.json
+penspin-student-penlen-20261031,789406,f v4 t2,baseline,42,64,22.1617,3.1992,6,penspin-student-penlen-20261031/runs/objpose_proprio_tactile_ends_est_pilot789406_seed42_789407.json
+penspin-student-penlen-20261031,789406,f v4 t2,baseline,43,64,29.3174,4.0586,14,penspin-student-penlen-20261031/runs/objpose_proprio_tactile_ends_est_pilot789406_seed43_789407.json
+penspin-student-penlen-20261031,789406,f v4 t2,baseline,44,64,24.545,3.5141,11,penspin-student-penlen-20261031/runs/objpose_proprio_tactile_ends_est_pilot789406_seed44_789407.json
+penspin-student-penlen-20261031,789408,calibration v4 t2,baseline,42,64,36.7376,4.7664,28,penspin-student-penlen-20261031/runs/objpose_proprio_tactile_ends_est_pilot789408_seed42_789409.json
+penspin-student-penlen-20261031,789408,calibration v4 t2,baseline,43,64,38.4141,5.0117,28,penspin-student-penlen-20261031/runs/objpose_proprio_tactile_ends_est_pilot789408_seed43_789409.json
+penspin-student-penlen-20261031,789408,calibration v4 t2,baseline,44,64,40.3243,5.207,25,penspin-student-penlen-20261031/runs/objpose_proprio_tactile_ends_est_pilot789408_seed44_789409.json
+penspin-student-penlen-20261031,789410,contact randomization t2,baseline,42,64,24.9273,3.5508,12,penspin-student-penlen-20261031/runs/objpose_proprio_tactile_ends_est_pilot789410_seed42_789412.json
+penspin-student-penlen-20261031,789410,contact randomization t2,baseline,43,64,29.5049,4.2125,22,penspin-student-penlen-20261031/runs/objpose_proprio_tactile_ends_est_pilot789410_seed43_789412.json
+penspin-student-penlen-20261031,789410,contact randomization t2,baseline,44,64,27.0855,3.8117,17,penspin-student-penlen-20261031/runs/objpose_proprio_tactile_ends_est_pilot789410_seed44_789412.json
+penspin-student-tacbase-20261029,778931,contact randomization t0,baseline,42,64,23.787,3.3328,10,penspin-student-tacbase-20261029/runs/objpose_proprio_tactile_ends_est_pilot778931_seed42_778932.json
+penspin-student-tacbase-20261029,778931,contact randomization t0,baseline,43,64,29.2457,4.1672,19,penspin-student-tacbase-20261029/runs/objpose_proprio_tactile_ends_est_pilot778931_seed43_778932.json
+penspin-student-tacbase-20261029,778931,contact randomization t0,baseline,44,64,24.0722,3.4977,14,penspin-student-tacbase-20261029/runs/objpose_proprio_tactile_ends_est_pilot778931_seed44_778932.json
+penspin-student-tacbase-20261029,778935,calibration v3 t0,baseline,42,64,29.436,4.0422,20,penspin-student-tacbase-20261029/runs/objpose_proprio_tactile_ends_est_pilot778935_seed42_778937.json
+penspin-student-tacbase-20261029,778935,calibration v3 t0,baseline,43,64,32.9008,4.5664,24,penspin-student-tacbase-20261029/runs/objpose_proprio_tactile_ends_est_pilot778935_seed43_778937.json
+penspin-student-tacbase-20261029,778935,calibration v3 t0,baseline,44,64,30.0622,4.0844,21,penspin-student-tacbase-20261029/runs/objpose_proprio_tactile_ends_est_pilot778935_seed44_778937.json

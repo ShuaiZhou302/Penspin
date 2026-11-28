@@ -10,14 +10,15 @@ Building on [PenSpin](https://github.com/HaozhiQi/penspin), we train a student p
 
 Core idea: use a small number of paired replays to learn a model f that maps IG contact signals to the target simulator's contact signals, then re-distill the student in IG with the aligned tactile input. This changes only the student's observations, not the dynamics.
 
-## 2. Main findings (as of 2026-11-11)
+## 2. Main findings (as of 2026-11-21)
 
 1. **Effective at the sensor level:** On SuperDex, f raises the micro F1 of IG→SDX contact from 0.64 to 0.83 (teacher states), and to 0.74–0.78 on student states; simple threshold/delay calibration only reaches 0.69.
 2. **No improvement in transfer at the policy level:** On SuperDex at μ=1, all four tactile students (raw contact, randomization, calibration, f) fall within 15.7–17.1 and cannot be separated across 3 training seeds. They all score above the proprioception-only student (11.7), showing that touch itself helps, but the alignment quality does not show up.
 3. **Alignment depends on privileged pairs:** f must be trained on per-step resync (state-matched, requires privileged state) pairs; when trained on deployable open-loop pairs, F1 is only 0.11–0.50, worse than no alignment.
 4. **High F1 does not mean accurate timing:** f has high F1, but misses 55–60% of SDX contact onsets, and is on average 15–33 ms late.
 5. **The SuperDex dynamics gap is large, and the default 5 ms step has not converged:** The teacher with privileged state drops from 136 in IG to 49; when each physics step is split finer, teacher reward keeps falling (10/20/40 substeps: 47→29→13).
-6. **MuJoCo as the second target (default parameters, substep count converged):** The teacher retains 97.7. Students largely keep their IG ranking; the contact gap itself is much smaller (no-alignment F1 0.79, f_M 0.85). Students aligned specifically to MuJoCo are still training; **results pending**.
+6. **MuJoCo as the second target (default parameters, substep count converged):** The teacher retains 97.7. Students largely keep their IG ranking; the contact gap itself is much smaller (no-alignment F1 0.79, f_M 0.85). The student aligned specifically to MuJoCo (f_M, 400 DAgger rounds like every other student) scores 29.9±1.9, inseparable from raw contact (30.2±1.5), calib_M (30.2±0.3) and randomization (27.7±0.9), so by the pre-fixed rule: on both targets, alignment did not improve the policy.
+7. **PenSpin-style fine-tuning cannot be run as in the paper on either target:** open-loop replays reach 2π in 0/119 attempts on both SuperDex and MuJoCo. Relaxed variants (BC on closed-loop oracle demos in SuperDex, π filter in MuJoCo) lower the reward at every budget.
 
 ### Key numbers
 
@@ -31,6 +32,8 @@ Core idea: use a small number of paired replays to learn a model f that maps IG 
 | Contact randomization | 26.1±0.9 | 16.6±1.5 | 27.7±0.9 |
 | f v4 (aligned to SDX) | 25.7±0.5 | 15.9±1.6 | 26.9±1.1 |
 | f v5 (+ f-student pairs) | 24.7±1.4 | 15.3±0.8 | 24.0±0.9 |
+| calib_M (aligned to MuJoCo, round 400) | — | — | 30.2±0.3 |
+| f_M (aligned to MuJoCo, round 400) | — | — | 29.9±1.9 |
 | Proprio only (1 seed) | 14.2 | 11.7 | 15.2 |
 
 Contact micro F1 (excluding the "pen total contact" channel), in the order val (teacher states) / shift (B+tactile student states) / shift_p (proprioception-only student states):
@@ -46,6 +49,9 @@ More results and the decision rule for each step are in `docs/design/`.
 ## 3. Repository structure
 
 ```
+results/all_runs/      every training run (with per-round loss curves), every evaluation (IG / SuperDex / MuJoCo), every f fit and fine-tuning run as CSV tables (see its README)
+models/students/       final weights of every student in the main tables (~3 MB each)
+docs/METRICS.md        definition and reading of every metric and loss
 docs/
   proposal/            2-page proposal (tex + pdf), references, pipeline figure
   design/              design + pre-fixed decision rules + results for each experiment (chronological)

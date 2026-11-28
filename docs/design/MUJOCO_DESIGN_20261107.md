@@ -1,6 +1,6 @@
 # MuJoCo as the second target simulator (2026-11-07)
 
-Status: design fixed (written before seeing the full MuJoCo results); results are in Section 5.
+Status: design fixed (written before seeing the full MuJoCo results); results are in Section 5 (complete as of 2026-11-21).
 
 ## 1. Decision and motivation
 
@@ -126,9 +126,76 @@ Contact micro F1 (excluding the pen total contact channel):
 
 f_M is about 0.05 above no alignment, whereas in SuperDex f is about 0.19 above. So in M, the contact gap that alignment can correct is itself much smaller.
 
-### 5.4 M-aligned students (in progress)
+### 5.4 M-aligned students
 
 - **Repo:** `penspin-student-mjalign-20261107`, branch mj, commit 7140f67, manifest 328fab3e.
 - **Port test:** f 0/203,776 mismatches, calibration 0.
 - **Jobs:** f_M training 807066/807068/807070 (IG evaluation 807067/807069/807071); calib_M training 807072/807074/807076 (IG evaluation 807073/807075/807077).
-- **Follow-up:** `mj_auto.sh` waits for training to finish, then runs 18 zero-shot evaluations under M and writes `MJ_AUTO.DONE` or `MJ_AUTO.FAILED`.
+- **Follow-up:** `mj_auto.sh` ran the 18 zero-shot evaluations under M. Two of them (f_M training seeds 1 and 2, eval seed 44) were killed before writing results; on 2026-11-21 they were re-run with the same commands and frozen code (`CODE_SHA256` check passed), so every group has 9/9 evaluations.
+
+Results (μ=1.0, rotation reward, mean±sd across 3 training seeds; `results/mujoco_aligned_students_20261121.json`):
+
+| Student | IG | MuJoCo M | M duration | M ≥π / 576 |
+|---|---|---|---|---|
+| B+tactile (raw contact) | 42.9±2.3 | 30.2±1.5 | 3.82 s | 139 |
+| calib_M | 40.5±4.1 | 29.4±5.4 | 3.83 s | 169 |
+| rand | 26.1±0.9 | 27.7±0.9 | 3.68 s | 137 |
+| **f_M** | 26.4±0.8 | **27.7±0.6** | 3.59 s | 126 |
+| Proprio (1 seed) | 14.2 | 15.2 | 2.64 s | 3 / 192 |
+
+**Decision rule (Section 4):**
+
+| Comparison | d | 2·SE | Reading |
+|---|---|---|---|
+| f_M − B+tactile | −2.50 | 1.89 | **f_M lower** |
+| f_M − calib_M | −1.75 | 6.34 | inseparable |
+| f_M − rand | −0.02 | 1.31 | inseparable |
+
+**Correction (2026-11-27): training length was not matched.** The f_M and calib_M students were trained for 2,401 DAgger rounds (59.0M labels), because their submission did not set `CONTINUE_ITERS=400` and the script default (2,401) applied; every other student uses 400 rounds (9.8M labels). The table above and the IG column use their round-2,401 checkpoints. Re-evaluated at their saved **round-400** checkpoints (same MuJoCo commands, `results/mujoco_aligned_students_r400_20261127.json`):
+
+| Student (400 rounds) | MuJoCo M |
+|---|---|
+| B+tactile (raw contact) | 30.2±1.5 |
+| calib_M | 30.2±0.3 |
+| rand | 27.7±0.9 |
+| **f_M** | **29.9±1.9** |
+
+| Comparison (400 rounds) | d | 2·SE | Reading |
+|---|---|---|---|
+| f_M − B+tactile | −0.26 | 2.83 | inseparable |
+| f_M − calib_M | −0.27 | 2.25 | inseparable |
+| f_M − rand | +2.22 | 2.47 | inseparable |
+
+With matched training, f_M is inseparable from all three baselines; the earlier "f_M lower than raw contact" came from the longer training (training 6x longer lowered f_M's MuJoCo reward from 29.9 to 27.7). The round-400 rows are the ones to compare.
+
+By the pre-fixed wording, the conclusion is **"on both targets, alignment did not improve the policy"** (it holds with either checkpoint). In M the f_M student is even below the raw-contact student, mostly because it is already lower in IG (26.4 vs 42.9). Physics metrics of the M-aligned students (reported, not gates): max penetration 6.21 mm (f_M) / 5.64 mm (calib_M), max joint-limit excess 1.9e-3 / 1.5e-3 rad, all values finite.
+
+### 5.5 Offline onset timing on M (2026-11-21)
+
+Same method as SuperDex E2b (`tools_e2_onset_M.py` is the SuperDex script with only the model paths and splits swapped; window ±5 steps, 250 ms). Results in `results/mujoco_onset_timing_20261121.json`.
+
+| Method | Match rate (val / shift / shift_p) | Mean \|Δt\| ms | Mean delay ms | Extra predicted onsets per true onset |
+|---|---|---|---|---|
+| No alignment | 0.52 / 0.60 / 0.60 | 65–77 | −4 to +5 | 0.27–0.36 |
+| calib_M | 0.50 / 0.58 / 0.58 | 65–78 | −11 to +2 | 0.22–0.34 |
+| f_M | 0.46 / 0.50 / 0.49 | 62–64 | +16 to +27 | 0.07–0.14 |
+
+The same pattern as on SuperDex: f_M's higher F1 comes from suppressing false onsets, while it matches fewer true onsets than no alignment and fires 16–27 ms late.
+
+### 5.6 PenSpin-style fine-tuning on M (2026-11-21)
+
+**Open-loop replay** (`tools/collect_replays_mj.py` = SuperDex `collect_replays.py` with the same two swaps as `closed_loop_mj.py`): on the same 119 teacher-pool attempts (seeds 100/101), replays last 49 steps on average (IG 305). 5/119 reach π and **0/119 reach 2π** (IG 90 and 88). With the official 2π filter, budgets 10/25/50/100 give 0 demos, as on SuperDex (`results/mujoco_openloop_replays_20261121.json`).
+
+**Relaxed variant (π filter, user decision 2026-11-21):** demos 0/1/2/5 at budgets 10/25/50/100.
+- Demos are recorded by `tools/collect_replay_demos_mj.py`: open-loop replay of the record's targets, storing the student's inputs from the MuJoCo state and the replayed oracle action (collect_oracle.py format). Its rotations match `collect_replays_mj.py` exactly (max difference 0).
+- Fine-tuning: `finetune_student.py` unchanged (copied from SuperDex), base = proprio student 713476 iter 400, budgets 25/50/100 × fine-tuning seeds 0–2.
+- Evaluation: MuJoCo M zero-shot, eval seeds 42–44 × 64 (`results/mujoco_finetune_20261121.json`).
+
+| Budget | Demos | Rotation reward | Duration | ≥2π / 576 |
+|---|---|---|---|---|
+| Base (no fine-tuning) | — | 15.2 | 2.64 s | — |
+| 25 | 1 | 3.6±0.7 | 1.24 s | 0 |
+| 50 | 2 | 2.8±0.8 | 1.45 s | 0 |
+| 100 | 5 | 7.7±1.0 | 1.56 s | 0 |
+
+Fine-tuning on 1–5 relaxed demos makes the policy worse at every budget, as on SuperDex (11.7 → 4.6–5.0).

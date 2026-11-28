@@ -1,0 +1,3 @@
+round,train_loss_l1,heldout_loss_l1,train_pose_cm,heldout_pose_cm,episode_len_steps,labels_so_far
+1,3.7526,7.2044,5.5046,15.9176,47.5974,24576
+2,3.3785,5.9396,2.8908,2.902,18.5809,49152

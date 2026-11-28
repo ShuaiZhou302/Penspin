@@ -1,0 +1,17 @@
+# Student checkpoints
+
+Final weights of every student in the main result tables (`model`, `running_mean_std`, `priv_mean_std`; ~3 MB each). File names: `<method>_<training seed>_<training job>[_r400].pth`. Checksums in `SHA256SUMS`. Load with the student code in `code/student` (`input_mode` below).
+
+| Files | Method | `input_mode` | Student contact channel during training |
+|---|---|---|---|
+| `proprio_t0_713476_r400`, `proprio_t1_867247` | Proprioception only (PenSpin's student) | `proprio` | none |
+| `btactile_t{0,1,2}_*` | B+tactile, raw contact | `proprio_tactile_ends_est` | raw Isaac Gym contact |
+| `rand_t{0,1,2}_*` | Contact randomization | `proprio_tactile_ends_est` | randomized (noise, dropout, delay) |
+| `calibv4_t{0,1,2}_*` | Threshold/delay calibration v4 | `proprio_tactile_ends_est` | `models/calib_v4.npz` |
+| `fv4_t{0,1,2}_*` | Learned alignment f v4 | `proprio_tactile_ends_est` | `models/f_v4_b100_s0.pt` |
+| `fv5_t{0,1,2}_*` | Learned alignment f v5 | `proprio_tactile_ends_est` | `models/f_v5_b100_s0.pt` |
+| `fM_t{0,1,2}_*_r400` | Aligned to MuJoCo | `proprio_tactile_ends_est` | `models/f_M_b100_s0.pt` |
+| `calibM_t{0,1,2}_*_r400` | Calibrated to MuJoCo | `proprio_tactile_ends_est` | `models/calib_M.npz` |
+| `privileged_upper_bound_774499` | Privileged-input upper bound (not deployable) | `proprio_priv_gt` | n/a |
+
+All are taken after 400 DAgger rounds (9,830,400 labels). `_r400` marks students whose training ran longer and whose round-400 checkpoint is used (the proprio student ran 2,401 rounds; f_M / calib_M ran 2,401 rounds by mistake). At evaluation in SuperDex / MuJoCo every student reads the target simulator's own contact; f and calibration are never applied there.

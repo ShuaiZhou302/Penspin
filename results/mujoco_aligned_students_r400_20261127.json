@@ -1,0 +1,94 @@
+{
+ "note": "MuJoCo M zero-shot mu=1, eval seeds 42-44 x 64; f_M/calib_M students evaluated at the round-400 checkpoint (matched to all other students, 400 DAgger rounds); the earlier fM/cM rows used round 2401 (CONTINUE_ITERS default).",
+ "groups": {
+  "btactile": {
+   "per_train_seed": [
+    31.88,
+    29.07,
+    29.52
+   ],
+   "mean": 30.16,
+   "sd": 1.51
+  },
+  "trand": {
+   "per_train_seed": [
+    28.41,
+    28.0,
+    26.62
+   ],
+   "mean": 27.68,
+   "sd": 0.94
+  },
+  "cv4": {
+   "per_train_seed": [
+    28.88,
+    30.81,
+    31.16
+   ],
+   "mean": 30.28,
+   "sd": 1.23
+  },
+  "fv4": {
+   "per_train_seed": [
+    26.66,
+    25.85,
+    28.05
+   ],
+   "mean": 26.85,
+   "sd": 1.12
+  },
+  "fM": {
+   "per_train_seed": [
+    27.38,
+    27.22,
+    28.37
+   ],
+   "mean": 27.66,
+   "sd": 0.63
+  },
+  "cM": {
+   "per_train_seed": [
+    31.14,
+    23.3,
+    33.78
+   ],
+   "mean": 29.41,
+   "sd": 5.45
+  },
+  "fMr400": {
+   "per_train_seed": [
+    30.9,
+    27.68,
+    31.11
+   ],
+   "mean": 29.9,
+   "sd": 1.93
+  },
+  "cMr400": {
+   "per_train_seed": [
+    30.14,
+    29.91,
+    30.46
+   ],
+   "mean": 30.17,
+   "sd": 0.27
+  }
+ },
+ "rule": {
+  "fMr400_vs_btactile": {
+   "d": -0.26,
+   "two_se": 2.83,
+   "verdict": "inseparable"
+  },
+  "fMr400_vs_cMr400": {
+   "d": -0.27,
+   "two_se": 2.25,
+   "verdict": "inseparable"
+  },
+  "fMr400_vs_trand": {
+   "d": 2.22,
+   "two_se": 2.47,
+   "verdict": "inseparable"
+  }
+ }
+}

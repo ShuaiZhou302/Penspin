@@ -1,0 +1,132 @@
+{
+ "note": "Target M zero-shot, mu=1.0, eval seeds 42-44 x 64; mean/sd over training seeds (sample sd). fM t1/t2 seed-44 evals re-run 2026-11-21 (killed earlier); all groups 9/9 except proprio (1 training seed). Decision rule from MUJOCO_DESIGN section 4.",
+ "groups": {
+  "btactile": {
+   "n_evals": 9,
+   "per_train_seed": [
+    31.88,
+    29.07,
+    29.52
+   ],
+   "mean": 30.16,
+   "sd": 1.51,
+   "duration_s": 3.82,
+   "ge_pi": 139,
+   "max_pen_mm": 6.33,
+   "max_joint_excess_rad": 0.0019906491508256963
+  },
+  "cM": {
+   "n_evals": 9,
+   "per_train_seed": [
+    31.14,
+    23.3,
+    33.78
+   ],
+   "mean": 29.41,
+   "sd": 5.45,
+   "duration_s": 3.83,
+   "ge_pi": 169,
+   "max_pen_mm": 5.64,
+   "max_joint_excess_rad": 0.0015316993949447966
+  },
+  "cv4": {
+   "n_evals": 9,
+   "per_train_seed": [
+    28.88,
+    30.81,
+    31.16
+   ],
+   "mean": 30.28,
+   "sd": 1.23,
+   "duration_s": 3.84,
+   "ge_pi": 133,
+   "max_pen_mm": 4.3,
+   "max_joint_excess_rad": 0.001411761842646797
+  },
+  "fM": {
+   "n_evals": 9,
+   "per_train_seed": [
+    27.38,
+    27.22,
+    28.37
+   ],
+   "mean": 27.66,
+   "sd": 0.63,
+   "duration_s": 3.59,
+   "ge_pi": 126,
+   "max_pen_mm": 6.21,
+   "max_joint_excess_rad": 0.0019040399617971104
+  },
+  "fv4": {
+   "n_evals": 9,
+   "per_train_seed": [
+    26.66,
+    25.85,
+    28.05
+   ],
+   "mean": 26.85,
+   "sd": 1.12,
+   "duration_s": 3.6,
+   "ge_pi": 94,
+   "max_pen_mm": 4.44,
+   "max_joint_excess_rad": 0.0017965032602160758
+  },
+  "fv5": {
+   "n_evals": 9,
+   "per_train_seed": [
+    22.97,
+    24.75,
+    24.24
+   ],
+   "mean": 23.99,
+   "sd": 0.92,
+   "duration_s": 3.18,
+   "ge_pi": 75,
+   "max_pen_mm": 4.1,
+   "max_joint_excess_rad": 0.003087276390597804
+  },
+  "proprio": {
+   "n_evals": 3,
+   "per_train_seed": [
+    15.19
+   ],
+   "mean": 15.19,
+   "sd": null,
+   "duration_s": 2.64,
+   "ge_pi": 3,
+   "max_pen_mm": 3.86,
+   "max_joint_excess_rad": 0.0010910744657170457
+  },
+  "trand": {
+   "n_evals": 9,
+   "per_train_seed": [
+    28.41,
+    28.0,
+    26.62
+   ],
+   "mean": 27.68,
+   "sd": 0.94,
+   "duration_s": 3.68,
+   "ge_pi": 137,
+   "max_pen_mm": 5.64,
+   "max_joint_excess_rad": 0.0022828898854062585
+  }
+ },
+ "rule": {
+  "fM_vs_btactile": {
+   "d": -2.5,
+   "two_se": 1.89,
+   "verdict": "lower"
+  },
+  "fM_vs_cM": {
+   "d": -1.75,
+   "two_se": 6.34,
+   "verdict": "inseparable"
+  },
+  "fM_vs_trand": {
+   "d": -0.02,
+   "two_se": 1.31,
+   "verdict": "inseparable"
+  }
+ }
+}

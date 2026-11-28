@@ -305,3 +305,62 @@ The two gates, 1 mm penetration and 1e-6 rad joint-limit excess, still apply to 
 **User decisions needed:**
 1. Should the penetration gate be counted only from after the first control step (excluding overlap inherited from the IG initial states)?
 2. Does the 1e-6 rad joint gate stay unchanged for soft-constraint engines? If it does, there is no usable target simulator, and the report can only be built mainly on SuperDex feasibility results and diagnostics.
+
+## 9. Gap filling (2026-11-21)
+
+Since Section 8, the gates became reported metrics (user decision 2026-11-07, see `MUJOCO_DESIGN_20261107.md`), so stages that were blocked only by the gates can now run. On 2026-11-21 the user asked to close the remaining evaluation gaps before any summary.
+
+### 9.1 Updated status of the open proposal items
+
+| # | Item | Status on 2026-11-21 |
+|---|---|---|
+| 2 | Proprio-only student | 2 more training seeds submitted (same repo and settings as the B+tactile seed replication, `TRAIN_SEED=1/2`, 400 rounds); evals in IG, SuperDex μ=0.5/1.0/1.5, MuJoCo and C4 run automatically after training. **Pending.** |
+| 7 | PenSpin-style fine-tuning | Also on MuJoCo: official 2π filter gives 0 demos; relaxed π variant run (Section 9.4 / `MUJOCO_DESIGN` 5.6). **Done.** |
+| 8 | Budgets 10/25/50/100 at the policy level | Sensor level done for all four (6.2). Policy level: three selected points submitted, training seed 0 each: f trained on teacher replays only at budget 10 and 100 (equal-attempt), calibration on teacher replays only at budget 10. SuperDex evals run automatically after training. **Pending.** |
+| 11 | Contact onset timing | SuperDex done (6.3); MuJoCo done (`MUJOCO_DESIGN` 5.5). **Done.** |
+| 12 | State divergence | Done (6.4). |
+| 14 | Vary target compliance | Student stage run at C− (Section 9.2). **Done.** |
+| — | MuJoCo-aligned students | All 9/9 evals per group; decision rule applied (`MUJOCO_DESIGN` 5.4). **Done.** |
+
+### 9.2 E1 stage 2: students under C4 (C−)
+
+Rule from Section 5: evaluate students at C0, C+ and C−. No config is above C0 by 2·SE (6.1), so C+ does not exist and only C− = C4 (friction falloff 0.001 m/s, low-speed stiction) is added. Commands are rebuilt from each student's existing SuperDex μ=1.0 result JSON and run with the frozen compliance-sweep code (`CODE_SHA256` check passed). A C0 re-run of B+tactile seed 0 / eval seed 42 reproduces the old result exactly (64/64 episodes identical).
+
+Rotation reward at μ=1.0, mean±sd across 3 training seeds (`results/superdex_compliance_students_C4_20261121.json`). The teacher is 49.2 at C0 and 18.8 at C4 (keeps 38%).
+
+| Student | C0 (default) | C4 (stiction) | C4 / C0 | Max penetration at C4 |
+|---|---|---|---|---|
+| B+tactile | 15.7±2.0 | 11.3±0.8 | 0.72 | 4.44 mm |
+| rand | 16.6±1.5 | 12.8±0.2 | 0.77 | 4.28 mm |
+| Calib v4 | 17.1±0.9 | 12.8±1.0 | 0.75 | 4.67 mm |
+| f v4 | 15.9±1.6 | 11.9±0.4 | 0.75 | 3.84 mm |
+| f v5 | 15.3±0.8 | 11.5±1.3 | 0.75 | 4.59 mm |
+| Proprio (1 seed) | 11.7 | 10.8 | 0.92 | 3.58 mm |
+
+**Reading:**
+- Main rule: not applicable (no C+).
+- Supplementary: students lose about 25% under stiction while the teacher loses 62%, so the students are not held down by the same factor as the teacher, consistent with observation 7.
+- f students remain inseparable from the other tactile students at C4 (f v4 11.9±0.4 vs B+tactile 11.3±0.8, rand 12.8±0.2, calib 12.8±1.0).
+- Caveat as in Section 5: f was fit to C0 labels and is not re-aligned for C4.
+
+### 9.3 MuJoCo-aligned students and onset timing
+
+See `MUJOCO_DESIGN_20261107.md` 5.4–5.5. Correction 2026-11-27: the f_M / calib_M students had been trained for 2,401 rounds instead of 400. At their round-400 checkpoints (matched to every other student): f_M 29.9±1.9, calib_M 30.2±0.3, B+tactile 30.2±1.5, rand 27.7±0.9, all inseparable by the rule. Onset timing on M shows the same pattern as SuperDex.
+
+### 9.4 PenSpin-style fine-tuning on MuJoCo
+
+See `MUJOCO_DESIGN_20261107.md` 5.6. Official 2π filter: 0 demos at every budget on both targets. Relaxed π filter on MuJoCo: 1/2/5 demos at budgets 25/50/100; fine-tuning lowers the rotation reward from 15.2 to 2.8–7.7.
+
+### 9.5 Pending (training queued)
+
+First submission (2026-11-21): the proprio seed-1 training completed, but its IG eval failed while building the Isaac Gym extension (a temporary-directory I/O error on the compute node), and the other four trainings were cancelled by the system at the same moment on 2026-11-23 before writing any output. Nothing was wrong with the code or settings. Resubmitted on 2026-11-27 with the temporary directory moved to the project disk:
+
+| Job | Training | IG eval | Zero-shot evals (automatic) |
+|---|---|---|---|
+| Proprio, training seed 1 | 867247 (completed) | 907803 (re-run) | 907812: SuperDex ×3 μ, MuJoCo, C4 |
+| Proprio, training seed 2 | 907804 | 907805 | 907813: SuperDex ×3 μ, MuJoCo, C4 |
+| f, teacher replays only, budget 10 | 907806 | 907807 | 907814: SuperDex ×3 μ |
+| f, teacher replays only, budget 100 | 907808 | 907809 | 907815: SuperDex ×3 μ |
+| Calibration, teacher replays only, budget 10 | 907810 | 907811 | 907816: SuperDex ×3 μ |
+
+The budget students use the existing E2a models (`runs/e2/f_teacher/f_b{10,100}_s0.pt`, `runs/e2/calib_teacher_b10.npz`) through the same `TACTILE_ALIGN_F` / `TACTILE_CALIB` channels as f v4 / calib v4; sha256 of the copied files is logged next to the job list.

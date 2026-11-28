@@ -1,0 +1,60 @@
+experiment_dir,train_job,label,input_mode,student_contact_channel,train_seed,rounds,labels,final_train_loss,final_heldout_loss,min_heldout_loss,final_pose_cm,final_heldout_pose_cm,curve_file
+penspin-16831-dagger-scratch-20261012,713473,,proprio,,0,2,49152,3.3654,4.9813,4.9813,,,training_curves/penspin-16831-dagger-scratch-20261012__713473.csv
+penspin-16831-dagger-scratch-20261012,713476,proprio t0 (from-scratch DAgger; round-400 checkpoint used),proprio,,0,2401,59006976,2.3519,2.9074,2.676,,,training_curves/penspin-16831-dagger-scratch-20261012__713476.csv
+penspin-student-falign-20261029,777474,,proprio_tactile_ends_est,f:f_v3_tps_b100_s0.pt,0,2,49152,3.3392,5.9114,5.9114,2.7817,3.061,training_curves/penspin-student-falign-20261029__777474.csv
+penspin-student-falign-20261029,777476,f v3 student (first f),proprio_tactile_ends_est,f:f_v3_tps_b100_s0.pt,0,400,9830400,2.3547,2.4123,2.3705,2.1212,2.0987,training_curves/penspin-student-falign-20261029__777476.csv
+penspin-student-fv5-20261106,803318,f v5 t0,proprio_tactile_ends_est,f:f_v5_tps_b100_s0.pt,0,400,9830400,2.3144,2.4141,2.3426,2.1165,2.1199,training_curves/penspin-student-fv5-20261106__803318.csv
+penspin-student-fv5-20261106,803320,f v5 t1,proprio_tactile_ends_est,f:f_v5_tps_b100_s0.pt,1,400,9830400,2.3102,2.3372,2.3167,2.11,2.1031,training_curves/penspin-student-fv5-20261106__803320.csv
+penspin-student-fv5-20261106,803322,f v5 t2,proprio_tactile_ends_est,f:f_v5_tps_b100_s0.pt,2,400,9830400,2.3578,2.507,2.3819,2.1276,2.1466,training_curves/penspin-student-fv5-20261106__803322.csv
+penspin-student-mjalign-20261107,807066,f_M (MuJoCo-aligned) t0,proprio_tactile_ends_est,f:f_M_tps_b100_s0.pt,0,2401,59006976,1.8207,2.321,2.135,2.0634,2.093,training_curves/penspin-student-mjalign-20261107__807066.csv
+penspin-student-mjalign-20261107,807068,f_M t1,proprio_tactile_ends_est,f:f_M_tps_b100_s0.pt,1,2401,59006976,1.8066,2.2311,2.1237,2.0627,2.0798,training_curves/penspin-student-mjalign-20261107__807068.csv
+penspin-student-mjalign-20261107,807070,f_M t2,proprio_tactile_ends_est,f:f_M_tps_b100_s0.pt,2,2401,59006976,1.8171,2.269,2.1339,2.0695,2.097,training_curves/penspin-student-mjalign-20261107__807070.csv
+penspin-student-mjalign-20261107,807072,calib_M (MuJoCo-calibrated) t0,proprio_tactile_ends_est,calib:calib_M.npz,0,2401,59006976,1.6456,2.046,1.8993,2.049,2.0603,training_curves/penspin-student-mjalign-20261107__807072.csv
+penspin-student-mjalign-20261107,807074,calib_M t1,proprio_tactile_ends_est,calib:calib_M.npz,1,2401,59006976,1.5922,1.9841,1.8766,2.0419,2.0619,training_curves/penspin-student-mjalign-20261107__807074.csv
+penspin-student-mjalign-20261107,807076,calib_M t2,proprio_tactile_ends_est,calib:calib_M.npz,2,2401,59006976,1.6258,2.0678,1.8774,2.0475,2.0706,training_curves/penspin-student-mjalign-20261107__807076.csv
+penspin-student-objpose-dagger-20261022,754013,,proprio_ends_est,,0,2,49152,3.4591,7.6678,6.2127,2.8059,3.2049,training_curves/penspin-student-objpose-dagger-20261022__754013.csv
+penspin-student-objpose-dagger-20261022,754030,,proprio_ends_gt,,0,2,49152,3.6883,6.5662,6.3665,,,training_curves/penspin-student-objpose-dagger-20261022__754030.csv
+penspin-student-objpose-dagger-20261022,754033,,proprio_ends_est,,0,400,9830400,2.7362,2.7839,2.7175,2.1894,2.1566,training_curves/penspin-student-objpose-dagger-20261022__754033.csv
+penspin-student-objpose-dagger-20261022,754045,A true pen pose t0,proprio_ends_gt,,0,400,9830400,2.0155,2.0767,2.0263,,,training_curves/penspin-student-objpose-dagger-20261022__754045.csv
+penspin-student-objpose-dagger-20261022,755389,,proprio_ends_gt,,0,2,49152,3.7333,7.2218,6.3179,,,training_curves/penspin-student-objpose-dagger-20261022__755389.csv
+penspin-student-objpose-dagger-20261022,755392,,proprio_ends_gt,,0,400,9830400,2.0787,2.0918,2.0852,,,training_curves/penspin-student-objpose-dagger-20261022__755392.csv
+penspin-student-objpose-dagger-20261022,755394,,proprio_ends_gt,,0,400,9830400,2.2006,2.2347,2.1889,,,training_curves/penspin-student-objpose-dagger-20261022__755394.csv
+penspin-student-objpose-dagger-20261022,755396,,proprio_ends_gt,,0,400,9830400,2.3304,2.3903,2.2873,,,training_curves/penspin-student-objpose-dagger-20261022__755396.csv
+penspin-student-objpose-dagger-20261022,758749,,proprio_tactile_ends_est,raw,0,2,49152,3.3464,6.3715,6.3715,2.7743,3.0036,training_curves/penspin-student-objpose-dagger-20261022__758749.csv
+penspin-student-objpose-dagger-20261022,758850,B+tactile (raw contact) t0,proprio_tactile_ends_est,raw,0,400,9830400,1.9656,2.1414,1.952,2.0741,2.0759,training_curves/penspin-student-objpose-dagger-20261022__758850.csv
+penspin-student-objpose-dagger-20261022,765787,,proprio_tactile_ends_est_sg,raw,0,2,49152,3.3761,6.4073,6.4073,2.7758,2.9926,training_curves/penspin-student-objpose-dagger-20261022__765787.csv
+penspin-student-objpose-dagger-20261022,765789,,proprio_extra_ends_est,,0,2,49152,3.3785,5.9396,5.9396,2.8908,2.902,training_curves/penspin-student-objpose-dagger-20261022__765789.csv
+penspin-student-objpose-dagger-20261022,765801,B+tactile stop-gradient control,proprio_tactile_ends_est_sg,raw,0,400,9830400,2.4103,2.6532,2.3475,2.0782,2.0985,training_curves/penspin-student-objpose-dagger-20261022__765801.csv
+penspin-student-objpose-dagger-20261022,765803,equal-capacity no-tactile control,proprio_extra_ends_est,,0,400,9830400,2.716,2.8197,2.7038,2.1768,2.1742,training_curves/penspin-student-objpose-dagger-20261022__765803.csv
+penspin-student-objpose-dagger-20261022,772986,,proprio_tactile_ends_est,raw,1,2,49152,3.7502,7.2551,6.7974,2.8702,3.1866,training_curves/penspin-student-objpose-dagger-20261022__772986.csv
+penspin-student-objpose-dagger-20261022,772987,A true pen pose t1,proprio_ends_gt,,1,400,9830400,2.0314,2.2181,2.0415,,,training_curves/penspin-student-objpose-dagger-20261022__772987.csv
+penspin-student-objpose-dagger-20261022,772989,A true pen pose t2,proprio_ends_gt,,2,400,9830400,2.016,2.1134,2.0141,,,training_curves/penspin-student-objpose-dagger-20261022__772989.csv
+penspin-student-objpose-dagger-20261022,772991,B+tactile (raw contact) t1,proprio_tactile_ends_est,raw,1,400,9830400,1.9773,1.9514,1.9432,2.0772,2.0618,training_curves/penspin-student-objpose-dagger-20261022__772991.csv
+penspin-student-objpose-dagger-20261022,772994,B+tactile (raw contact) t2,proprio_tactile_ends_est,raw,2,400,9830400,1.9881,2.0432,1.9091,2.0775,2.0751,training_curves/penspin-student-objpose-dagger-20261022__772994.csv
+penspin-student-objpose-dagger-20261022,774485,,proprio_priv_gt,,0,2,49152,2.8411,6.725,6.3524,,,training_curves/penspin-student-objpose-dagger-20261022__774485.csv
+penspin-student-objpose-dagger-20261022,774487,,proprio_tactile_ends_est,raw,0,402,9879552,1.9835,2.0533,2.0533,2.076,2.0686,training_curves/penspin-student-objpose-dagger-20261022__774487.csv
+penspin-student-objpose-dagger-20261022,774499,privileged-input student (upper bound),proprio_priv_gt,,0,400,9830400,0.2856,0.2634,0.2605,,,training_curves/penspin-student-objpose-dagger-20261022__774499.csv
+penspin-student-objpose-dagger-20261022,774501,B+tactile t0 continued to round 1200,proprio_tactile_ends_est,raw,0,1200,29491200,1.7632,1.9907,1.8665,2.0568,2.06,training_curves/penspin-student-objpose-dagger-20261022__774501.csv
+penspin-student-objpose-dagger-20261022,776537,,proprio_priv_gt_no_pc,,0,2,49152,3.3416,6.733,6.2423,,,training_curves/penspin-student-objpose-dagger-20261022__776537.csv
+penspin-student-objpose-dagger-20261022,776539,,proprio_priv_gt_no_objpose,,0,2,49152,2.9637,6.6697,6.3706,,,training_curves/penspin-student-objpose-dagger-20261022__776539.csv
+penspin-student-objpose-dagger-20261022,776977,"privileged student, drop object pose",proprio_priv_gt_no_objpose,,0,400,9830400,0.5413,0.5076,0.5009,,,training_curves/penspin-student-objpose-dagger-20261022__776977.csv
+penspin-student-objpose-dagger-20261022,776979,"privileged student, drop angular velocity",proprio_priv_gt_no_angvel,,0,400,9830400,0.3993,0.3957,0.3753,,,training_curves/penspin-student-objpose-dagger-20261022__776979.csv
+penspin-student-objpose-dagger-20261022,776981,"privileged student, drop physics params",proprio_priv_gt_no_phys,,0,400,9830400,0.4534,0.4398,0.4061,,,training_curves/penspin-student-objpose-dagger-20261022__776981.csv
+penspin-student-objpose-dagger-20261022,776983,"privileged student, drop fingertip pos",proprio_priv_gt_no_ftpos,,0,400,9830400,0.4178,0.4527,0.3771,,,training_curves/penspin-student-objpose-dagger-20261022__776983.csv
+penspin-student-objpose-dagger-20261022,776985,"privileged student, drop contact",proprio_priv_gt_no_contact,,0,400,9830400,0.371,0.352,0.328,,,training_curves/penspin-student-objpose-dagger-20261022__776985.csv
+penspin-student-objpose-dagger-20261022,776987,"privileged student, drop point cloud",proprio_priv_gt_no_pc,,0,400,9830400,0.5295,0.5539,0.4788,,,training_curves/penspin-student-objpose-dagger-20261022__776987.csv
+penspin-student-objpose-dagger-20261022,867247,proprio t1,proprio,,1,400,9830400,2.7298,2.7579,2.734,,,training_curves/penspin-student-objpose-dagger-20261022__867247.csv
+penspin-student-officialtips-dagger-20261016,728008,,proprio,,0,2,49152,3.649,6.1112,6.1112,,,training_curves/penspin-student-officialtips-dagger-20261016__728008.csv
+penspin-student-officialtips-dagger-v2-20261016,728018,,proprio,,0,2401,59006976,2.0899,2.6855,2.4365,,,training_curves/penspin-student-officialtips-dagger-v2-20261016__728018.csv
+penspin-student-penlen-20261031,783805,f v4 t0,proprio_tactile_ends_est,f:f_v4_tps_b100_s0.pt,0,400,9830400,2.3346,2.4437,2.338,2.1199,2.121,training_curves/penspin-student-penlen-20261031__783805.csv
+penspin-student-penlen-20261031,783806,calibration v4 t0,proprio_tactile_ends_est,calib:calib_v4.npz,0,400,9830400,2.1246,2.1393,2.1253,2.0865,2.084,training_curves/penspin-student-penlen-20261031__783806.csv
+penspin-student-penlen-20261031,789400,f v4 t1,proprio_tactile_ends_est,f:f_v4_tps_b100_s0.pt,1,400,9830400,2.3325,2.4123,2.3489,2.1125,2.0963,training_curves/penspin-student-penlen-20261031__789400.csv
+penspin-student-penlen-20261031,789402,calibration v4 t1,proprio_tactile_ends_est,calib:calib_v4.npz,1,400,9830400,2.1158,2.1912,2.0717,2.0832,2.075,training_curves/penspin-student-penlen-20261031__789402.csv
+penspin-student-penlen-20261031,789404,contact randomization t1,proprio_tactile_ends_est,randomization,1,400,9830400,2.2693,2.39,2.2708,2.0983,2.1011,training_curves/penspin-student-penlen-20261031__789404.csv
+penspin-student-penlen-20261031,789406,f v4 t2,proprio_tactile_ends_est,f:f_v4_tps_b100_s0.pt,2,400,9830400,2.3755,2.5329,2.3719,2.1273,2.1264,training_curves/penspin-student-penlen-20261031__789406.csv
+penspin-student-penlen-20261031,789408,calibration v4 t2,proprio_tactile_ends_est,calib:calib_v4.npz,2,400,9830400,2.1544,2.2919,2.1468,2.0901,2.0899,training_curves/penspin-student-penlen-20261031__789408.csv
+penspin-student-penlen-20261031,789410,contact randomization t2,proprio_tactile_ends_est,randomization,2,400,9830400,2.3067,2.5034,2.3384,2.113,2.116,training_curves/penspin-student-penlen-20261031__789410.csv
+penspin-student-tacbase-20261029,778399,,proprio_tactile_ends_est,randomization,0,2,49152,3.3419,5.603,5.603,2.7775,3.0395,training_curves/penspin-student-tacbase-20261029__778399.csv
+penspin-student-tacbase-20261029,778400,,proprio_tactile_ends_est,calib:calib_b100.npz,0,2,49152,3.4472,5.8527,5.8527,2.822,3.1062,training_curves/penspin-student-tacbase-20261029__778400.csv
+penspin-student-tacbase-20261029,778931,contact randomization t0,proprio_tactile_ends_est,randomization,0,400,9830400,2.2735,2.3914,2.2951,2.1009,2.1026,training_curves/penspin-student-tacbase-20261029__778931.csv
+penspin-student-tacbase-20261029,778935,calibration v3 t0,proprio_tactile_ends_est,calib:calib_b100.npz,0,400,9830400,2.1828,2.2619,2.204,2.0908,2.0853,training_curves/penspin-student-tacbase-20261029__778935.csv
