@@ -52,6 +52,7 @@ More results and the decision rule for each step are in `docs/design/`.
 results/all_runs/      every training run (with per-round loss curves), every evaluation (IG / SuperDex / MuJoCo), every f fit and fine-tuning run as CSV tables (see its README)
 models/students/       final weights of every student in the main tables (~3 MB each)
 docs/METRICS.md        definition and reading of every metric and loss
+docs/HANDOFF_GPU_RUNS.md  setup, training/eval commands and open experiments for running on a local GPU machine
 docs/
   proposal/            2-page proposal (tex + pdf), references, pipeline figure
   design/              design + pre-fixed decision rules + results for each experiment (chronological)
