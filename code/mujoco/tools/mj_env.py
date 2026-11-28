@@ -35,8 +35,7 @@ SENSOR_NAMES = ["link_1.0_fsr", "link_2.0_fsr", "link_5.0_fsr", "link_6.0_fsr", 
 SENSOR_NAMES += [f"link_{t}_tip_fsr_{i}" for t in ('3.0', '15.0', '7.0', '11.0') for i in (2, 5, 8, 11, 13)]
 PEN_SENSOR = "link_13.0_fsr"
 FINGERTIPS = ['link_3.0_tip', 'link_15.0_tip', 'link_7.0_tip', 'link_11.0_tip']
-IG_URDF = os.environ.get('PENSPIN_IG_URDF', str(Path(__file__).resolve().parents[1]
-          / 'isaac/assets/round_tip/allegro_hand_right_fsr_round_dense.urdf'))
+IG_URDF = os.environ.get('PENSPIN_IG_URDF', str(Path(__file__).resolve().parent.parent / 'isaac/assets/round_tip/allegro_hand_right_fsr_round_dense.urdf'))  # repo copy: path made configurable; original was an absolute path to the same file
 
 
 def _kv(name):
