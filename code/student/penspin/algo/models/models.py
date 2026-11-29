@@ -71,7 +71,8 @@ class ActorCritic(nn.Module):
         self.student = kwargs.get('student', False)
         self.priv_mode = str(self.input_mode).startswith('proprio_priv_gt')
         self.proprio_family = self.priv_mode or self.input_mode in ('proprio', 'proprio_ends_gt', 'proprio_ends_est',
-                                                  'proprio_tactile_ends_est', 'proprio_tactile_ends_est_sg', 'proprio_extra_ends_est')
+                                                  'proprio_tactile_ends_est', 'proprio_tactile_ends_est_sg', 'proprio_extra_ends_est',
+                                                  'proprio_tactile_direct_ends_est')
 
         if self.priv_info:
             policy_input_dim += self.priv_mlp[-1]
@@ -110,10 +111,14 @@ class ActorCritic(nn.Module):
         if self.input_mode == 'proprio_ends_est' and self.student:
             # Estimates the 3-frame endpoint history from the proprio transformer feature only.
             self.ends_head = MLP(units=[64, 18], input_size=32, with_last_activation=False)
-        if self.input_mode in ('proprio_tactile_ends_est', 'proprio_tactile_ends_est_sg') and self.student:
+        if self.input_mode in ('proprio_tactile_ends_est', 'proprio_tactile_ends_est_sg', 'proprio_tactile_direct_ends_est') and self.student:
             # Estimator also reads binary tactile history; tactile reaches the policy only through the estimate.
             self.tactile_tconv = TemporalTransformer(32, 2, 2, 32, use_pe=True)
             self.ends_head = MLP(units=[64, 18], input_size=64, with_last_activation=False)
+        if self.input_mode == 'proprio_tactile_direct_ends_est' and self.student:
+            # S2 tacdirect: tactile_tconv feature also enters the policy directly (Linear 32->40, before tanh), in addition to the estimate.
+            self.tac_fuse = nn.Linear(32, 40)
+            policy_input_dim += 40
         if self.input_mode == 'proprio_extra_ends_est' and self.student:
             # Equal-capacity control: second proprio transformer in place of the tactile encoder.
             self.extra_tconv = TemporalTransformer(32, 2, 2, 32, use_pe=True)
@@ -264,8 +269,9 @@ class ActorCritic(nn.Module):
             proprio_hidden = self.adapt_tconv(obs_dict['proprio_hist'])
             if self.input_mode == 'proprio_ends_est':
                 ends_pred = self.ends_head(proprio_hidden).view(obs.shape[0], 3, 6)
-            elif self.input_mode in ('proprio_tactile_ends_est', 'proprio_tactile_ends_est_sg'):
-                est_hidden = torch.cat([proprio_hidden, self.tactile_tconv(obs_dict['tactile_hist'])], dim=-1)
+            elif self.input_mode in ('proprio_tactile_ends_est', 'proprio_tactile_ends_est_sg', 'proprio_tactile_direct_ends_est'):
+                tac_hidden = self.tactile_tconv(obs_dict['tactile_hist'])
+                est_hidden = torch.cat([proprio_hidden, tac_hidden], dim=-1)
                 ends_pred = self.ends_head(est_hidden).view(obs.shape[0], 3, 6)
             elif self.input_mode == 'proprio_extra_ends_est':
                 est_hidden = torch.cat([proprio_hidden, self.extra_tconv(obs_dict['proprio_hist'])], dim=-1)
@@ -289,6 +295,8 @@ class ActorCritic(nn.Module):
             point_feat = torch.cat([point_feat_1, point_feat_2], dim=-1)
             point_feat = torch.max(point_feat, dim=-1)[0]
             extrin = torch.cat([extrin, point_feat.view(obs.shape[0], -1)], dim=-1)
+            if self.input_mode == 'proprio_tactile_direct_ends_est':
+                extrin = torch.cat([extrin, self.tac_fuse(tac_hidden)], dim=-1)  # [40 proprio | 18 ends | 40 tactile]
 
         if not self.student:
             extrin = torch.tanh(extrin)

@@ -53,14 +53,16 @@ def run(agent):
     from penspin.algo.models.models import PRIV_LAYOUT, priv_drop_group
     use_priv = input_mode.startswith('proprio_priv_gt')
     assert use_priv or input_mode in ('proprio', 'proprio_ends_gt', 'proprio_ends_est', 'proprio_tactile_ends_est',
-                                      'proprio_tactile_ends_est_sg', 'proprio_extra_ends_est'), input_mode
+                                      'proprio_tactile_ends_est_sg', 'proprio_extra_ends_est',
+                                      'proprio_tactile_direct_ends_est'), input_mode
     if use_priv:
         priv_drop_group(input_mode)
         layout = {k: tuple(v) for k, v in agent.env.priv_info_dict.items()}
         assert layout == PRIV_LAYOUT and agent.env.priv_info_dim == 61, layout
     use_ends = 'ends' in input_mode
-    estimate = input_mode in ('proprio_ends_est', 'proprio_tactile_ends_est', 'proprio_tactile_ends_est_sg', 'proprio_extra_ends_est')
-    use_tactile = input_mode in ('proprio_tactile_ends_est', 'proprio_tactile_ends_est_sg')
+    estimate = input_mode in ('proprio_ends_est', 'proprio_tactile_ends_est', 'proprio_tactile_ends_est_sg', 'proprio_extra_ends_est',
+                              'proprio_tactile_direct_ends_est')
+    use_tactile = input_mode in ('proprio_tactile_ends_est', 'proprio_tactile_ends_est_sg', 'proprio_tactile_direct_ends_est')
     pose_weight = float(os.environ.get('POSE_LOSS_WEIGHT', '1.0'))
     ends_noise_cm = float(os.environ.get('ENDS_NOISE_CM', '0'))
     assert ends_noise_cm >= 0 and (ends_noise_cm == 0 or input_mode == 'proprio_ends_gt'), ends_noise_cm
