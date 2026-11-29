@@ -1,7 +1,7 @@
 # Dynamics alignment of Isaac Gym to MuJoCo: why we tried it, how, and what we saw
 
-Status: 2026-11-29. Seed-0 results for 3 of the 4 cells. Still running: seeds 1-2 of the two raw-contact cells, and
-the A + f_M cell. Numbers are in `results/dynalign_20261128.json` (fits, held-out checks, `student_results`) and
+Status: 2026-11-29, complete. 3 training seeds for both raw-contact cells, 1 seed for the two f_M cells. Verdict by the
+pre-fixed rule: neither A nor B improves the student in MuJoCo (section 3). Numbers are in `results/dynalign_20261128.json` (fits, held-out checks, `student_results`) and
 `results/termination_audit_20261129.json` (episode-end rule). The log is `docs/RUN_LOG.md`. Code:
 `code/student/ig_dynalign.py`, `dynalign_delta.py`, `dynalign_overrides.py`, the `PENSPIN_DYNALIGN_PARAMS` /
 `PENSPIN_DELTA_NET` hooks in `penspin/tasks/allegro_hand_hora.py`, `code/mujoco/tools/collect_nextstate_mj.py`, and
@@ -9,7 +9,7 @@ the A + f_M cell. Numbers are in `results/dynalign_20261128.json` (fits, held-ou
 
 ## 1. Why we tried it
 
-1. Students trained in Isaac Gym (IG) lose a lot in MuJoCo. The B+tactile student scores 43.6 in IG but 29.9 ± 1.4 in
+1. Students trained in Isaac Gym (IG) lose a lot in MuJoCo. The B+tactile student scores 43.6 in IG but 29.9 ± 2.4 in
    MuJoCo (rotation reward, 3 training seeds). In MuJoCo it holds the pen about 4 s per episode (episodes are capped
    at 20 s). For reference, the privileged teacher holds it 11.0 s in MuJoCo (reward 97.7, eval seeds 42-44).
 2. Our first guess was the tactile signal, since IG and MuJoCo report contact forces differently. We trained students
@@ -115,7 +115,7 @@ A mostly fixes the joint (PD) side. The pen errors barely move.
   mass, center of mass, friction 0.3-3.0, PD gains, random pen forces (probability scalar 0.25, scale 2), action
   noise, and observation noise (0.01 / 0.02). Cell A replaces the ranges listed in 2.2.
 - **Contact channel:** raw IG contact, or f_M (`TACTILE_ALIGN_F`).
-- **Seeds:** 0 for all four cells. Seeds 1 and 2 are running for both raw-contact cells.
+- **Seeds:** 0, 1, 2 for the two raw-contact cells (A, B); 0 only for the two f_M cells.
 
 ### 2.5 Evaluation
 
@@ -125,17 +125,33 @@ A mostly fixes the joint (PD) side. The pen errors barely move.
   - Episode end: the IG task rule (section 4), at most 400 steps (20 s).
 - **IG protocol eval**, same seeds and 64 episodes each, in two sims: default IG, and each student's own aligned IG.
 
-## 3. What we saw (seed 0)
+## 3. What we saw
 
-| Student | MuJoCo | default IG | its own aligned IG |
+Rotation reward, mean over eval seeds 42-44 × 64 episodes; ± is the sd over training seeds. MuJoCo uses the evalFB
+record (the evalBT record gives the same reading, see the JSON).
+
+| Student | training seeds | MuJoCo (per seed) | MuJoCo mean ± sd | default IG | its own aligned IG |
+|---|---|---|---|---|---|
+| B+tactile baseline | 3 | 32.7 / 28.2 / 28.9 | 29.9 ± 2.4 | 42.9 ± 2.3 | — (seed 0 in A-IG: 32.0) |
+| f_M baseline | 3 | — | 29.9 ± 1.9 | — | — |
+| A, raw contact | 3 | 29.0 / 29.4 / 30.5 | 29.6 ± 0.8 | 33.4 ± 1.4 | 44.3 ± 4.3 |
+| B, raw contact | 3 | 33.3 / 23.7 / 29.8 | 29.0 ± 4.9 | 41.6 ± 1.7 | 40.6 ± 2.7 |
+| A, f_M | 1 | 29.1 | — | 26.5 | 36.1 |
+| B, f_M | 1 | 30.7 | — | 32.4 | 30.4 |
+
+Decision rule (`docs/METRICS.md` §1, fixed before results): d = mean_cell − mean_baseline, SE = sqrt(sd_cell²/3 +
+sd_baseline²/3); "better" only if d > 2·SE.
+
+| Comparison (MuJoCo, evalFB) | d | 2·SE | Reading |
 |---|---|---|---|
-| B+tactile baseline (3 seeds) | 29.9 ± 1.4 (seed 0: 32.7) | 43.6 (seed 0) | — (in A-IG: 32.0) |
-| f_M baseline (3 seeds) | 29.9 ± 1.1 | — | — |
-| A, raw contact | 29.0 | 35.1 | 40.3 |
-| B, raw contact | 33.3 | 39.9 | 42.7 |
-| B, f_M | 30.7 | 32.4 | 30.4 |
+| A raw − B+tactile | −0.30 | 2.92 | inseparable |
+| B raw − B+tactile | −0.97 | 6.26 | inseparable |
+| same on evalBT: A / B | −0.63 / −0.81 | 1.98 / 5.24 | inseparable |
 
-The same comparison in plain terms (MuJoCo, seed 0, 192 episodes, 20 s maximum):
+The seed-0 B score (33.3) was seed luck: seed 1 scores 23.7. The two single-seed f_M cells sit inside the f_M
+baseline's spread.
+
+The same comparison in plain terms (MuJoCo, training seed 0 only, 192 episodes, 20 s maximum):
 
 | Student | avg hold | episodes held > 5 s | avg turns |
 |---|---|---|---|
@@ -180,13 +196,14 @@ Reading:
 
 ## 5. What it means
 
-- **A (fitted parameters) did not help.** The A student learned its aligned IG well: 40.3 there, against 32.0 for the
-  baseline student. But it still scored 29.0 in MuJoCo, and it lost robustness in default IG (35.1 vs 43.6). The
-  fitted parameters make IG about as *hard* as MuJoCo for a fixed policy, mostly by changing the PD response. They do
-  not capture *how* MuJoCo differs at the pen contacts: the pen errors barely moved in the fit. So training under them
-  does not transfer.
-- **B (residual action) did not help with f_M** (30.7, same as the f_M baseline). With raw contact, seed 0 scores
-  33.3, but the baseline's own seed 0 scores 32.7, so this may be seed luck. Seeds 1-2 decide.
+- **A (fitted parameters) did not help.** Over 3 seeds the A students master their aligned IG (44.3 there, against
+  32.0 for the baseline student), but score 29.6 in MuJoCo (baseline 29.9), and they lose robustness in default IG
+  (33.4 vs 42.9). The fitted parameters make IG about as *hard* as MuJoCo for a fixed policy, mostly by changing the
+  PD response. They do not capture *how* MuJoCo differs at the pen contacts: the pen errors barely moved in the fit.
+  So training under them does not transfer. A is the most consistent cell across seeds (sd 0.8), but not higher.
+- **B (residual action) did not help.** Raw contact: 29.0 ± 4.9 over 3 seeds; the seed-0 33.3 did not repeat. With
+  f_M: 30.7 (1 seed), same as the f_M baseline. B leaves default-IG performance intact (41.6), so it neither hurts
+  nor helps.
 - **Matching one-step physics is not enough.** B cuts the one-step pen error by about two thirds (mean) and the
   closed-loop score barely moves. A reproduces the fixed-policy score drop, yet trained policies do not improve.
   Small per-step differences in contact-rich spinning compound over a rollout in ways that one-step fits do not
@@ -197,7 +214,8 @@ Reading:
 
 ## 6. Caveats
 
-- One training seed per cell so far. The decision rule needs 3 seeds and a difference larger than 2 SE.
+- The two f_M cells have one training seed each; they are reported, not tested by the rule.
+- B's seed spread is large (sd 4.9), so 2·SE is wide (6.3). Even so, its mean is below the baseline, not above.
 - Fitted compliance (0.00095, near the default 0) was not applied in student training or in the A-aligned IG
   evaluations. Its effect is probably small, but it is an omission.
 - The residual network predicts little of the per-state δ (validation L1 0.00309 vs 0.00315 for zero). Its held-out
@@ -206,7 +224,6 @@ Reading:
   IG and not retrained in the aligned sims.
 - MuJoCo stands in for the real hand. Aligning to MuJoCo tests the method; it is not the final goal.
 
-## 7. Pending
+## 7. Status
 
-- Seeds 1-2 of A (raw contact) and B (raw contact), and A + f_M seed 0, all expected on 2026-11-29.
-- Fill the 3-seed table and the 2-SE verdict here.
+- All planned runs are done (2026-11-29). Raw per-seed values: `results/dynalign_20261128.json` → `student_results`.

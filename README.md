@@ -19,10 +19,10 @@ Core idea: use a small number of paired replays to learn a model f that maps IG 
 5. **The SuperDex dynamics gap is large, and the default 5 ms step has not converged:** The teacher with privileged state drops from 136 in IG to 49; when each physics step is split finer, teacher reward keeps falling (10/20/40 substeps: 47→29→13).
 6. **MuJoCo as the second target (default parameters, substep count converged):** The teacher retains 97.7. Students largely keep their IG ranking; the contact gap itself is much smaller (no-alignment F1 0.79, f_M 0.85). The student aligned specifically to MuJoCo (f_M, 400 DAgger rounds like every other student) scores 29.9±1.9, inseparable from raw contact (30.2±1.5), calib_M (30.2±0.3) and randomization (27.7±0.9), so by the pre-fixed rule: on both targets, alignment did not improve the policy.
 7. **PenSpin-style fine-tuning cannot be run as in the paper on either target:** open-loop replays reach 2π in 0/119 attempts on both SuperDex and MuJoCo. Relaxed variants (BC on closed-loop oracle demos in SuperDex, π filter in MuJoCo) lower the reward at every budget.
-8. **Dynamics alignment of Isaac Gym to MuJoCo (2026-11-29, seed 0; seeds 1-2 running):**
+8. **Dynamics alignment of Isaac Gym to MuJoCo (2026-11-29, 3 training seeds):**
    - Methods: (A) physics parameters fitted to MuJoCo transitions; (B) an ASAP-style learned residual on the PD target.
-   - Neither clearly improves the student in MuJoCo. Rotation reward: baseline seed 0 32.7, B 33.3, A 29.0, B with f_M 30.7; the baseline over 3 seeds is 29.9 ± 1.4.
-   - The A student masters its own aligned sim (40.3, vs 32.0 for the baseline there), but this does not transfer.
+   - Neither improves the student in MuJoCo. Rotation reward: baseline 29.9 ± 2.4, A 29.6 ± 0.8, B 29.0 ± 4.9 (d = −0.3 and −1.0, both within 2·SE). With f_M contact (1 seed): A 29.1, B 30.7.
+   - The A students master their own aligned sim (44.3, vs 32.0 for the baseline there), but this does not transfer, and they lose default-IG robustness (33.4 vs 42.9).
    - Online DAgger directly in MuJoCo reaches 41, an upper bound.
    - Details, fitted values and training settings: `docs/design/DYNAMICS_ALIGNMENT.md`. Video: `results/videos/`.
 9. **Evaluation notes (2026-11-28/29):**

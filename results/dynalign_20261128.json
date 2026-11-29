@@ -268,7 +268,7 @@
  },
  "student_trainings": "seeds 1-2 of dynA_raw and dynB_raw (lab workstations) and dynA_fM_t0 running/queued as of 11-29 00:15 UTC",
  "student_results": {
-  "note": "seed 0, 400 DAgger rounds; MuJoCo = target M zero-shot, same-record matrix (evalFB 783809 / evalBT 777024), eval seeds 42-44; IG = protocol eval seeds 42-44 x 64",
+  "note": "400 DAgger rounds each; MuJoCo = target M zero-shot, same-record matrix (evalFB 783809 / evalBT 777024), eval seeds 42-44 x 64; IG = protocol eval seeds 42-44 x 64. Lists are per eval seed.",
   "dynB_raw_t0": {
    "mujoco_evalFB": [
     34.8,
@@ -285,6 +285,11 @@
     40.11,
     50.44,
     37.71
+   ],
+   "mujoco_evalBT": [
+    34.71,
+    32.61,
+    31.34
    ]
   },
   "dynB_fM_t0": {
@@ -332,11 +337,246 @@
    ]
   },
   "references": {
-   "btactile_group_mujoco_evalFB": "29.9+-1.4 (3 train seeds)",
-   "fMr400_group_mujoco_evalFB": "29.9+-1.1",
+   "btactile_group_mujoco_evalFB": "29.92, sd 2.39 (SE 1.38), 3 train seeds",
+   "fMr400_group_mujoco_evalFB": "29.9, sd 1.9",
    "btactile_t0_ig_default": 43.6,
    "btactile_t0_in_A_aligned_IG": 32.05
   },
-  "reading_so_far": "dynA_raw learns its own A-aligned IG (40.3 vs 32.0 for the IG-trained B+tactile student there) but does not improve MuJoCo (29.0 vs group 29.9) and loses default-IG robustness (35.1 vs 43.6). Parameter alignment reproduces the fixed-policy drop but a policy trained under it does not transfer better: the fitted parameters capture how hard MuJoCo is, not how it differs. dynB_fM 30.7 = f_M group. dynB_raw 33.3 is the only cell above the group; seeds 1-2 pending. All single-seed."
+  "reading_so_far": "Final (3 seeds for raw-contact cells). A: 29.6+-0.8 in MuJoCo vs baseline 29.9+-2.4; masters its own aligned IG (44.3 vs 32.0 for the baseline there) and loses default-IG robustness (33.4 vs 42.9). B: 29.0+-4.9, seed-0 33.3 was seed luck (seed 1: 23.7); default IG unchanged (41.6). f_M cells (1 seed): A 29.1, B 30.7, inside the f_M baseline spread. Dynamics alignment, by parameter fit or learned residual, does not improve MuJoCo transfer.",
+  "dynA_raw_t1": {
+   "mujoco_evalFB": [
+    30.58,
+    30.19,
+    27.29
+   ],
+   "mujoco_evalBT": [
+    29.64,
+    30.01,
+    26.15
+   ],
+   "ig_default": [
+    32.06,
+    36.63,
+    29.61
+   ],
+   "ig_A_aligned": [
+    35.83,
+    54.95,
+    40.27
+   ]
+  },
+  "dynA_raw_t2": {
+   "mujoco_evalFB": [
+    30.57,
+    30.02,
+    31.03
+   ],
+   "mujoco_evalBT": [
+    29.86,
+    32.05,
+    28.55
+   ],
+   "ig_default": [
+    30.21,
+    37.51,
+    29.81
+   ],
+   "ig_A_aligned": [
+    38.9,
+    56.19,
+    51.58
+   ]
+  },
+  "dynB_raw_t1": {
+   "mujoco_evalFB": [
+    22.1,
+    23.86,
+    25.12
+   ],
+   "mujoco_evalBT": [
+    24.32,
+    23.32,
+    26.12
+   ],
+   "ig_default": [
+    38.99,
+    52.83,
+    37.92
+   ],
+   "ig_B_aligned": [
+    30.21,
+    50.88,
+    31.72
+   ]
+  },
+  "dynB_raw_t2": {
+   "mujoco_evalFB": [
+    31.39,
+    29.49,
+    28.65
+   ],
+   "mujoco_evalBT": [
+    31.13,
+    31.89,
+    28.66
+   ],
+   "ig_default": [
+    38.35,
+    43.42,
+    43.15
+   ],
+   "ig_B_aligned": [
+    37.08,
+    48.67,
+    38.7
+   ]
+  },
+  "dynA_fM_t0": {
+   "mujoco_evalFB": [
+    32.19,
+    29.56,
+    25.41
+   ],
+   "mujoco_evalBT": [
+    32.17,
+    28.91,
+    27.09
+   ],
+   "ig_default": [
+    21.93,
+    29.84,
+    27.73
+   ],
+   "ig_A_aligned": [
+    31.36,
+    43.59,
+    33.37
+   ]
+  },
+  "groups_mujoco_evalFB": {
+   "btactile": {
+    "per_seed": [
+     32.66,
+     28.24,
+     28.86
+    ],
+    "mean": 29.92,
+    "sd": 2.39
+   },
+   "dynA_raw": {
+    "per_seed": [
+     28.97,
+     29.35,
+     30.54
+    ],
+    "mean": 29.62,
+    "sd": 0.82
+   },
+   "dynB_raw": {
+    "per_seed": [
+     33.31,
+     23.69,
+     29.84
+    ],
+    "mean": 28.95,
+    "sd": 4.87
+   }
+  },
+  "groups_mujoco_evalBT": {
+   "btactile": {
+    "per_seed": [
+     31.88,
+     29.07,
+     29.52
+    ],
+    "mean": 30.16,
+    "sd": 1.51
+   },
+   "dynA_raw": {
+    "per_seed": [
+     29.83,
+     28.6,
+     30.15
+    ],
+    "mean": 29.53,
+    "sd": 0.82
+   },
+   "dynB_raw": {
+    "per_seed": [
+     32.89,
+     24.58,
+     30.56
+    ],
+    "mean": 29.34,
+    "sd": 4.28
+   }
+  },
+  "groups_ig": {
+   "dynA_raw": {
+    "default": {
+     "per_seed": [
+      35.06,
+      32.77,
+      32.51
+     ],
+     "mean": 33.44,
+     "sd": 1.4
+    },
+    "A_aligned": {
+     "per_seed": [
+      40.28,
+      43.68,
+      48.89
+     ],
+     "mean": 44.28,
+     "sd": 4.34
+    }
+   },
+   "dynB_raw": {
+    "default": {
+     "per_seed": [
+      39.9,
+      43.25,
+      41.64
+     ],
+     "mean": 41.6,
+     "sd": 1.67
+    },
+    "B_aligned": {
+     "per_seed": [
+      42.75,
+      37.6,
+      41.48
+     ],
+     "mean": 40.61,
+     "sd": 2.68
+    }
+   },
+   "btactile_default_ig_3seeds": "42.9+-2.3"
+  },
+  "decision_rule": {
+   "rule": "d = mean_cell - mean_baseline, SE = sqrt(sd_cell^2/3 + sd_base^2/3); better only if d > 2 SE (docs/METRICS.md 1)",
+   "evalFB": {
+    "dynA_raw": {
+     "d": -0.3,
+     "2SE": 2.92
+    },
+    "dynB_raw": {
+     "d": -0.97,
+     "2SE": 6.26
+    }
+   },
+   "evalBT": {
+    "dynA_raw": {
+     "d": -0.63,
+     "2SE": 1.98
+    },
+    "dynB_raw": {
+     "d": -0.81,
+     "2SE": 5.24
+    }
+   },
+   "verdict": "neither A nor B improves the student in MuJoCo (both inseparable from the B+tactile baseline, means slightly below)"
+  }
  }
 }
