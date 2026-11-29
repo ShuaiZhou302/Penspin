@@ -53,6 +53,12 @@ class AllegroHandHora(VecTask):
         # Important: map CUDA device IDs to Vulkan ones.
         graphics_device_id = 0
 
+        # dynamics alignment to MuJoCo (experiment 1, variant A): fitted simulator parameters; off unless set.
+        # keys used here: restitution, rest_offset, joint_friction, armature (friction / PD-gain ranges come as config overrides)
+        import json as _json
+        self.dynalign_params = _json.load(open(os.environ['PENSPIN_DYNALIGN_PARAMS']))['fitted'] if os.environ.get('PENSPIN_DYNALIGN_PARAMS') else {}
+        if self.dynalign_params:
+            print('PENSPIN_DYNALIGN_PARAMS', os.environ['PENSPIN_DYNALIGN_PARAMS'], self.dynalign_params, flush=True)
         super().__init__(config, sim_device, graphics_device_id, headless)
 
         self.eval_done_buf = torch.zeros(self.num_envs, device=self.device, dtype=torch.long)
@@ -152,6 +158,13 @@ class AllegroHandHora(VecTask):
         assert type(self.p_gain) in [int, float] and type(self.d_gain) in [int, float], 'assume p_gain and d_gain are only scalars'
         self.p_gain = torch.ones((self.num_envs, self.num_actions), device=self.device, dtype=torch.float) * self.p_gain
         self.d_gain = torch.ones((self.num_envs, self.num_actions), device=self.device, dtype=torch.float) * self.d_gain
+        # dynamics alignment to MuJoCo (experiment 1, variant B): residual action model on the PD target; off unless set
+        self.dynalign_delta = None
+        if os.environ.get('PENSPIN_DELTA_NET'):
+            from dynalign_delta import load_delta_net
+            self.dynalign_delta = load_delta_net(os.environ['PENSPIN_DELTA_NET'], self.device)
+            print('PENSPIN_DELTA_NET', os.environ['PENSPIN_DELTA_NET'], flush=True)
+        self.pd_targets = torch.zeros((self.num_envs, self.num_dofs), dtype=torch.float, device=self.device)
 
         # debug and understanding statistics
         self.evaluate = self.config['on_evaluation']
@@ -260,17 +273,23 @@ class AllegroHandHora(VecTask):
             if self.randomize_friction:
                 rand_friction = np.random.uniform(self.randomize_friction_lower, self.randomize_friction_upper)
                 obj_restitution = np.random.uniform(0, 1)
+                if 'restitution' in self.dynalign_params:
+                    obj_restitution = float(self.dynalign_params['restitution'])
 
                 hand_props = self.gym.get_actor_rigid_shape_properties(env_ptr, hand_actor)
                 for p in hand_props:
                     p.friction = rand_friction
                     p.restitution = obj_restitution
+                    if 'rest_offset' in self.dynalign_params:
+                        p.rest_offset = float(self.dynalign_params['rest_offset'])
                 self.gym.set_actor_rigid_shape_properties(env_ptr, hand_actor, hand_props)
 
                 object_props = self.gym.get_actor_rigid_shape_properties(env_ptr, object_handle)
                 for p in object_props:
                     p.friction = rand_friction
                     p.restitution = obj_restitution
+                    if 'rest_offset' in self.dynalign_params:
+                        p.rest_offset = float(self.dynalign_params['rest_offset'])
                 self.gym.set_actor_rigid_shape_properties(env_ptr, object_handle, object_props)
                 obj_friction = rand_friction
             self._update_priv_buf(env_id=i, name='obj_friction', value=obj_friction)
@@ -756,6 +775,11 @@ class AllegroHandHora(VecTask):
         targets = self.prev_targets + self.action_scale * self.actions
         # targets = self.actions.clone()
         self.cur_targets[:] = tensor_clamp(targets, self.allegro_hand_dof_lower_limits, self.allegro_hand_dof_upper_limits)
+        if self.dynalign_delta is not None:  # state after the last control step (refreshed in post_physics_step)
+            with torch.no_grad():
+                st = torch.cat([self.allegro_hand_dof_pos, self.allegro_hand_dof_vel, self.root_state_tensor[self.object_indices, :13]], 1)
+                self.pd_targets[:] = tensor_clamp(self.cur_targets + self.dynalign_delta(st, self.cur_targets),
+                                                  self.allegro_hand_dof_lower_limits, self.allegro_hand_dof_upper_limits)
         # get prev* buffer here
         self.prev_targets[:] = self.cur_targets
         self.object_rot_prev[:] = self.object_rot
@@ -814,7 +838,8 @@ class AllegroHandHora(VecTask):
         previous_dof_pos = self.allegro_hand_dof_pos.clone()
         self._refresh_gym()
         random_action_noise_t = torch.normal(0, self.random_action_noise_t_scale, size=self.allegro_hand_dof_pos.shape, device=self.device, dtype=torch.float)
-        noise_action = self.cur_targets + self.random_action_noise_e + random_action_noise_t
+        base_target = self.cur_targets if self.dynalign_delta is None else self.pd_targets
+        noise_action = base_target + self.random_action_noise_e + random_action_noise_t
         if self.torque_control:
             dof_pos = self.allegro_hand_dof_pos
             dof_vel = (dof_pos - previous_dof_pos) / self.dt
@@ -1148,8 +1173,8 @@ class AllegroHandHora(VecTask):
             else:
                 allegro_hand_dof_props['stiffness'][i] = self.config['env']['controller']['pgain']
                 allegro_hand_dof_props['damping'][i] = self.config['env']['controller']['dgain']
-            allegro_hand_dof_props['friction'][i] = 0.01
-            allegro_hand_dof_props['armature'][i] = 0.001
+            allegro_hand_dof_props['friction'][i] = float(self.dynalign_params.get('joint_friction', 0.01))
+            allegro_hand_dof_props['armature'][i] = float(self.dynalign_params.get('armature', 0.001))
 
         self.allegro_hand_dof_lower_limits = to_torch(self.allegro_hand_dof_lower_limits, device=self.device)
         self.allegro_hand_dof_upper_limits = to_torch(self.allegro_hand_dof_upper_limits, device=self.device)

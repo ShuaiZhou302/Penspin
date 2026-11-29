@@ -54,7 +54,7 @@ mujoco_ws/
 
 ```bash
 python3.12 -m venv .venv && . .venv/bin/activate && pip install mujoco==4.0.0 numpy torch
-# sanity check: B+tactile seed 0 in MuJoCo; our mean over the 3 eval seeds is 31.88 (rows in results/all_runs/target_sim_evals.csv)
+# sanity check: B+tactile seed 0 in MuJoCo with record evalFB:783809; expected mean over the 3 eval seeds 32.66 (34.55 / 30.85 / 32.57). The 31.88 in results/all_runs/target_sim_evals.csv was evaluated on evalBT:777024 (the eval takes its initial observation history from the record); see results/mujoco_same_record_matrix_20261128.json
 bash run_zero_shot_local.sh runs/zsM_check_btactile_t0 evalFB:783809 policy=student mode=proprio_tactile_ends_est \
   ckpt=<repo>/models/students/btactile_t0_758850.pth
 ```

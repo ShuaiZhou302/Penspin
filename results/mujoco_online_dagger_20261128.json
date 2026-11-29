@@ -1,0 +1,168 @@
+{
+ "experiment": "online DAgger in the MuJoCo target (upper bound), 2026-11-28",
+ "code": "code/mujoco/tools/mj_dagger.py (training), code/mujoco/tools/closed_loop_mj.py (evaluation)",
+ "protocol": "student acts in MuJoCo target M (default contact, mu=1, n=1), teacher labels on MuJoCo state, beta=0; reservoir 196608, minibatch 4096, Adam 1e-3; initial states from Isaac Gym pairT records (seeds 100-102) only; evaluation on held-out Isaac Gym eval records (evalP for proprio, evalBT for B+tactile; eval seeds 42-44 x 64 episodes); budget = cumulative MuJoCo training episodes; 1 training seed, starting from the IG-trained student",
+ "zero_shot_base": {
+  "proprio": 15.2,
+  "B+tactile": 30.2
+ },
+ "groups": {
+  "proprio": {
+   "config": {
+    "init_ckpt": "<PROJECT_ROOT>/ckpt/proprio_713476_iter400.pth",
+    "mode": "proprio",
+    "eps_per_round": "64",
+    "budgets": "128,512,2048,8192",
+    "workers": "12",
+    "seed": "0",
+    "pose_w": "1.0",
+    "friction": "1.0",
+    "noise_t": "0.01",
+    "noise_e": "0.02",
+    "teacher": "<PROJECT_ROOT>/mujoco/assets/teacher_705613.npz",
+    "records": "isaac/runs/record_pairT_seed100_777112.npz,isaac/runs/record_pairT_seed101_777112.npz,isaac/runs/record_pairT_seed102_777112.npz",
+    "pen_length": "0.52",
+    "pen_radius": "0.04"
+   },
+   "budgets": {
+    "128": {
+     "mujoco_rot_reward_per_eval_seed": [
+      15.348,
+      15.998,
+      10.034
+     ],
+     "mean": 13.794,
+     "se_over_eval_seeds": 1.889,
+     "duration_s_mean": 2.69,
+     "rot_rad_mean": 0.912
+    },
+    "512": {
+     "mujoco_rot_reward_per_eval_seed": [
+      16.19,
+      16.706,
+      14.413
+     ],
+     "mean": 15.77,
+     "se_over_eval_seeds": 0.694,
+     "duration_s_mean": 2.649,
+     "rot_rad_mean": 1.09
+    },
+    "2048": {
+     "mujoco_rot_reward_per_eval_seed": [
+      19.089,
+      20.787,
+      17.632
+     ],
+     "mean": 19.169,
+     "se_over_eval_seeds": 0.912,
+     "duration_s_mean": 3.035,
+     "rot_rad_mean": 1.358
+    },
+    "8192": {
+     "mujoco_rot_reward_per_eval_seed": [
+      17.687,
+      16.947,
+      15.589
+     ],
+     "mean": 16.741,
+     "se_over_eval_seeds": 0.614,
+     "duration_s_mean": 2.975,
+     "rot_rad_mean": 1.198
+    }
+   },
+   "rounds": 128,
+   "final_round": {
+    "round": 128,
+    "target_episodes": 8192,
+    "new_samples": 4149,
+    "reservoir": 196608,
+    "updates": 5,
+    "loss_l1_sum": 2.210811948776245,
+    "pose_l1_cm": null,
+    "rollout_l1_sum": 2.197713841335042,
+    "rollout_rot_reward": 19.392041615296968,
+    "rollout_steps": 63.828125,
+    "elapsed_s": 1523.5
+   }
+  },
+  "B+tactile": {
+   "config": {
+    "init_ckpt": "<PROJECT_ROOT>/ckpt/btactile_758850_final.pth",
+    "mode": "proprio_tactile_ends_est",
+    "eps_per_round": "64",
+    "budgets": "128,512,2048,8192",
+    "workers": "12",
+    "seed": "0",
+    "pose_w": "1.0",
+    "friction": "1.0",
+    "noise_t": "0.01",
+    "noise_e": "0.02",
+    "teacher": "<PROJECT_ROOT>/mujoco/assets/teacher_705613.npz",
+    "records": "isaac/runs/record_pairT_seed100_777112.npz,isaac/runs/record_pairT_seed101_777112.npz,isaac/runs/record_pairT_seed102_777112.npz",
+    "pen_length": "0.52",
+    "pen_radius": "0.04",
+    "micro": "2"
+   },
+   "budgets": {
+    "128": {
+     "mujoco_rot_reward_per_eval_seed": [
+      22.853,
+      25.551,
+      20.84
+     ],
+     "mean": 23.081,
+     "se_over_eval_seeds": 1.365,
+     "duration_s_mean": 3.74,
+     "rot_rad_mean": 1.64
+    },
+    "512": {
+     "mujoco_rot_reward_per_eval_seed": [
+      31.286,
+      36.543,
+      31.658
+     ],
+     "mean": 33.162,
+     "se_over_eval_seeds": 1.694,
+     "duration_s_mean": 4.636,
+     "rot_rad_mean": 2.443
+    },
+    "2048": {
+     "mujoco_rot_reward_per_eval_seed": [
+      42.375,
+      45.124,
+      34.793
+     ],
+     "mean": 40.764,
+     "se_over_eval_seeds": 3.089,
+     "duration_s_mean": 5.408,
+     "rot_rad_mean": 2.985
+    },
+    "8192": {
+     "mujoco_rot_reward_per_eval_seed": [
+      42.072,
+      40.968,
+      40.872
+     ],
+     "mean": 41.304,
+     "se_over_eval_seeds": 0.385,
+     "duration_s_mean": 5.281,
+     "rot_rad_mean": 3.032
+    }
+   },
+   "rounds": 128,
+   "final_round": {
+    "round": 128,
+    "target_episodes": 8192,
+    "new_samples": 7540,
+    "reservoir": 196608,
+    "updates": 5,
+    "loss_l1_sum": 1.689077126979828,
+    "pose_l1_cm": 2.071981906890869,
+    "rollout_l1_sum": 1.8532598366234359,
+    "rollout_rot_reward": 42.65094450365401,
+    "rollout_steps": 116.828125,
+    "elapsed_s": 2204.4
+   }
+  }
+ }
+}

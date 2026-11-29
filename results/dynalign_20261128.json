@@ -1,0 +1,342 @@
+{
+ "experiment": "dynamics alignment of Isaac Gym to MuJoCo (experiment 1), 2026-11-28",
+ "code": "code/mujoco/tools/collect_nextstate_mj.py (MuJoCo targets); code/student/ig_dynalign.py (IG harness, A fit, B fit/train/check); code/student/dynalign_delta.py, dynalign_overrides.py; allegro_hand_hora.py reads PENSPIN_DELTA_NET / PENSPIN_DYNALIGN_PARAMS",
+ "data": "MuJoCo (target M default) reset to Isaac Gym record states (pairT seeds 100/101/102, teacher rollouts), recorded targets run open loop for 1 and 5 control steps; 17,986 / 18,279 / 18,393 states. pairT100 (+101 for B) train, pairT102 held out. No action noise or random forces on either side.",
+ "harness_check": "IG harness vs IG record one-step joint error median 0.0015 rad (record contains action noise + random forces; MuJoCo vs IG record 0.0037 rad).",
+ "A_param_fit": {
+  "method": "CEM over IG shape friction/restitution/compliance/rest_offset (hand+pen), P/D gain multipliers, joint friction, armature; 32 candidates x 20 generations, ~1,900 states per generation (same states for all candidates), score = clipped-mean 1-step + 5-step joint/pen-position/pen-rotation errors normalized by the default-parameter errors",
+  "fitted": {
+   "friction": 0.7705722141534405,
+   "restitution": 0.09171179094643461,
+   "compliance": 0.0009536932449303159,
+   "rest_offset": -0.00016260767075599298,
+   "p_mult": 1.0693563946786826,
+   "d_mult": 1.3334415114895153,
+   "joint_friction": 0.003919405878865316,
+   "armature": 0.00043696415363101955
+  },
+  "note": "a first run had a score-indexing bug (candidate scores mixed); it was discarded and re-run",
+  "heldout_pairT102": {
+   "default": {
+    "ig_vs_mj_1step": {
+     "q_max_rad": {
+      "mean": 0.01057,
+      "median": 0.0039
+     },
+     "pen_pos_cm": {
+      "mean": 0.13199,
+      "median": 0.04614
+     },
+     "pen_rot_rad": {
+      "mean": 0.12092,
+      "median": 0.02635
+     },
+     "pen_linvel": {
+      "mean": 0.02579,
+      "median": 0.01395
+     },
+     "pen_angvel": {
+      "mean": 1.20863,
+      "median": 0.64755
+     }
+    },
+    "ig_vs_mj_Kstep": {
+     "q_max_rad": {
+      "mean": 0.01391,
+      "median": 0.00633
+     },
+     "pen_pos_cm": {
+      "mean": 0.29704,
+      "median": 0.12625
+     },
+     "pen_rot_rad": {
+      "mean": 0.19303,
+      "median": 0.07236
+     },
+     "pen_linvel": {
+      "mean": 0.01812,
+      "median": 0.01159
+     },
+     "pen_angvel": {
+      "mean": 0.9198,
+      "median": 0.58254
+     }
+    }
+   },
+   "A_fitted": {
+    "ig_vs_mj_1step": {
+     "q_max_rad": {
+      "mean": 0.00852,
+      "median": 0.00271
+     },
+     "pen_pos_cm": {
+      "mean": 0.13276,
+      "median": 0.04683
+     },
+     "pen_rot_rad": {
+      "mean": 0.11756,
+      "median": 0.02397
+     },
+     "pen_linvel": {
+      "mean": 0.0239,
+      "median": 0.01291
+     },
+     "pen_angvel": {
+      "mean": 1.03521,
+      "median": 0.59734
+     }
+    },
+    "ig_vs_mj_Kstep": {
+     "q_max_rad": {
+      "mean": 0.01194,
+      "median": 0.00495
+     },
+     "pen_pos_cm": {
+      "mean": 0.27751,
+      "median": 0.10488
+     },
+     "pen_rot_rad": {
+      "mean": 0.19165,
+      "median": 0.06927
+     },
+     "pen_linvel": {
+      "mean": 0.0184,
+      "median": 0.01168
+     },
+     "pen_angvel": {
+      "mean": 0.90405,
+      "median": 0.56804
+     }
+    }
+   }
+  }
+ },
+ "B_residual_action": {
+  "method": "per-state CEM for a PD-target residual delta (|delta|<=0.1 rad, 6 iterations x 32 candidates) making one IG control step match MuJoCo; MLP (77->256->256->16, tanh x 0.1) regresses delta(state, target); applied closed loop at every control step",
+  "per_state_fit_score": {
+   "pairT100": {
+    "zero_delta": 4.867,
+    "best": 3.29
+   },
+   "pairT101": {
+    "zero_delta": 4.984,
+    "best": 3.358
+   }
+  },
+  "net_val_l1": {
+   "net": "<PROJECT_ROOT>/mujoco/runs/dynalign/B_delta_net.pt",
+   "final": "val L1 0.00309 vs zero-prediction 0.00315 (see B_delta_train.log)"
+  },
+  "heldout_pairT102": {
+   "plain": {
+    "1step": {
+     "q_max_rad": {
+      "mean": 0.01057,
+      "median": 0.0039
+     },
+     "pen_pos_cm": {
+      "mean": 0.13199,
+      "median": 0.04614
+     },
+     "pen_rot_rad": {
+      "mean": 0.12092,
+      "median": 0.02635
+     },
+     "pen_linvel": {
+      "mean": 0.02579,
+      "median": 0.01395
+     },
+     "pen_angvel": {
+      "mean": 1.20863,
+      "median": 0.64755
+     }
+    },
+    "Kstep": {
+     "q_max_rad": {
+      "mean": 0.01391,
+      "median": 0.00633
+     },
+     "pen_pos_cm": {
+      "mean": 0.29704,
+      "median": 0.12625
+     },
+     "pen_rot_rad": {
+      "mean": 0.19303,
+      "median": 0.07236
+     },
+     "pen_linvel": {
+      "mean": 0.01812,
+      "median": 0.01159
+     },
+     "pen_angvel": {
+      "mean": 0.9198,
+      "median": 0.58254
+     }
+    },
+    "score1_mean": 6.010730266571045
+   },
+   "delta_net": {
+    "1step": {
+     "q_max_rad": {
+      "mean": 0.00914,
+      "median": 0.00385
+     },
+     "pen_pos_cm": {
+      "mean": 0.04722,
+      "median": 0.03742
+     },
+     "pen_rot_rad": {
+      "mean": 0.03245,
+      "median": 0.02115
+     },
+     "pen_linvel": {
+      "mean": 0.0159,
+      "median": 0.01246
+     },
+     "pen_angvel": {
+      "mean": 0.93737,
+      "median": 0.62866
+     }
+    },
+    "Kstep": {
+     "q_max_rad": {
+      "mean": 0.01258,
+      "median": 0.00642
+     },
+     "pen_pos_cm": {
+      "mean": 0.14345,
+      "median": 0.11248
+     },
+     "pen_rot_rad": {
+      "mean": 0.10779,
+      "median": 0.06442
+     },
+     "pen_linvel": {
+      "mean": 0.01469,
+      "median": 0.01153
+     },
+     "pen_angvel": {
+      "mean": 0.86124,
+      "median": 0.57283
+     }
+    },
+    "score1_mean": 4.500156879425049
+   }
+  }
+ },
+ "closed_loop_check": {
+  "policy": "B+tactile student t0 (758850), IG protocol eval seeds 42-44 x 64 episodes, lab workstation",
+  "default_IG": {
+   "ig_rot_reward_per_eval_seed": [
+    40.686,
+    46.104,
+    44.151
+   ],
+   "mean": 43.647,
+   "se": 1.584
+  },
+  "B_aligned_IG": {
+   "ig_rot_reward_per_eval_seed": [
+    44.727,
+    48.846,
+    41.081
+   ],
+   "mean": 44.885,
+   "se": 2.243
+  },
+  "A_aligned_IG": {
+   "ig_rot_reward_per_eval_seed": [
+    28.01,
+    36.921,
+    31.218
+   ],
+   "mean": 32.05,
+   "se": 2.606
+  },
+  "control_friction_0.8-1.2_only": {
+   "ig_rot_reward_per_eval_seed": [
+    36.611,
+    42.026,
+    43.601
+   ],
+   "mean": 40.746,
+   "se": 2.117
+  },
+  "A_overrides": "task.env.randomization.randomizeFrictionLower=0.6165 task.env.randomization.randomizeFrictionUpper=0.9247 task.env.randomization.randomizePGainLower=2.6734 task.env.randomization.randomizePGainUpper=3.7427 task.env.randomization.randomizeDGainLower=0.1200 task.env.randomization.randomizeDGainUpper=0.1467",
+  "mujoco_reference": 30.2,
+  "reading": "A-aligned IG reproduces most of the MuJoCo drop (32.0 vs 30.2; default 43.6); narrowing friction alone gives 40.7; B-aligned IG does not (44.9)."
+ },
+ "student_trainings": "seeds 1-2 of dynA_raw and dynB_raw (lab workstations) and dynA_fM_t0 running/queued as of 11-29 00:15 UTC",
+ "student_results": {
+  "note": "seed 0, 400 DAgger rounds; MuJoCo = target M zero-shot, same-record matrix (evalFB 783809 / evalBT 777024), eval seeds 42-44; IG = protocol eval seeds 42-44 x 64",
+  "dynB_raw_t0": {
+   "mujoco_evalFB": [
+    34.8,
+    33.1,
+    32.0
+   ],
+   "mujoco_evalBT_mean": 32.9,
+   "ig_default": [
+    33.12,
+    46.39,
+    40.19
+   ],
+   "ig_B_aligned": [
+    40.11,
+    50.44,
+    37.71
+   ]
+  },
+  "dynB_fM_t0": {
+   "mujoco_evalFB": [
+    32.81,
+    28.99,
+    30.4
+   ],
+   "mujoco_evalBT": [
+    32.8,
+    29.67,
+    30.17
+   ],
+   "ig_default": [
+    29.03,
+    36.81,
+    31.3
+   ],
+   "ig_B_aligned": [
+    27.18,
+    34.2,
+    29.76
+   ]
+  },
+  "dynA_raw_t0": {
+   "mujoco_evalFB": [
+    33.39,
+    28.61,
+    24.9
+   ],
+   "mujoco_evalBT": [
+    34.83,
+    30.02,
+    24.65
+   ],
+   "ig_default": [
+    30.03,
+    39.03,
+    36.11
+   ],
+   "ig_A_aligned": [
+    34.32,
+    44.17,
+    42.35
+   ]
+  },
+  "references": {
+   "btactile_group_mujoco_evalFB": "29.9+-1.4 (3 train seeds)",
+   "fMr400_group_mujoco_evalFB": "29.9+-1.1",
+   "btactile_t0_ig_default": 43.6,
+   "btactile_t0_in_A_aligned_IG": 32.05
+  },
+  "reading_so_far": "dynA_raw learns its own A-aligned IG (40.3 vs 32.0 for the IG-trained B+tactile student there) but does not improve MuJoCo (29.0 vs group 29.9) and loses default-IG robustness (35.1 vs 43.6). Parameter alignment reproduces the fixed-policy drop but a policy trained under it does not transfer better: the fitted parameters capture how hard MuJoCo is, not how it differs. dynB_fM 30.7 = f_M group. dynB_raw 33.3 is the only cell above the group; seeds 1-2 pending. All single-seed."
+ }
+}

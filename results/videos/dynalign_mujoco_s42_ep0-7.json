@@ -1,0 +1,171 @@
+{
+ "record": "isaac/runs/record_evalFB_seed42_783809.npz",
+ "seed": 42,
+ "episodes": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "ckpts": {
+  "Baseline: proprio + tactile": "runs/zs/ckpt/btactile_t0_758850.pth",
+  "Trained with learned dynamics residual": "<STUDENT_REPO>/outputs/AllegroHandHora/objpose_proprio_tactile_ends_est_dynB_raw_t0/stage1_nn/final.pth",
+  "Trained with fitted physics params": "runs/zs/dynA_raw_t0_final.pth"
+ },
+ "per_episode": {
+  "Baseline: proprio + tactile": [
+   {
+    "episode": 0,
+    "hold_s": 5.15,
+    "turns": 0.5586386537778643,
+    "rot_reward": 46.855266951448556
+   },
+   {
+    "episode": 1,
+    "hold_s": 2.15,
+    "turns": 0.12260246901679248,
+    "rot_reward": 8.029883416704466
+   },
+   {
+    "episode": 2,
+    "hold_s": 4.15,
+    "turns": 0.44115042456386017,
+    "rot_reward": 36.57019913541565
+   },
+   {
+    "episode": 3,
+    "hold_s": 3.3000000000000003,
+    "turns": 0.2591893259448737,
+    "rot_reward": 26.50468124703376
+   },
+   {
+    "episode": 4,
+    "hold_s": 1.55,
+    "turns": 0.1281662936715959,
+    "rot_reward": 14.390248141246007
+   },
+   {
+    "episode": 5,
+    "hold_s": 3.6500000000000004,
+    "turns": 0.26296317577269684,
+    "rot_reward": 25.995268624614447
+   },
+   {
+    "episode": 6,
+    "hold_s": 3.25,
+    "turns": 0.07368129930161348,
+    "rot_reward": 10.344598290723047
+   },
+   {
+    "episode": 7,
+    "hold_s": 6.5,
+    "turns": 0.5552874097835016,
+    "rot_reward": 50.116070942002786
+   }
+  ],
+  "Trained with learned dynamics residual": [
+   {
+    "episode": 0,
+    "hold_s": 6.45,
+    "turns": 0.5297681448847,
+    "rot_reward": 47.31947517720564
+   },
+   {
+    "episode": 1,
+    "hold_s": 4.800000000000001,
+    "turns": 0.21661578127011244,
+    "rot_reward": 25.631545747438818
+   },
+   {
+    "episode": 2,
+    "hold_s": 4.3500000000000005,
+    "turns": 0.38798916237184217,
+    "rot_reward": 32.02037186426951
+   },
+   {
+    "episode": 3,
+    "hold_s": 4.45,
+    "turns": 0.319901221048274,
+    "rot_reward": 35.31840620484277
+   },
+   {
+    "episode": 4,
+    "hold_s": 2.5500000000000003,
+    "turns": 0.3153728073713177,
+    "rot_reward": 23.885728106231255
+   },
+   {
+    "episode": 5,
+    "hold_s": 3.35,
+    "turns": 0.2951374269606439,
+    "rot_reward": 20.32177928047561
+   },
+   {
+    "episode": 6,
+    "hold_s": 2.95,
+    "turns": 0.05250895161430686,
+    "rot_reward": 9.530270665101
+   },
+   {
+    "episode": 7,
+    "hold_s": 8.15,
+    "turns": 0.6740605780803137,
+    "rot_reward": 60.61148067652392
+   }
+  ],
+  "Trained with fitted physics params": [
+   {
+    "episode": 0,
+    "hold_s": 10.9,
+    "turns": 0.9632279479037321,
+    "rot_reward": 84.56889999620932
+   },
+   {
+    "episode": 1,
+    "hold_s": 3.35,
+    "turns": 0.16788076256077056,
+    "rot_reward": 16.148793739206596
+   },
+   {
+    "episode": 2,
+    "hold_s": 3.45,
+    "turns": 0.21882179724165524,
+    "rot_reward": 24.143800442560007
+   },
+   {
+    "episode": 3,
+    "hold_s": 3.3000000000000003,
+    "turns": 0.2572630833540346,
+    "rot_reward": 27.546701220467643
+   },
+   {
+    "episode": 4,
+    "hold_s": 2.45,
+    "turns": 0.2572516726971977,
+    "rot_reward": 22.183239625603655
+   },
+   {
+    "episode": 5,
+    "hold_s": 3.5500000000000003,
+    "turns": 0.3264257159475535,
+    "rot_reward": 28.08853066976056
+   },
+   {
+    "episode": 6,
+    "hold_s": 4.800000000000001,
+    "turns": 0.3046667922615104,
+    "rot_reward": 32.784194172314386
+   },
+   {
+    "episode": 7,
+    "hold_s": 17.3,
+    "turns": 1.469097229808951,
+    "rot_reward": 128.44853678445833
+   }
+  ]
+ }
+}

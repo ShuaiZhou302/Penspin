@@ -10,7 +10,7 @@ Building on [PenSpin](https://github.com/HaozhiQi/penspin), we train a student p
 
 Core idea: use a small number of paired replays to learn a model f that maps IG contact signals to the target simulator's contact signals, then re-distill the student in IG with the aligned tactile input. This changes only the student's observations, not the dynamics.
 
-## 2. Main findings (as of 2026-11-21)
+## 2. Main findings (as of 2026-11-29)
 
 1. **Effective at the sensor level:** On SuperDex, f raises the micro F1 of IG→SDX contact from 0.64 to 0.83 (teacher states), and to 0.74–0.78 on student states; simple threshold/delay calibration only reaches 0.69.
 2. **No improvement in transfer at the policy level:** On SuperDex at μ=1, all four tactile students (raw contact, randomization, calibration, f) fall within 15.7–17.1 and cannot be separated across 3 training seeds. They all score above the proprioception-only student (11.7), showing that touch itself helps, but the alignment quality does not show up.
@@ -19,6 +19,15 @@ Core idea: use a small number of paired replays to learn a model f that maps IG 
 5. **The SuperDex dynamics gap is large, and the default 5 ms step has not converged:** The teacher with privileged state drops from 136 in IG to 49; when each physics step is split finer, teacher reward keeps falling (10/20/40 substeps: 47→29→13).
 6. **MuJoCo as the second target (default parameters, substep count converged):** The teacher retains 97.7. Students largely keep their IG ranking; the contact gap itself is much smaller (no-alignment F1 0.79, f_M 0.85). The student aligned specifically to MuJoCo (f_M, 400 DAgger rounds like every other student) scores 29.9±1.9, inseparable from raw contact (30.2±1.5), calib_M (30.2±0.3) and randomization (27.7±0.9), so by the pre-fixed rule: on both targets, alignment did not improve the policy.
 7. **PenSpin-style fine-tuning cannot be run as in the paper on either target:** open-loop replays reach 2π in 0/119 attempts on both SuperDex and MuJoCo. Relaxed variants (BC on closed-loop oracle demos in SuperDex, π filter in MuJoCo) lower the reward at every budget.
+8. **Dynamics alignment of Isaac Gym to MuJoCo (2026-11-29, seed 0; seeds 1-2 running):**
+   - Methods: (A) physics parameters fitted to MuJoCo transitions; (B) an ASAP-style learned residual on the PD target.
+   - Neither clearly improves the student in MuJoCo. Rotation reward: baseline seed 0 32.7, B 33.3, A 29.0, B with f_M 30.7; the baseline over 3 seeds is 29.9 ± 1.4.
+   - The A student masters its own aligned sim (40.3, vs 32.0 for the baseline there), but this does not transfer.
+   - Online DAgger directly in MuJoCo reaches 41, an upper bound.
+   - Details, fitted values and training settings: `docs/design/DYNAMICS_ALIGNMENT.md`. Video: `results/videos/`.
+9. **Evaluation notes (2026-11-28/29):**
+   - The MuJoCo eval takes its initial observation history from the record, so all students are now compared on the same record (`results/mujoco_same_record_matrix_20261128.json`). The conclusions are unchanged.
+   - The episode-end rule (pen centre about 1 cm below its start, or the pen tipped) is strict for holding, but it barely changes the rotation reward or the ranking (`results/termination_audit_20261129.json`).
 
 ### Key numbers
 
