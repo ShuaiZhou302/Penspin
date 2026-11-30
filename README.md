@@ -33,6 +33,7 @@ Core idea: use a small number of paired replays to learn a model f that maps IG 
    - Online DAgger from each of the 3 B+tactile students: zero-shot 29.6 ± 2.9 → 22.2 ± 2.6 / 29.5 ± 2.7 / 37.0 ± 3.6 after 128 / 512 / 2,048 MuJoCo episodes. By the 2·SE rule it is worse at 128 (d = −7.4), inseparable at 512, and better at 2,048 (d = +7.4, 2·SE 5.3; all 3 seeds improve). It needs the privileged teacher in the target, so it is an upper reference.
    - Low budget: lr 1e-4 reduces the drop at 128 episodes (29.4 vs 25.8 from the seed-0 student); keeping the observation normalizer fixed does not.
    - The privileged-input student (distilled like the other students) scores 95.7–97.4 zero-shot in MuJoCo, against 100.7 for the teacher and 32.9 for B+tactile seed 0 on the same machine (1 checkpoint). The distillation transfers; the student gap is in what the student observes.
+   - Details and how to reproduce: `docs/design/ONLINE_DAGGER.md`; run script `code/mujoco/run_online_dagger_local.sh`.
 
 ### Key numbers
 
