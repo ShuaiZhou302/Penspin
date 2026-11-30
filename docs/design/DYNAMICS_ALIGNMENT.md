@@ -211,6 +211,10 @@ Reading:
 - **The gap is still large for every student:** about 4 s held, against 11 s for the privileged teacher in MuJoCo.
   Our upper bound, online DAgger directly in MuJoCo, raises the B+tactile score from 30 to 41
   (`results/mujoco_online_dagger_20261128.json`). So the student *can* do better if it learns in MuJoCo itself.
+  A follow-up with one run from each of the 3 B+tactile students confirms this by the 2·SE rule at 2,048 MuJoCo
+  episodes (29.6 ± 2.9 → 37.0 ± 3.6), but not at 128 or 512 (`results/mujoco_online_dagger_seeds_20261129.json`).
+- **The gap is in what the student observes.** The privileged-input student, distilled the same way, scores about 96
+  zero-shot in MuJoCo against 100.7 for the teacher (same file, 1 checkpoint).
 
 ## 6. Caveats
 

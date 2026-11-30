@@ -12,6 +12,7 @@ Final weights of every student in the main result tables (`model`, `running_mean
 | `fv5_t{0,1,2}_*` | Learned alignment f v5 | `proprio_tactile_ends_est` | `models/f_v5_b100_s0.pt` |
 | `fM_t{0,1,2}_*_r400` | Aligned to MuJoCo | `proprio_tactile_ends_est` | `models/f_M_b100_s0.pt` |
 | `calibM_t{0,1,2}_*_r400` | Calibrated to MuJoCo | `proprio_tactile_ends_est` | `models/calib_M.npz` |
+| `btactile_t{0,1,2}_mjdagger2048` | B+tactile after online DAgger in MuJoCo, 2,048 target episodes (upper reference; needs the privileged teacher in the target) | `proprio_tactile_ends_est` | MuJoCo contact (target M); start = `btactile_t{0,1,2}_*` |
 | `privileged_upper_bound_774499` | Privileged-input upper bound (not deployable) | `proprio_priv_gt` | n/a |
 
 All are taken after 400 DAgger rounds (9,830,400 labels). `_r400` marks students whose training ran longer and whose round-400 checkpoint is used (the proprio student ran 2,401 rounds; f_M / calib_M ran 2,401 rounds by mistake). At evaluation in SuperDex / MuJoCo every student reads the target simulator's own contact; f and calibration are never applied there.

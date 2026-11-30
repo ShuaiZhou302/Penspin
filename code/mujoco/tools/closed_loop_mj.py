@@ -33,7 +33,7 @@ def main(record, teacher_npz, out_prefix, max_eps='all', **opt):
     student = None
     if opt.get('policy', 'teacher') == 'student':
         from student_policy import StudentPolicy
-        student = StudentPolicy(opt['ckpt'], opt['mode'])
+        student = StudentPolicy(opt['ckpt'], opt['mode'], teacher=teacher)
     pen = {}
     if opt.get('penlen') == 'ig':
         # per-env asset length from the record point cloud; termination uses the Isaac Gym scalar (last asset length x last env scale)
@@ -62,7 +62,7 @@ def main(record, teacher_npz, out_prefix, max_eps='all', **opt):
             if student is None:
                 a = teacher.act(obs[None], priv[None], pc[None])[0]
             else:
-                a = student.act(obs, ob.proprio_hist, ob.tactile_hist)
+                a = student.act(obs, ob.proprio_hist, ob.tactile_hist, priv, pc)
             target = np.clip(target + ACTION_SCALE * a, IG_LOWER, IG_UPPER)
             cn = env.control_step(target)
             qn = env.q(); jex = max(jex, float(np.max(qn - np.asarray(IG_UPPER))), float(np.max(np.asarray(IG_LOWER) - qn)))

@@ -29,6 +29,11 @@ Core idea: use a small number of paired replays to learn a model f that maps IG 
    - The MuJoCo eval takes its initial observation history from the record, so all students are now compared on the same record (`results/mujoco_same_record_matrix_20261128.json`). The conclusions are unchanged.
    - The episode-end rule (pen centre about 1 cm below its start, or the pen tipped) is strict for holding, but it barely changes the rotation reward or the ranking (`results/termination_audit_20261129.json`).
 
+10. **Online DAgger in MuJoCo and the privileged student (2026-11-29; `results/mujoco_online_dagger_seeds_20261129.json`, run on a local workstation and compared within that file only):**
+   - Online DAgger from each of the 3 B+tactile students: zero-shot 29.6 ± 2.9 → 22.2 ± 2.6 / 29.5 ± 2.7 / 37.0 ± 3.6 after 128 / 512 / 2,048 MuJoCo episodes. By the 2·SE rule it is worse at 128 (d = −7.4), inseparable at 512, and better at 2,048 (d = +7.4, 2·SE 5.3; all 3 seeds improve). It needs the privileged teacher in the target, so it is an upper reference.
+   - Low budget: lr 1e-4 reduces the drop at 128 episodes (29.4 vs 25.8 from the seed-0 student); keeping the observation normalizer fixed does not.
+   - The privileged-input student (distilled like the other students) scores 95.7–97.4 zero-shot in MuJoCo, against 100.7 for the teacher and 32.9 for B+tactile seed 0 on the same machine (1 checkpoint). The distillation transfers; the student gap is in what the student observes.
+
 ### Key numbers
 
 μ=1.0; mean±sd is across 3 training seeds (each seed is first averaged over evaluation seeds 42–44 × 64 episodes).

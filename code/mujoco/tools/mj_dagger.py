@@ -113,7 +113,7 @@ def main(init_ckpt, mode, out_dir, **o):
     ck = torch.load(init_ckpt, map_location='cpu')
     model = ActorCritic(dict(NET, input_mode=mode)).to(dev); model.load_state_dict(ck['model'], strict=True)
     rms = RunningMeanStd((96,)).to(dev); rms.load_state_dict(ck['running_mean_std'], strict=True)
-    opt = torch.optim.Adam(model.parameters(), 1e-3, weight_decay=0.0)
+    opt = torch.optim.Adam(model.parameters(), float(o.get('lr', '1e-3')), weight_decay=0.0)  # lr=: ablation option
     estimate = mode in ('proprio_ends_est', 'proprio_tactile_ends_est', 'proprio_tactile_ends_est_sg', 'proprio_extra_ends_est')
     tactile = 'tactile' in mode; pose_w = float(o['pose_w'])
     cap = 196608; prio = np.zeros(0); data = None
@@ -142,7 +142,7 @@ def main(init_ckpt, mode, out_dir, **o):
             data = batch if data is None else {k: np.concatenate([data[k], batch[k]]) for k in batch}
             data = {k: v[keep] for k, v in data.items()}; prio = sc[keep]
             # updates
-            model.train(); rms.train()
+            model.train(); rms.train(o.get('rms_update', '1') == '1')  # rms_update=0 keeps the IG observation normalizer fixed
             ups = 5 * max(1, nb // 4096); losses, poses = [], []
             MB = int(o.get('micro', '1'))  # micro-batches per 4096 minibatch, gradients accumulated (same update, less memory)
             for _ in range(ups):
