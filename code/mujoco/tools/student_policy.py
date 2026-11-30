@@ -24,7 +24,10 @@ class StudentPolicy:
         torch.set_num_threads(1)
         ck = torch.load(checkpoint, map_location='cpu')
         self.mode = input_mode
-        self.model = ActorCritic(dict(NET, input_mode=input_mode)).eval()
+        # history length from the checkpoint's positional-encoding table (1 cls row + history); 30 for all pre-H60 students
+        self.hist_len = ck['model']['adapt_tconv.position_encoder.pe'].shape[1] - 1
+        self.tactile = 'force' if input_mode.endswith('_force') else 'binary'  # TF channel keyed on the mode name
+        self.model = ActorCritic(dict(NET, input_mode=input_mode, proprio_len=self.hist_len)).eval()
         self.model.load_state_dict(ck['model'], strict=True)
         self.rms = RunningMeanStd((96,)).eval()
         self.rms.load_state_dict(ck['running_mean_std'], strict=True)

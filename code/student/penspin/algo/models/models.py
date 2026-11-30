@@ -17,6 +17,23 @@ from .block import TemporalConv, TemporalTransformer
 PRIV_LAYOUT = {'obj_position': (0, 3), 'obj_scale': (3, 4), 'obj_mass': (4, 5), 'obj_friction': (5, 6), 'obj_com': (6, 9),
                'obj_orientation': (9, 13), 'obj_angvel': (13, 16), 'fingertip_position': (16, 28),
                'obj_restitution': (28, 29), 'tactile': (29, 61)}
+# S2 tacdirect and its S4 variants: tactile_tconv feature also enters the policy through tac_fuse.
+# S4a '_emb': both temporal encoders get a Linear(32->32)+ReLU token embedding before cls/PE (block.py pre_ffn).
+# S4b '_xmod': both encoders read cat(proprio_hist, tactile_hist) = 64-d tokens, embedded by Linear(64->32)+ReLU.
+# TF '_force': network identical to tacdirect; only the student tactile channel carries log force magnitude (env TACTILE_FORCE).
+TACDIRECT_MODES = ('proprio_tactile_direct_ends_est', 'proprio_tactile_direct_ends_est_emb', 'proprio_tactile_direct_ends_est_xmod',
+                   'proprio_tactile_direct_ends_est_force')
+TOKEN_EMBED_DIM = {'proprio_tactile_direct_ends_est_emb': 32, 'proprio_tactile_direct_ends_est_xmod': 64}
+
+
+def student_tconv(input_mode, proprio_len=30):
+    # Existing modes: unchanged TemporalTransformer(32, 2, 2, 32, use_pe=True). H60: proprio_len=60 -> PE table 1+60 rows.
+    d = TOKEN_EMBED_DIM.get(input_mode)
+    if d is None:
+        return TemporalTransformer(32, 2, 2, 32, use_pe=True, pe_len=proprio_len + 1)
+    return TemporalTransformer(32, 2, 2, 32, use_pe=True, pre_ffn=True, input_dim=d, pe_len=proprio_len + 1)
+
+
 PRIV_DROP_GROUPS = {'objpose': ('obj_position', 'obj_orientation'), 'angvel': ('obj_angvel',),
                     'phys': ('obj_scale', 'obj_mass', 'obj_friction', 'obj_com', 'obj_restitution'),
                     'ftpos': ('fingertip_position',), 'contact': ('tactile',), 'pc': ()}
@@ -72,7 +89,8 @@ class ActorCritic(nn.Module):
         self.priv_mode = str(self.input_mode).startswith('proprio_priv_gt')
         self.proprio_family = self.priv_mode or self.input_mode in ('proprio', 'proprio_ends_gt', 'proprio_ends_est',
                                                   'proprio_tactile_ends_est', 'proprio_tactile_ends_est_sg', 'proprio_extra_ends_est',
-                                                  'proprio_tactile_direct_ends_est')
+                                                  'proprio_tactile_direct_ends_est', 'proprio_tactile_direct_ends_est_emb',
+                                                  'proprio_tactile_direct_ends_est_xmod', 'proprio_tactile_direct_ends_est_force')
 
         if self.priv_info:
             policy_input_dim += self.priv_mlp[-1]
@@ -98,7 +116,7 @@ class ActorCritic(nn.Module):
                     self.adapt_tconv = TemporalConv(temporal_fusing_input_dim, temporal_fusing_output_dim)
 
         if self.proprio_mode and self.student:
-            self.adapt_tconv = TemporalTransformer(32, 2, 2, 32, use_pe=True)
+            self.adapt_tconv = student_tconv(self.input_mode, self.proprio_len)
             # self.adapt_tconv = TemporalTransformer(16, 2, 2, 16, use_pe=True)
             # self.adapt_tconv = TemporalConv(16,16)
             self.all_fuse = nn.Linear(32, 40)
@@ -111,11 +129,11 @@ class ActorCritic(nn.Module):
         if self.input_mode == 'proprio_ends_est' and self.student:
             # Estimates the 3-frame endpoint history from the proprio transformer feature only.
             self.ends_head = MLP(units=[64, 18], input_size=32, with_last_activation=False)
-        if self.input_mode in ('proprio_tactile_ends_est', 'proprio_tactile_ends_est_sg', 'proprio_tactile_direct_ends_est') and self.student:
+        if self.input_mode in ('proprio_tactile_ends_est', 'proprio_tactile_ends_est_sg') + TACDIRECT_MODES and self.student:
             # Estimator also reads binary tactile history; tactile reaches the policy only through the estimate.
-            self.tactile_tconv = TemporalTransformer(32, 2, 2, 32, use_pe=True)
+            self.tactile_tconv = student_tconv(self.input_mode, self.proprio_len)
             self.ends_head = MLP(units=[64, 18], input_size=64, with_last_activation=False)
-        if self.input_mode == 'proprio_tactile_direct_ends_est' and self.student:
+        if self.input_mode in TACDIRECT_MODES and self.student:
             # S2 tacdirect: tactile_tconv feature also enters the policy directly (Linear 32->40, before tanh), in addition to the estimate.
             self.tac_fuse = nn.Linear(32, 40)
             policy_input_dim += 40
@@ -266,11 +284,14 @@ class ActorCritic(nn.Module):
         
         ends_pred = None
         if self.proprio_mode and self.student:
-            proprio_hidden = self.adapt_tconv(obs_dict['proprio_hist'])
+            xmod = self.input_mode == 'proprio_tactile_direct_ends_est_xmod'
+            if xmod:
+                tokens = torch.cat([obs_dict['proprio_hist'], obs_dict['tactile_hist']], dim=-1)  # [B, 30, 64]
+            proprio_hidden = self.adapt_tconv(tokens if xmod else obs_dict['proprio_hist'])
             if self.input_mode == 'proprio_ends_est':
                 ends_pred = self.ends_head(proprio_hidden).view(obs.shape[0], 3, 6)
-            elif self.input_mode in ('proprio_tactile_ends_est', 'proprio_tactile_ends_est_sg', 'proprio_tactile_direct_ends_est'):
-                tac_hidden = self.tactile_tconv(obs_dict['tactile_hist'])
+            elif self.input_mode in ('proprio_tactile_ends_est', 'proprio_tactile_ends_est_sg') + TACDIRECT_MODES:
+                tac_hidden = self.tactile_tconv(tokens if xmod else obs_dict['tactile_hist'])
                 est_hidden = torch.cat([proprio_hidden, tac_hidden], dim=-1)
                 ends_pred = self.ends_head(est_hidden).view(obs.shape[0], 3, 6)
             elif self.input_mode == 'proprio_extra_ends_est':
@@ -295,7 +316,7 @@ class ActorCritic(nn.Module):
             point_feat = torch.cat([point_feat_1, point_feat_2], dim=-1)
             point_feat = torch.max(point_feat, dim=-1)[0]
             extrin = torch.cat([extrin, point_feat.view(obs.shape[0], -1)], dim=-1)
-            if self.input_mode == 'proprio_tactile_direct_ends_est':
+            if self.input_mode in TACDIRECT_MODES:
                 extrin = torch.cat([extrin, self.tac_fuse(tac_hidden)], dim=-1)  # [40 proprio | 18 ends | 40 tactile]
 
         if not self.student:

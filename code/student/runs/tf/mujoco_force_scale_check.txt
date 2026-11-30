@@ -1,0 +1,12 @@
+teacher steps: IG 55051 MuJoCo 44028
+== 31 link channels: on-rate IG 0.0797 | MuJoCo 0.0748
+   force|on N  p5/25/50/75/95/99  IG [0.057 0.086 0.13  0.198 0.396 2.146] 
+                                MJ [0.055 0.074 0.1   0.147 0.432 0.932]
+   encoded     p5/25/50/75/95/99  IG [0.25 0.33 0.42 0.53 0.72 1.24] 
+                                MJ [0.24 0.3  0.36 0.45 0.74 0.98]
+== channel 11 (pen total): on-rate IG 0.9965 | MuJoCo 0.9991
+   force|on N  p5/25/50/75/95/99  IG [0.109 0.196 0.27  0.35  0.517 1.191] 
+                                MJ [0.102 0.121 0.149 0.174 0.196 0.223]
+   encoded     p5/25/50/75/95/99  IG [0.38 0.52 0.61 0.68 0.8  1.05] 
+                                MJ [0.37 0.4  0.45 0.49 0.52 0.56]
+per-link on-rate corr IG vs MJ: 0.965 | per-link median-force ratio MJ/IG (links with >50 on-steps): 0.75 range 0.33 - 1.03

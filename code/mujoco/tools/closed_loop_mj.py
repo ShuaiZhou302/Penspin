@@ -53,7 +53,9 @@ def main(record, teacher_npz, out_prefix, max_eps='all', **opt):
         init_pose = r['in_obs'][e, 1, :16] if r['lengths'][e] > 1 else r['init_q'][e]
         ob = TeacherObs(init_pose, r['in_obs'][e, 0], r['in_priv'][e, 0], r['obj_point_cloud_local'][e],
                         float(r['obj_scale'][e]), float(r['obj_mass'][e]), friction, float(r['obj_restitution'][e]), rng,
-                        obs_noise_t=float(opt.get('noise_t', 0.0)), obs_noise_e=float(opt.get('noise_e', 0.0)))
+                        obs_noise_t=float(opt.get('noise_t', 0.0)), obs_noise_e=float(opt.get('noise_e', 0.0)),
+                        hist_len=student.hist_len if student is not None else 30,
+                        tactile=student.tactile if student is not None else 'binary')
         obs, priv, pc = r['in_obs'][e, 0], r['in_priv'][e, 0], r['in_pc'][e, 0]
         target = r['init_target'][e].astype(float)
         prev_quat = o[3:7]; rot_reward = 0.0; rot_rad = 0.0; steps = T

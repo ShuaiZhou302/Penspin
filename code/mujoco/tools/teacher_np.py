@@ -85,12 +85,13 @@ class TeacherObs:
     """Per-episode Isaac Gym observation state for one env, continuing from a recorded step-0 observation."""
 
     def __init__(self, init_pose, obs0, priv0, pc_local, scale, mass, friction, restitution, rng,
-                 obs_noise_t=0.01, obs_noise_e=0.02, latency=0.2, dropout=0.1, contact_thresh=0.05):
+                 obs_noise_t=0.01, obs_noise_e=0.02, latency=0.2, dropout=0.1, contact_thresh=0.05, hist_len=30, tactile='binary'):
         self.frames = [np.concatenate([init_pose, init_pose])] * 3  # history refilled with the grasp pose at reset
         # Student inputs: last 30 frames of the lag history INCLUDING the newest frame; at reset all frames are
         # [grasp pose, grasp pose] with zero tactile.
-        self.proprio_hist = np.tile(np.concatenate([init_pose, init_pose]), (30, 1)).astype(np.float32)
-        self.tactile_hist = np.zeros((30, 32), np.float32)
+        # hist_len: student history length (30 = default students; 60 = H60, read from the checkpoint by StudentPolicy).
+        self.proprio_hist = np.tile(np.concatenate([init_pose, init_pose]), (hist_len, 1)).astype(np.float32)
+        self.tactile_hist = np.zeros((hist_len, 32), np.float32)
         self.obs = np.asarray(obs0, np.float32)
         self.priv = np.asarray(priv0, np.float32)
         self.const = dict(scale=scale, mass=mass, friction=friction, restitution=restitution)
@@ -99,6 +100,10 @@ class TeacherObs:
         self.noise_t, self.latency, self.dropout, self.thresh = obs_noise_t, latency, dropout, contact_thresh
         self.noise_e = rng.normal(0, obs_noise_e, 16) if obs_noise_e > 0 else np.zeros(16)
         self.last_contacts = np.zeros(32)
+        # TF: tactile='force' -> student channel log1p(F/0.05)/log1p(20) where the binary channel is on (same lat/mask samples);
+        # priv tactile stays binary. Mirrors allegro_hand_hora.py _tactile_force.
+        assert tactile in ('binary', 'force'), tactile
+        self.tactile, self.last_force = tactile, np.zeros(32)
 
     def update(self, q, target, contact_norm, ft_pos, obj_pos, obj_quat, obj_quat_prev, noise_t=None, sensed=None):
         """sensed: optional override of the tactile model output (port checks against recorded Isaac Gym values)."""
@@ -112,7 +117,13 @@ class TeacherObs:
         self.obs = np.concatenate(self.frames[-3:]).astype(np.float32)
         self.frames = self.frames[-2:] + [np.concatenate([noisy_q, target])]
         self.proprio_hist = np.concatenate([self.proprio_hist[1:], self.frames[-1][None]]).astype(np.float32)
-        self.tactile_hist = np.concatenate([self.tactile_hist[1:], sensed[None]]).astype(np.float32)
+        student_tac = sensed
+        if self.tactile == 'force':
+            cn = np.asarray(contact_norm, float)
+            self.last_force = self.last_force * lat + np.where(cn >= self.thresh, cn, 0.0) * (1 - lat)
+            student_tac = mask * (np.log1p(self.last_force / 0.05) / np.log1p(20.0))
+            assert np.array_equal(student_tac > 0, np.asarray(sensed) > 0), 'force channel on/off differs from binary'
+        self.tactile_hist = np.concatenate([self.tactile_hist[1:], student_tac[None]]).astype(np.float32)
         angvel = quat_to_axis_angle(quat_mul(obj_quat, quat_conj(obj_quat_prev))) / CONTROL_DT
         c = self.const
         self.priv = np.concatenate([obj_pos, [c['scale'], c['mass'], c['friction']], np.zeros(3), obj_quat, angvel,

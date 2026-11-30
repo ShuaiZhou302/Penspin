@@ -13,6 +13,8 @@ cd "$(dirname "$0")"
 CKPT="${STUDENT_CHECKPOINT:-$PWD/outputs/AllegroHandHora/objpose_${INPUT_MODE}_${RUN_NAME}/stage1_nn/final.pth}"
 test -s "$CKPT"
 mkdir -p runs/tmp
+# TF: force-magnitude tactile channel iff INPUT_MODE ends with _force (single key for env, model, MuJoCo and analysis)
+if [[ "${INPUT_MODE}" == *_force ]]; then export TACTILE_FORCE=1; else unset TACTILE_FORCE; fi
 export CUDA_VISIBLE_DEVICES="${GPU:-0}"
 export PYTHONUNBUFFERED=1 OMP_NUM_THREADS=8 PENSPIN_PROTOCOL_AUDIT=1 AUDIT_MODE=baseline TMPDIR="$PWD/runs/tmp"
 for SEED in 42 43 44; do
@@ -22,7 +24,7 @@ for SEED in 42 43 44; do
     train.algo=DemonTrain train.demon_path="$TEACHER" train.load_path="$CKPT" \
     train.ppo.output_name="AllegroHandHora/protocol_${AUDIT_LABEL}" \
     train.ppo.distill=True train.ppo.use_l1=True train.ppo.enable_latent_loss=False train.ppo.priv_info=False \
-    train.ppo.proprio_mode=True train.ppo.proprio_len=30 train.ppo.input_mode="${INPUT_MODE}" train.ppo.is_demon=True \
+    train.ppo.proprio_mode=True train.ppo.proprio_len="${PROPRIO_LEN:-30}" ${PROPRIO_LEN:+task.env.hora.propHistoryLen=$PROPRIO_LEN} train.ppo.input_mode="${INPUT_MODE}" train.ppo.is_demon=True \
     task.env.numEnvs=64 task.env.numObservations=276 \
     task.env.randomForceProbScalar=0.25 task.env.rotation_axis=+z \
     task.env.reward.pencil_z_dist_penalty_scale=-1.0 task.env.forceScale=2 \

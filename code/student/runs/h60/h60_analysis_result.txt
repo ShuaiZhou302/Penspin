@@ -1,0 +1,15 @@
+common set meta: {'policy': '/mnt/hdd2/yuanli/courses/Penspin/code/student/outputs/AllegroHandHora/objpose_proprio_tactile_ends_est_pw01_t0/stage1_nn/final.pth', 'policy_mode': 'proprio_tactile_ends_est', 'steps': 2048, 'num_envs': 48, 'history_len': 60, 'samples': 98304, 'policy_bc_l1_sum': 1.9894286086782813, 'episodes_done': 971, 'mean_done_episode_length': 96.20185375901133}
+== Per checkpoint: history | IG (mean eval seeds 42/43/44) | common-set BC L1 | MuJoCo evalFB | held-out L1 r311-330 | ep len r311-330
+  tacdirect_t0  hist 30 | IG  51.57 | BC 1.9087 | MJ  32.98 | held-out 1.970 | ep  105.7
+  tacdirect_t1  hist 30 | IG  45.46 | BC 1.8973 | MJ  32.67 | held-out 1.942 | ep  112.9
+  tacdirect_t2  hist 30 | IG  54.41 | BC 1.9165 | MJ  33.24 | held-out 1.984 | ep  109.2
+  h60_t0        hist 60 | IG  48.08 | BC 1.9184 | MJ  30.20 | held-out 1.954 | ep  105.9
+  h60_t1        hist 60 | IG  46.02 | BC 1.8812 | MJ  31.98 | held-out 1.932 | ep  114.1
+  h60_t2        hist 60 | IG  48.81 | BC 1.8944 | MJ  31.94 | held-out 1.981 | ep  106.8
+== h60 vs tacdirect (n = 3 vs 3)
+  IG (primary 1): h60 47.638 vs tacdirect 50.482 | d = -2.844, 2SE = 5.538 -> no pass
+  BC (primary 2): h60 1.898 vs tacdirect 1.908 | d = -0.009, 2SE = 0.024 -> no pass
+  MuJoCo (secondary): h60 31.373 vs tacdirect 32.962 | d = -1.589, 2SE = 1.220 -> no pass
+  held-out L1 r311-330 (descriptive): h60 1.956 vs tacdirect 1.965 | d = -0.010, 2SE = 0.038 -> no pass
+  ep len r311-330 (descriptive): h60 108.905 vs tacdirect 109.239 | d = -0.334, 2SE = 6.640 -> no pass
+== Pre-registered claim: no improvement shown

@@ -47,6 +47,12 @@ class Reservoir:
 
 
 def run(agent):
+    if os.environ.get('RLFT_INIT'):  # RLFT: PPO fine-tuning of a DAgger student (no DAgger), see rl_finetune.py
+        from rl_finetune import run as rlft_run
+        return rlft_run(agent)
+    if os.environ.get('COMMON_SET_OUT'):  # H60 common-state set collection (no training), see common_set.py
+        from common_set import collect
+        return collect(agent)
     mode = os.environ['CONTINUE_MODE']
     assert mode in ('dagger', 'bc')
     input_mode = agent.input_mode
@@ -54,16 +60,27 @@ def run(agent):
     use_priv = input_mode.startswith('proprio_priv_gt')
     assert use_priv or input_mode in ('proprio', 'proprio_ends_gt', 'proprio_ends_est', 'proprio_tactile_ends_est',
                                       'proprio_tactile_ends_est_sg', 'proprio_extra_ends_est',
-                                      'proprio_tactile_direct_ends_est'), input_mode
+                                      'proprio_tactile_direct_ends_est', 'proprio_tactile_direct_ends_est_emb',
+                                      'proprio_tactile_direct_ends_est_xmod', 'proprio_tactile_direct_ends_est_force'), input_mode
+    # TF: the env tactile channel must match the mode (run scripts set TACTILE_FORCE=1 iff INPUT_MODE ends with _force)
+    assert input_mode.endswith('_force') == (agent.env._tactile_force() is not None), (input_mode, 'TACTILE_FORCE mismatch')
     if use_priv:
         priv_drop_group(input_mode)
         layout = {k: tuple(v) for k, v in agent.env.priv_info_dict.items()}
         assert layout == PRIV_LAYOUT and agent.env.priv_info_dim == 61, layout
     use_ends = 'ends' in input_mode
     estimate = input_mode in ('proprio_ends_est', 'proprio_tactile_ends_est', 'proprio_tactile_ends_est_sg', 'proprio_extra_ends_est',
-                              'proprio_tactile_direct_ends_est')
-    use_tactile = input_mode in ('proprio_tactile_ends_est', 'proprio_tactile_ends_est_sg', 'proprio_tactile_direct_ends_est')
+                              'proprio_tactile_direct_ends_est', 'proprio_tactile_direct_ends_est_emb',
+                              'proprio_tactile_direct_ends_est_xmod', 'proprio_tactile_direct_ends_est_force')
+    use_tactile = input_mode in ('proprio_tactile_ends_est', 'proprio_tactile_ends_est_sg', 'proprio_tactile_direct_ends_est',
+                                 'proprio_tactile_direct_ends_est_emb', 'proprio_tactile_direct_ends_est_xmod',
+                                 'proprio_tactile_direct_ends_est_force')
     pose_weight = float(os.environ.get('POSE_LOSS_WEIGHT', '1.0'))
+    grad_accum = int(os.environ.get('GRAD_ACCUM', '1'))  # H60: memory only, same minibatch/update count (default 1 = unchanged path)
+    assert grad_accum >= 1 and agent.minibatch_size % grad_accum == 0 and (grad_accum == 1 or not input_mode.endswith('_sg')), grad_accum
+    chunk = agent.minibatch_size // grad_accum
+    if grad_accum > 1:
+        print('GRAD_ACCUM', json.dumps({'chunks': grad_accum, 'chunk_size': chunk, 'minibatch_size': agent.minibatch_size}), flush=True)
     ends_noise_cm = float(os.environ.get('ENDS_NOISE_CM', '0'))
     assert ends_noise_cm >= 0 and (ends_noise_cm == 0 or input_mode == 'proprio_ends_gt'), ends_noise_cm
     noise_sigma = ends_noise_cm / 100 / math.sqrt(2 / math.pi)
@@ -248,6 +265,29 @@ def run(agent):
                 batch_in['tactile_hist'] = batch['tactile']
             if use_priv:
                 batch_in['priv_info'], batch_in['point_cloud_info'] = batch['priv'], batch['pc']
+            if grad_accum > 1:
+                # batch_in is built on the full minibatch exactly as above (normalizer update, ends noise); the gradient of the
+                # same mean loss is accumulated over grad_accum equal chunks, then one clip + step.
+                agent.optimizer.zero_grad()
+                bc_sum, pose_sum = 0., 0.
+                for c in range(grad_accum):
+                    cs = slice(c * chunk, (c + 1) * chunk)
+                    mu, _, _, _, aux = agent.model._actor_critic({k: v[cs] for k, v in batch_in.items()})
+                    bc_loss = (mu.clamp(-1,1)-batch['target'][cs]).abs().sum(-1).mean()
+                    loss = bc_loss
+                    if estimate:
+                        pose_loss = ends_l1_cm(aux, batch['ends'][cs])
+                        loss = bc_loss + pose_weight * pose_loss
+                        pose_sum += float(pose_loss.detach())
+                    assert torch.isfinite(loss)
+                    (loss / grad_accum).backward()
+                    bc_sum += float(bc_loss.detach())
+                torch.nn.utils.clip_grad_norm_(agent.model.parameters(), agent.grad_norm)
+                agent.optimizer.step()
+                losses.append(bc_sum / grad_accum)
+                if estimate:
+                    pose_losses.append(pose_sum / grad_accum)
+                continue
             mu, _, _, _, aux = agent.model._actor_critic(batch_in)
             bc_loss = (mu.clamp(-1,1)-batch['target']).abs().sum(-1).mean()
             loss = bc_loss

@@ -378,6 +378,8 @@ class AllegroHandHora(VecTask):
         # reset tactile
         self.contact_thresh[env_ids] = 0.05
         self.last_contacts[env_ids] = 0.0
+        if self._tactile_force() is not None:
+            self._tactile_force()['last'][env_ids] = 0.0
 
         self.progress_buf[env_ids] = 0
         self.obs_buf[env_ids] = 0
@@ -416,6 +418,13 @@ class AllegroHandHora(VecTask):
                 student_contacts = self._aligned_contacts(contact_norm)
             if self._tactile_baseline() is not None:
                 student_contacts = self._baseline_contacts(contact_norm)
+            if self._tactile_force() is not None:
+                # TACTILE_FORCE: same contacts / latency / dropout as the binary channel (no new random draws), plus magnitude.
+                tf = self._tactile_force()
+                f = torch.where(contact_norm >= self.contact_thresh, contact_norm, torch.zeros_like(contact_norm))
+                tf['last'] = tf['last'] * latency + f * (1 - latency)
+                student_contacts = mask * (torch.log1p(tf['last'] / 0.05) / np.log1p(20.0))
+                assert torch.equal(student_contacts > 0, sensed_contacts > 0), 'force channel on/off differs from binary'
             if self.viewer:
                 self.debug_contacts = sensed_contacts.detach().cpu().numpy()
         
@@ -644,6 +653,18 @@ class AllegroHandHora(VecTask):
         plane_params = gymapi.PlaneParams()
         plane_params.normal = gymapi.Vec3(0.0, 0.0, 1.0)
         self.gym.add_ground(self.sim, plane_params)
+
+    def _tactile_force(self):
+        """Student force-magnitude tactile channel (TACTILE_FORCE=1, set by the run scripts iff INPUT_MODE ends with _force), or None.
+        Value log1p(F/0.05)/log1p(20) (1 N -> 1.0) where the binary channel is on, else 0; teacher priv tactile stays binary."""
+        if not hasattr(self, '_tforce'):
+            self._tforce = None
+            if os.environ.get('TACTILE_FORCE') == '1':
+                assert not (os.environ.get('TACTILE_ALIGN_F') or os.environ.get('TACTILE_CALIB') or os.environ.get('TACTILE_RAND')), \
+                    'tactile channels are exclusive'
+                self._tforce = {'last': torch.zeros((self.num_envs, 32), device=self.device)}
+                print('TACTILE_FORCE log1p(F/0.05)/log1p(20), binary on/off pattern and noise samples shared', flush=True)
+        return self._tforce
 
     def _tactile_align(self):
         """Lazily loaded contact alignment model f (TACTILE_ALIGN_F), or None."""

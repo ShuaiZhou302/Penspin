@@ -31,12 +31,13 @@ class TemporalConv(nn.Module):
 
 
 class TemporalTransformer(nn.Module):
-    def __init__(self, embedding_dim, n_head, depth, output_dim, use_pe=False, pre_ffn=False, input_dim=0):
+    def __init__(self, embedding_dim, n_head, depth, output_dim, use_pe=False, pre_ffn=False, input_dim=0, pe_len=31):
         super(TemporalTransformer, self).__init__()
         self.use_pe = use_pe
         self.pre_ffn = pre_ffn
         if self.use_pe:
-            self.position_encoder = PositionalEncoding(embedding_dim, 31)
+            # pe_len = 1 (cls) + history length; default 31 = 30-frame history (sin/cos table, rows 0..30 identical for any pe_len).
+            self.position_encoder = PositionalEncoding(embedding_dim, pe_len)
         if self.pre_ffn:
             self.ffn = nn.Sequential(
                 nn.Linear(input_dim, embedding_dim),
