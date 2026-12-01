@@ -1,0 +1,37 @@
+{
+  "what": "Cross-evaluation of the branch-yuan local B+tactile checkpoints (raw_t*_local) next to the cluster B+tactile checkpoints, plus the RLFT 1e8-step checkpoints, all on one second machine (not the machine used on the yuan branch).",
+  "source_commit": "528a88b (branch yuan)",
+  "protocol": {
+    "IG": "repo eval script, eval seeds 42/43/44 x 64 envs, mean_rotation_reward_after_warmup",
+    "MuJoCo": "closed_loop_mj.py on record_evalFB_seed{42,43,44}_783809, inertia=mesh friction=1.0 noise_t=0.01 noise_e=0.02 penlen=ig MJ_SUBSTEPS=1, 64 episodes, sdx_rot_reward_mean",
+    "rule": "groups: d > 2*sqrt(sd_A^2/3+sd_B^2/3) over 3 training seeds; RLFT: paired over eval seeds"
+  },
+  "checkpoint_sha256_prefix": {
+    "raw_t0_local": "dabd2fa66d0a80c3", "raw_t1_local": "050f9d0f8454130b", "raw_t2_local": "77f91e36a7fc815f",
+    "btactile_t0_758850": "aa9ae1b85dec91ac", "btactile_t1_772991": "93375ab7d85ad974", "btactile_t2_772994": "d96b1db0a10c7de8",
+    "rlft_t0_100M": "3139733ba792d484", "rlft_t1_100M": "8a1c64abc88e1b0a"
+  },
+  "IG": {
+    "raw_t0_local": [28.50, 35.55, 31.68], "raw_t1_local": [32.93, 46.69, 37.27], "raw_t2_local": [32.68, 45.64, 31.25],
+    "btactile_t0_758850": [40.69, 46.10, 44.15], "btactile_t1_772991": [41.54, 51.15, 38.03], "btactile_t2_772994": [36.50, 44.15, 39.13],
+    "rlft_t0_100M": [98.49, 109.63, 103.99], "rlft_t1_100M": [96.29, 124.82, 94.93]
+  },
+  "MuJoCo_evalFB": {
+    "raw_t0_local": [30.84, 27.19, 27.25], "raw_t1_local": [27.56, 27.77, 26.91], "raw_t2_local": [31.56, 34.14, 28.89],
+    "btactile_t0_758850": [34.55, 30.85, 32.57], "btactile_t1_772991": [28.68, 29.49, 26.56], "btactile_t2_772994": [28.46, 29.84, 28.27],
+    "rlft_t0_100M": [56.70, 51.56, 58.18], "rlft_t1_100M": [64.96, 59.75, 58.56]
+  },
+  "MuJoCo_hold_s": {"rlft_t0_100M": [7.23, 6.66, 7.32], "rlft_t1_100M": [8.43, 7.64, 7.39]},
+  "groups": {
+    "IG cluster vs local (this machine)": {"cluster": 42.38, "local": 35.80, "d": 6.58, "2SE": 4.81, "separable": true},
+    "IG cluster vs local (branch_reported)": {"cluster": 43.11, "local": 33.48, "d": 9.63, "2SE": 4.77, "separable": true},
+    "MuJoCo cluster vs local (this machine)": {"cluster": 29.92, "local": 29.12, "d": 0.80, "2SE": 3.71, "separable": false}
+  },
+  "rlft_paired_vs_init_this_machine": {
+    "rlft_t0 IG": {"init": 50.84, "final": 104.04, "d": 53.20, "2SE": 3.07},
+    "rlft_t1 IG": {"init": 43.09, "final": 105.35, "d": 62.26, "2SE": 9.77},
+    "rlft_t0 MuJoCo": {"init": 31.88, "final": 55.48, "d": 23.60, "2SE": 4.25},
+    "rlft_t1 MuJoCo": {"init": 32.34, "final": 61.09, "d": 28.75, "2SE": 2.42}
+  },
+  "verdict": "The IG gap belongs to the local checkpoints, not to the evaluating machine: on a second machine they still score below the cluster checkpoints (35.8 vs 42.4, d 6.6 > 2SE 4.8; smaller than the 9.6 reported on the branch). In MuJoCo the two groups are inseparable (29.1 vs 29.9). RLFT 1e8 reproduces: IG ~104-105, MuJoCo 55-61, both runs pass paired 2SE."
+}
