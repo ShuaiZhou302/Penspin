@@ -1,0 +1,24 @@
+{
+  "experiment": "tacdirect: tactile feature fused directly into the policy input (input mode proprio_tactile_direct_ends_est; tac_fuse Linear(32->40) on the tactile temporal-conv feature, concatenated before tanh; policy input 154->194; 826,543 params). Code: branch yuan, commit fd03e1c (dagger_train.py sha256 ad9491bf6e3bff8b..., models.py 03671f6f87e72dcc...).",
+  "training": "DAgger 400 rounds, 48 envs x 512 steps, teacher 705613 best_reward_86.48, training seeds 0/1/2; same settings as the B+tactile baseline.",
+  "checkpoints_sha256": {
+    "t0": "a9e89de7 (prefix)",
+    "t1": "fe017e230f5bb49b18bac8c215f7e5f3aadabfccda8a102f65429ce30b7932d8",
+    "t2": "90d502a4 (prefix)"
+  },
+  "eval": "IG: mean_rotation_reward_after_warmup, eval seeds 42/43/44. MuJoCo: closed_loop_mj.py, inertia=mesh friction=1.0 noise_t=0.01 noise_e=0.02 penlen=ig MJ_SUBSTEPS=1, records evalFB_seed4?_783809 and evalBT_seed4?_777024, eval seeds 42/43/44 x 64 episodes; metric sdx_rot_reward_mean, hold = sdx_duration_s_mean. student_policy.py loads the tacdirect models.py via PENSPIN_ISAAC_DIR.",
+  "per_seed": {
+    "ig":        {"t0": [50.79, 57.65, 43.51], "t1": [37.34, 49.00, 37.89], "t2": [45.51, 51.34, 46.39]},
+    "mj_evalFB": {"t0": [32.44, 35.20, 31.05], "t1": [29.67, 27.58, 28.95], "t2": [35.82, 32.51, 28.14]},
+    "mj_evalBT": {"t0": [32.30, 35.20, 30.45], "t1": [31.14, 27.24, 27.80], "t2": [36.38, 30.23, 28.15]},
+    "mj_hold_s_evalFB": {"t0": [4.08, 4.37, 3.91], "t1": [3.95, 3.58, 3.69], "t2": [4.58, 4.16, 3.70]}
+  },
+  "groups": {
+    "ig":        {"tacdirect": {"per_seed": [50.65, 41.41, 47.75], "mean": 46.60, "sd": 4.72}, "btactile": "42.9 +- 2.3", "d": 3.70, "two_se": 6.07},
+    "mj_evalFB": {"tacdirect": {"per_seed": [32.90, 28.73, 32.16], "mean": 31.26, "sd": 2.22}, "btactile": {"per_seed": [32.66, 28.24, 28.86], "mean": 29.92, "sd": 2.39}, "d": 1.34, "two_se": 3.77},
+    "mj_evalBT": {"tacdirect": {"per_seed": [32.65, 28.73, 31.59], "mean": 30.99, "sd": 2.03}, "btactile": {"per_seed": [31.88, 29.07, 29.52], "mean": 30.16, "sd": 1.51}, "d": 0.83, "two_se": 2.92},
+    "mj_hold_s_evalFB": {"tacdirect": {"per_seed": [4.12, 3.74, 4.14], "mean": 4.00}}
+  },
+  "decision_rule": "docs/METRICS.md section 1: better only if d = mean_A - mean_B > 2*SE, SE = sqrt(sd_A^2/3 + sd_B^2/3).",
+  "verdict": "Inseparable from the B+tactile baseline on all three measures (IG d 3.7 < 6.1; MuJoCo evalFB d 1.3 < 3.8; evalBT d 0.8 < 2.9). Mean is higher everywhere and seeds 0 and 2 look clearly better, but seed 1 (IG 41.4, MuJoCo 28.7) sits at the baseline level, so 3 seeds do not support a claim. More seeds would be needed to resolve a difference of this size."
+}

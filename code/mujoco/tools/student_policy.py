@@ -3,12 +3,15 @@
 The network code is imported unchanged from the frozen Isaac Gym copy (penspin.algo.models.models at fa99bdc+); inputs
 mirror protocol_student_diagnostic: obs = student running_mean_std(obs96), proprio_hist (30, 32), tactile_hist (30, 32)
 for tactile modes, obj_ends for ends modes (unused by estimator modes). Action = clamp(mu, -1, 1)."""
+import os
 import sys
 from pathlib import Path
 import numpy as np
 import torch
 
-ISAAC = Path(__file__).resolve().parent.parent / 'isaac'
+# PENSPIN_ISAAC_DIR: another student-code copy whose models.py has extra input modes (e.g. the tacdirect copy);
+# unset = the frozen copy used by every earlier evaluation.
+ISAAC = Path(os.environ.get('PENSPIN_ISAAC_DIR') or Path(__file__).resolve().parent.parent / 'isaac')
 sys.path.insert(0, str(ISAAC))
 from penspin.algo.models.models import ActorCritic  # noqa: E402
 from penspin.algo.models.running_mean_std import RunningMeanStd  # noqa: E402

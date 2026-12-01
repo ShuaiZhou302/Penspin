@@ -1,0 +1,15 @@
+{
+  "what": "Independent re-evaluation of the yuan-branch RLFT interim checkpoints (PPO fine-tuning of the tacdirect student in IG, 25M steps) and their own DAgger init checkpoints, on a second lab machine (not the machine used on the yuan branch).",
+  "checkpoints_sha256_prefix": {"rlft_t0_25M": "dff33ec7df170ac9", "rlft_t1_25M": "e33600f5027636a1", "tacdirect_t0": "dfa710bdf6efffe8", "tacdirect_t1": "ccd4b132ce2ad16c"},
+  "source": "branch yuan e922f8f, models/students/yuan/",
+  "eval": "IG: evaluate.sbatch protocol (eval seeds 42/43/44 x 64 envs, mean_rotation_reward_after_warmup), input_mode proprio_tactile_direct_ends_est. MuJoCo: closed_loop_mj.py evalFB_seed4?_783809, inertia=mesh friction=1.0 noise_t=0.01 noise_e=0.02 penlen=ig MJ_SUBSTEPS=1, sdx_rot_reward_mean.",
+  "ig":   {"tacdirect_t0": [48.36, 54.80, 49.35], "rlft_t0_25M": [71.27, 82.42, 69.89], "tacdirect_t1": [34.92, 53.69, 40.65], "rlft_t1_25M": [69.87, 82.77, 60.96]},
+  "ig_hold_s": {"tacdirect_t0": [6.07, 6.97, 6.33], "rlft_t0_25M": [8.62, 9.94, 8.42], "tacdirect_t1": [4.68, 6.83, 5.27], "rlft_t1_25M": [8.54, 9.93, 7.59]},
+  "mujoco_evalFB": {"tacdirect_t0": [32.92, 31.72, 30.99], "rlft_t0_25M": [45.16, 46.66, 38.49], "tacdirect_t1": [34.11, 31.01, 31.90], "rlft_t1_25M": [50.83, 45.88, 47.74]},
+  "mujoco_hold_s": {"tacdirect_t0": [4.09, 3.99, 3.86], "rlft_t0_25M": [5.60, 5.83, 4.89], "tacdirect_t1": [4.43, 3.99, 4.02], "rlft_t1_25M": [6.37, 5.76, 5.83]},
+  "paired_rule": "per run: diff per eval seed (rlft - own init), d = mean, 2SE = 2*sd(diff)/sqrt(3), as in PREREG_RL.md",
+  "paired": {"ig_t0": {"init": 50.84, "rlft": 74.53, "d": 23.69, "two_se": 4.16}, "ig_t1": {"init": 43.09, "rlft": 71.20, "d": 28.11, "two_se": 8.51},
+             "mj_t0": {"init": 31.88, "rlft": 43.44, "d": 11.56, "two_se": 4.35}, "mj_t1": {"init": 32.34, "rlft": 48.15, "d": 15.81, "two_se": 1.07}},
+  "branch_reported": {"ig": "51.6 -> 74.0, 45.5 -> 75.8", "mujoco": "33.0 -> 44.6, 32.7 -> 46.0"},
+  "reading": "Reproduced on a second machine: both runs pass the paired 2SE rule in IG and in MuJoCo. These are interim (25M) checkpoints from 2 runs; the attribution control (same run with the PPO actor loss off, BC + pose only) is still missing, so the gain cannot yet be credited to RL rather than to large-scale on-policy BC with exploration noise."
+}

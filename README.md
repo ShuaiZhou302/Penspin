@@ -10,7 +10,7 @@ Building on [PenSpin](https://github.com/HaozhiQi/penspin), we train a student p
 
 Core idea: use a small number of paired replays to learn a model f that maps IG contact signals to the target simulator's contact signals, then re-distill the student in IG with the aligned tactile input. This changes only the student's observations, not the dynamics.
 
-## 2. Main findings (as of 2026-11-29)
+## 2. Main findings (as of 2026-11-30)
 
 1. **Effective at the sensor level:** On SuperDex, f raises the micro F1 of IG→SDX contact from 0.64 to 0.83 (teacher states), and to 0.74–0.78 on student states; simple threshold/delay calibration only reaches 0.69.
 2. **No improvement in transfer at the policy level:** On SuperDex at μ=1, all four tactile students (raw contact, randomization, calibration, f) fall within 15.7–17.1 and cannot be separated across 3 training seeds. They all score above the proprioception-only student (11.7), showing that touch itself helps, but the alignment quality does not show up.
@@ -23,7 +23,7 @@ Core idea: use a small number of paired replays to learn a model f that maps IG 
    - Methods: (A) physics parameters fitted to MuJoCo transitions; (B) an ASAP-style learned residual on the PD target.
    - Neither improves the student in MuJoCo. Rotation reward: baseline 29.9 ± 2.4, A 29.6 ± 0.8, B 29.0 ± 4.9 (d = −0.3 and −1.0, both within 2·SE). With f_M contact (1 seed): A 29.1, B 30.7.
    - The A students master their own aligned sim (44.3, vs 32.0 for the baseline there), but this does not transfer, and they lose default-IG robustness (33.4 vs 42.9).
-   - Online DAgger directly in MuJoCo reaches 41, an upper bound.
+   - Online DAgger directly in MuJoCo reached 41 in a first single-seed run; over 3 training seeds it gives 37.0 ± 3.6 at 2,048 MuJoCo episodes (finding 10). It needs the privileged teacher in MuJoCo, so it is an upper reference.
    - Details, fitted values and training settings: `docs/design/DYNAMICS_ALIGNMENT.md`. Video: `results/videos/`.
 9. **Evaluation notes (2026-11-28/29):**
    - The MuJoCo eval takes its initial observation history from the record, so all students are now compared on the same record (`results/mujoco_same_record_matrix_20261128.json`). The conclusions are unchanged.
@@ -34,6 +34,10 @@ Core idea: use a small number of paired replays to learn a model f that maps IG 
    - Low budget: lr 1e-4 reduces the drop at 128 episodes (29.4 vs 25.8 from the seed-0 student); keeping the observation normalizer fixed does not.
    - The privileged-input student (distilled like the other students) scores 95.7–97.4 zero-shot in MuJoCo, against 100.7 for the teacher and 32.9 for B+tactile seed 0 on the same machine (1 checkpoint). The distillation transfers; the student gap is in what the student observes.
    - Details and how to reproduce: `docs/design/ONLINE_DAGGER.md`; run script `code/mujoco/run_online_dagger_local.sh`.
+
+11. **Student-side changes in Isaac Gym (branch `yuan`, 2026-11-30):**
+   - Feeding the tactile feature directly into the policy input (`proprio_tactile_direct_ends_est`, "tacdirect"), replicated here with 3 training seeds: IG 46.6 ± 4.7 vs 42.9 ± 2.3, MuJoCo 31.3 ± 2.2 vs 29.9 ± 2.4. Higher on average, but within 2·SE on both (`results/tacdirect_20261130.json`). Not established.
+   - PPO fine-tuning of the tacdirect student in IG (interim 25M-step checkpoints, 2 runs), re-evaluated here on a second machine: IG 50.8 → 74.5 and 43.1 → 71.2, MuJoCo 31.9 → 43.4 and 32.3 → 48.2; both runs pass the paired 2·SE rule in both simulators (`results/yuan_rlft_check_20261130.json`). Open: final checkpoints, and a control with the PPO loss off to separate RL from large-scale on-policy imitation.
 
 ### Key numbers
 
