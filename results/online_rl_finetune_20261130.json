@@ -1,0 +1,1045 @@
+{
+ "experiment": "online RL (PPO) fine-tuning of the B+tactile student directly in MuJoCo target M, 2026-11-29/30",
+ "code": "code/mujoco/tools/ppo_mj.py (training), synth_init.py (episodes, teacher reward), make_record_init.py (pairT initial states), eval_synth.py (in-training eval), closed_loop_mj.py via run_zero_shot_local.sh (record eval), summarize_online_rl.py (this file); run script code/mujoco/run_online_rl_local.sh",
+ "start_checkpoint": "models/students/btactile_t0_758850.pth (sha256 aa9ae1b8...), input_mode proprio_tactile_ends_est",
+ "protocol": "PPO, actor = the student network (frozen obs normalizer) + learned state-independent log-std (init -2); asymmetric critic MLP on [obs96, priv61, t/400]; GAE gamma 0.99 lambda 0.95; clip 0.2, target KL 0.02, 5 epochs, minibatch 4096, actor lr 3e-5, critic lr 1e-3; auxiliary pen-endpoint loss (pose_w 1); 64 episodes per iteration, 400 iterations = 25,600 MuJoCo episodes; no teacher is used. Group synth: initial states from the PenSpin grasp cache s029_50k rows [0,40000), reward = clip(omega_z,-0.5,0.5) - 1.0 * pen end z-extent. Group pairT_teacherrew: initial states = step 0 of the Isaac Gym pairT records seeds 100-102 (181 episodes), reward = PenSpin teacher reward (8 terms, AllegroHandHora.yaml scales). Record eval: evalFB:783809, eval seeds 42-44 x 64, same settings as run_zero_shot_local.sh. The eval records are never used for training.",
+ "machine": "one local workstation: AMD Ryzen 9 7900 (12 cores), RTX 4070 Ti for PPO updates; rollouts on CPU (20 workers); Python 3.12.14, mujoco 4.0.0, numpy 2.5.5, torch 2.7.1+cu126. B+tactile t0 zero-shot on evalFB is 35.65 here (32.66 cluster, 32.86 on the online-DAgger workstation): compare numbers within this file only.",
+ "seeds_note": "all runs start from the same checkpoint; seeds are PPO seeds (rollout/sampling randomness), like set B of docs/design/ONLINE_DAGGER.md, not IG training seeds.",
+ "group_comparison_final_evalFB": {
+  "what": "a = synth + rotation reward (s0 it400, s1 it400, s2 it380), b = pairT + teacher reward (s0-s2 it400); METRICS.md rule d vs 2SE",
+  "a_mean": 78.93,
+  "a_sd": 10.56,
+  "b_mean": 64.9,
+  "b_sd": 1.7,
+  "d": 14.04,
+  "two_se": 12.35
+ },
+ "teacher_reward_check": {
+  "what": "per-episode weighted teacher-reward terms in MuJoCo, 16 episodes from pairT initial states (rng 0), before training",
+  "teacher": {
+   "steps_per_ep": 268.2,
+   "return": 81.72,
+   "rotate": 117.33,
+   "obj_linvel": -2.11,
+   "pose_diff": -27.44,
+   "torque": -0.1,
+   "work": -0.1,
+   "z_dist": -3.44,
+   "position": -0.01,
+   "rotate_penalty": -2.43
+  },
+  "student_btactile_t0": {
+   "steps_per_ep": 74.0,
+   "return": 18.84,
+   "rotate": 27.91,
+   "obj_linvel": -0.65,
+   "pose_diff": -5.62,
+   "torque": -0.05,
+   "work": -0.05,
+   "z_dist": -1.61,
+   "position": 0.0,
+   "rotate_penalty": -1.09
+  }
+ },
+ "not_done": [
+  "synth s2 was stopped at iteration 388 on request; its it380 checkpoint is reported, budget checkpoints of s2 were not evaluated on records",
+  "teacher on evalFB on this machine (the teacher reference 97.7 is evalT on the cluster)"
+ ],
+ "zero_shot_btactile_t0_evalFB": {
+  "rot_reward_per_eval_seed": [
+   37.587,
+   35.687,
+   33.665
+  ],
+  "mean": 35.647,
+  "se_over_eval_seeds": 1.132,
+  "frac_ge_2pi": 0.042,
+  "steps_mean": 88.9,
+  "steps_median": 90.0,
+  "steps_p90": 169.9,
+  "steps_max": 239,
+  "hold_s_mean": 4.44,
+  "frac_full_400": 0.0
+ },
+ "runs": {
+  "ppo_btactile_t0_s0": {
+   "config": {
+    "init_ckpt": "<repo>/models/students/btactile_t0_758850.pth",
+    "mode": "proprio_tactile_ends_est",
+    "iters": 400,
+    "eps_per_iter": 64,
+    "workers": 20,
+    "seed": 0,
+    "lr": 3e-05,
+    "critic_lr": 0.001,
+    "logstd0": -2.0,
+    "epochs": 5,
+    "mb": 4096,
+    "clip": 0.2,
+    "target_kl": 0.02,
+    "gamma": 0.99,
+    "lam": 0.95,
+    "z_w": 1.0,
+    "pose_w": 1.0,
+    "warmup": 3,
+    "eval_every": 10,
+    "micro": 4096,
+    "eval_seeds": "42,43,44",
+    "eval_n": 64
+   },
+   "iters_done": 400,
+   "episodes_done": 25600,
+   "env_steps_done": 3869435,
+   "wall_s": 2223.1,
+   "synthetic_eval_curve": {
+    "0": 41.61,
+    "10": 43.72,
+    "20": 46.44,
+    "30": 48.66,
+    "40": 51.92,
+    "50": 54.29,
+    "60": 59.21,
+    "70": 60.53,
+    "80": 61.77,
+    "90": 62.65,
+    "100": 63.13,
+    "110": 64.19,
+    "120": 65.47,
+    "130": 66.86,
+    "140": 71.4,
+    "150": 71.84,
+    "160": 71.42,
+    "170": 72.67,
+    "180": 73.14,
+    "190": 74.45,
+    "200": 75.01,
+    "210": 79.88,
+    "220": 81.62,
+    "230": 83.77,
+    "240": 83.42,
+    "250": 85.61,
+    "260": 83.91,
+    "270": 83.94,
+    "280": 85.4,
+    "290": 88.36,
+    "300": 84.37,
+    "310": 88.26,
+    "320": 89.74,
+    "330": 87.39,
+    "340": 91.62,
+    "350": 89.96,
+    "360": 92.69,
+    "370": 92.25,
+    "380": 91.43,
+    "390": 92.33,
+    "400": 92.03
+   },
+   "train_rot_reward_last10": 73.65,
+   "kl_mean_last50": 0.0117,
+   "std_last": 0.1329,
+   "record_evals_evalFB": {
+    "eval_it30": {
+     "rot_reward_per_eval_seed": [
+      46.66,
+      38.646,
+      37.653
+     ],
+     "mean": 40.987,
+     "se_over_eval_seeds": 2.851,
+     "frac_ge_2pi": 0.042,
+     "steps_mean": 102.1,
+     "steps_median": 94.0,
+     "steps_p90": 185.70000000000002,
+     "steps_max": 328,
+     "hold_s_mean": 5.1,
+     "frac_full_400": 0.0,
+     "vs_zero_shot": {
+      "d": 5.34,
+      "two_se": 3.78
+     }
+    },
+    "eval_it60": {
+     "rot_reward_per_eval_seed": [
+      50.274,
+      48.463,
+      46.368
+     ],
+     "mean": 48.369,
+     "se_over_eval_seeds": 1.129,
+     "frac_ge_2pi": 0.031,
+     "steps_mean": 120.4,
+     "steps_median": 125.0,
+     "steps_p90": 202.70000000000002,
+     "steps_max": 283,
+     "hold_s_mean": 6.02,
+     "frac_full_400": 0.0,
+     "vs_zero_shot": {
+      "d": 12.72,
+      "two_se": 0.05
+     }
+    },
+    "eval_it130": {
+     "rot_reward_per_eval_seed": [
+      54.86,
+      60.551,
+      51.842
+     ],
+     "mean": 55.751,
+     "se_over_eval_seeds": 2.553,
+     "frac_ge_2pi": 0.146,
+     "steps_mean": 134.5,
+     "steps_median": 137.5,
+     "steps_p90": 222.9,
+     "steps_max": 287,
+     "hold_s_mean": 6.72,
+     "frac_full_400": 0.0,
+     "vs_zero_shot": {
+      "d": 20.1,
+      "two_se": 4.79
+     }
+    },
+    "eval_it400": {
+     "rot_reward_per_eval_seed": [
+      64.561,
+      77.265,
+      69.106
+     ],
+     "mean": 70.31,
+     "se_over_eval_seeds": 3.716,
+     "frac_ge_2pi": 0.464,
+     "steps_mean": 158.9,
+     "steps_median": 174.5,
+     "steps_p90": 252.0,
+     "steps_max": 344,
+     "hold_s_mean": 7.94,
+     "frac_full_400": 0.0,
+     "vs_zero_shot": {
+      "d": 34.66,
+      "two_se": 8.47
+     }
+    }
+   }
+  },
+  "ppo_btactile_t0_synth_s1": {
+   "config": {
+    "init_ckpt": "<repo>/models/students/btactile_t0_758850.pth",
+    "mode": "proprio_tactile_ends_est",
+    "iters": 400,
+    "eps_per_iter": 64,
+    "workers": 20,
+    "seed": 1,
+    "lr": 3e-05,
+    "critic_lr": 0.001,
+    "logstd0": -2.0,
+    "epochs": 5,
+    "mb": 4096,
+    "clip": 0.2,
+    "target_kl": 0.02,
+    "gamma": 0.99,
+    "lam": 0.95,
+    "z_w": 1.0,
+    "pose_w": 1.0,
+    "warmup": 3,
+    "eval_every": 10,
+    "micro": 4096,
+    "eval_seeds": "42,43,44",
+    "eval_n": 64,
+    "init": "synth",
+    "save_iters": "2,8,32,128"
+   },
+   "iters_done": 400,
+   "episodes_done": 25600,
+   "env_steps_done": 3787050,
+   "wall_s": 2183.7,
+   "synthetic_eval_curve": {
+    "0": 41.61,
+    "10": 47.5,
+    "20": 49.96,
+    "30": 51.27,
+    "40": 55.45,
+    "50": 54.53,
+    "60": 58.17,
+    "70": 57.74,
+    "80": 58.34,
+    "90": 62.95,
+    "100": 61.77,
+    "110": 64.34,
+    "120": 65.88,
+    "130": 66.11,
+    "140": 66.41,
+    "150": 68.24,
+    "160": 68.99,
+    "170": 70.22,
+    "180": 68.64,
+    "190": 70.37,
+    "200": 71.9,
+    "210": 74.7,
+    "220": 74.36,
+    "230": 75.04,
+    "240": 76.18,
+    "250": 74.03,
+    "260": 77.02,
+    "270": 78.44,
+    "280": 84.5,
+    "290": 76.32,
+    "300": 77.77,
+    "310": 81.79,
+    "320": 79.99,
+    "330": 81.51,
+    "340": 82.45,
+    "350": 89.87,
+    "360": 89.33,
+    "370": 90.75,
+    "380": 93.33,
+    "390": 91.87,
+    "400": 91.82
+   },
+   "train_rot_reward_last10": 69.13,
+   "kl_mean_last50": 0.0116,
+   "std_last": 0.1332,
+   "record_evals_evalFB": {
+    "iter2_eps128": {
+     "rot_reward_per_eval_seed": [
+      37.587,
+      35.687,
+      33.665
+     ],
+     "mean": 35.647,
+     "se_over_eval_seeds": 1.132,
+     "frac_ge_2pi": 0.042,
+     "steps_mean": 88.9,
+     "steps_median": 90.0,
+     "steps_p90": 169.9,
+     "steps_max": 239,
+     "hold_s_mean": 4.44,
+     "frac_full_400": 0.0,
+     "vs_zero_shot": {
+      "d": 0.0,
+      "two_se": 0.0
+     }
+    },
+    "iter8_eps512": {
+     "rot_reward_per_eval_seed": [
+      36.62,
+      36.906,
+      32.908
+     ],
+     "mean": 35.478,
+     "se_over_eval_seeds": 1.288,
+     "frac_ge_2pi": 0.062,
+     "steps_mean": 90.5,
+     "steps_median": 86.0,
+     "steps_p90": 192.50000000000003,
+     "steps_max": 321,
+     "hold_s_mean": 4.53,
+     "frac_full_400": 0.0,
+     "vs_zero_shot": {
+      "d": -0.17,
+      "two_se": 1.39
+     }
+    },
+    "iter32_eps2048": {
+     "rot_reward_per_eval_seed": [
+      43.074,
+      44.327,
+      37.172
+     ],
+     "mean": 41.524,
+     "se_over_eval_seeds": 2.206,
+     "frac_ge_2pi": 0.062,
+     "steps_mean": 109.3,
+     "steps_median": 96.5,
+     "steps_p90": 229.0,
+     "steps_max": 283,
+     "hold_s_mean": 5.47,
+     "frac_full_400": 0.0,
+     "vs_zero_shot": {
+      "d": 5.88,
+      "two_se": 2.99
+     }
+    },
+    "iter128_eps8192": {
+     "rot_reward_per_eval_seed": [
+      60.715,
+      58.503,
+      52.638
+     ],
+     "mean": 57.285,
+     "se_over_eval_seeds": 2.41,
+     "frac_ge_2pi": 0.188,
+     "steps_mean": 133.8,
+     "steps_median": 159.0,
+     "steps_p90": 213.0,
+     "steps_max": 228,
+     "hold_s_mean": 6.69,
+     "frac_full_400": 0.0,
+     "vs_zero_shot": {
+      "d": 21.64,
+      "two_se": 2.67
+     }
+    },
+    "eval_it400": {
+     "rot_reward_per_eval_seed": [
+      80.471,
+      76.353,
+      70.511
+     ],
+     "mean": 75.778,
+     "se_over_eval_seeds": 2.889,
+     "frac_ge_2pi": 0.536,
+     "steps_mean": 179.7,
+     "steps_median": 236.0,
+     "steps_p90": 294.9,
+     "steps_max": 327,
+     "hold_s_mean": 8.99,
+     "frac_full_400": 0.0,
+     "vs_zero_shot": {
+      "d": 40.13,
+      "two_se": 3.53
+     }
+    }
+   }
+  },
+  "ppo_btactile_t0_synth_s2": {
+   "config": {
+    "init_ckpt": "<repo>/models/students/btactile_t0_758850.pth",
+    "mode": "proprio_tactile_ends_est",
+    "iters": 400,
+    "eps_per_iter": 64,
+    "workers": 20,
+    "seed": 2,
+    "lr": 3e-05,
+    "critic_lr": 0.001,
+    "logstd0": -2.0,
+    "epochs": 5,
+    "mb": 4096,
+    "clip": 0.2,
+    "target_kl": 0.02,
+    "gamma": 0.99,
+    "lam": 0.95,
+    "z_w": 1.0,
+    "pose_w": 1.0,
+    "warmup": 3,
+    "eval_every": 10,
+    "micro": 4096,
+    "eval_seeds": "42,43,44",
+    "eval_n": 64,
+    "init": "synth",
+    "save_iters": "2,8,32,128"
+   },
+   "iters_done": 388,
+   "episodes_done": 24832,
+   "env_steps_done": 3696789,
+   "wall_s": 2234.7,
+   "synthetic_eval_curve": {
+    "0": 41.61,
+    "10": 47.89,
+    "20": 47.85,
+    "30": 51.21,
+    "40": 50.01,
+    "50": 52.79,
+    "60": 54.09,
+    "70": 55.71,
+    "80": 57.49,
+    "90": 59.25,
+    "100": 60.46,
+    "110": 66.72,
+    "120": 68.9,
+    "130": 67.11,
+    "140": 64.95,
+    "150": 68.55,
+    "160": 64.16,
+    "170": 65.28,
+    "180": 68.43,
+    "190": 71.83,
+    "200": 75.16,
+    "210": 75.43,
+    "220": 75.1,
+    "230": 74.6,
+    "240": 76.81,
+    "250": 73.63,
+    "260": 77.15,
+    "270": 77.31,
+    "280": 78.3,
+    "290": 83.27,
+    "300": 81.2,
+    "310": 82.02,
+    "320": 91.71,
+    "330": 96.53,
+    "340": 102.38,
+    "350": 105.87,
+    "360": 115.26,
+    "370": 119.74,
+    "380": 104.84
+   },
+   "train_rot_reward_last10": 83.79,
+   "kl_mean_last50": 0.0119,
+   "std_last": 0.1332,
+   "record_evals_evalFB": {
+    "eval_it380": {
+     "rot_reward_per_eval_seed": [
+      95.469,
+      88.262,
+      88.402
+     ],
+     "mean": 90.711,
+     "se_over_eval_seeds": 2.379,
+     "frac_ge_2pi": 0.583,
+     "steps_mean": 200.0,
+     "steps_median": 212.0,
+     "steps_p90": 378.0,
+     "steps_max": 400,
+     "hold_s_mean": 10.0,
+     "frac_full_400": 0.057,
+     "vs_zero_shot": {
+      "d": 55.06,
+      "two_se": 3.08
+     }
+    }
+   }
+  },
+  "ppo_btactile_t0_pairT_teacherrew_s0": {
+   "config": {
+    "init_ckpt": "<repo>/models/students/btactile_t0_758850.pth",
+    "mode": "proprio_tactile_ends_est",
+    "iters": 400,
+    "eps_per_iter": 64,
+    "workers": 20,
+    "seed": 0,
+    "lr": 3e-05,
+    "critic_lr": 0.001,
+    "logstd0": -2.0,
+    "epochs": 5,
+    "mb": 4096,
+    "clip": 0.2,
+    "target_kl": 0.02,
+    "gamma": 0.99,
+    "lam": 0.95,
+    "z_w": 1.0,
+    "pose_w": 1.0,
+    "warmup": 3,
+    "eval_every": 10,
+    "micro": 4096,
+    "eval_seeds": "42,43,44",
+    "eval_n": 64,
+    "init": "runs/pairT_init.npz",
+    "save_iters": "2,8,32,128",
+    "reward": "teacher"
+   },
+   "iters_done": 400,
+   "episodes_done": 25600,
+   "env_steps_done": 3223489,
+   "wall_s": 1852.6,
+   "synthetic_eval_curve": {
+    "0": 41.61,
+    "10": 45.86,
+    "20": 45.7,
+    "30": 45.26,
+    "40": 45.65,
+    "50": 48.89,
+    "60": 50.73,
+    "70": 50.92,
+    "80": 50.95,
+    "90": 53.13,
+    "100": 54.64,
+    "110": 53.91,
+    "120": 54.16,
+    "130": 56.62,
+    "140": 60.48,
+    "150": 60.76,
+    "160": 62.42,
+    "170": 60.89,
+    "180": 62.33,
+    "190": 61.71,
+    "200": 60.54,
+    "210": 58.59,
+    "220": 61.39,
+    "230": 63.22,
+    "240": 61.1,
+    "250": 63.21,
+    "260": 63.8,
+    "270": 66.9,
+    "280": 66.58,
+    "290": 68.34,
+    "300": 68.93,
+    "310": 66.17,
+    "320": 69.87,
+    "330": 73.64,
+    "340": 71.54,
+    "350": 69.13,
+    "360": 69.35,
+    "370": 70.89,
+    "380": 70.94,
+    "390": 70.23,
+    "400": 69.85
+   },
+   "train_rot_reward_last10": 58.67,
+   "kl_mean_last50": 0.0105,
+   "std_last": 0.133,
+   "record_evals_evalFB": {
+    "iter2_eps128": {
+     "rot_reward_per_eval_seed": [
+      37.587,
+      35.687,
+      33.665
+     ],
+     "mean": 35.647,
+     "se_over_eval_seeds": 1.132,
+     "frac_ge_2pi": 0.042,
+     "steps_mean": 88.9,
+     "steps_median": 90.0,
+     "steps_p90": 169.9,
+     "steps_max": 239,
+     "hold_s_mean": 4.44,
+     "frac_full_400": 0.0,
+     "vs_zero_shot": {
+      "d": 0.0,
+      "two_se": 0.0
+     }
+    },
+    "iter8_eps512": {
+     "rot_reward_per_eval_seed": [
+      35.539,
+      34.827,
+      38.701
+     ],
+     "mean": 36.356,
+     "se_over_eval_seeds": 1.191,
+     "frac_ge_2pi": 0.057,
+     "steps_mean": 91.2,
+     "steps_median": 88.0,
+     "steps_p90": 181.70000000000002,
+     "steps_max": 308,
+     "hold_s_mean": 4.56,
+     "frac_full_400": 0.0,
+     "vs_zero_shot": {
+      "d": 0.71,
+      "two_se": 4.38
+     }
+    },
+    "iter32_eps2048": {
+     "rot_reward_per_eval_seed": [
+      39.997,
+      39.349,
+      40.16
+     ],
+     "mean": 39.835,
+     "se_over_eval_seeds": 0.248,
+     "frac_ge_2pi": 0.021,
+     "steps_mean": 97.1,
+     "steps_median": 88.0,
+     "steps_p90": 176.70000000000002,
+     "steps_max": 248,
+     "hold_s_mean": 4.86,
+     "frac_full_400": 0.0,
+     "vs_zero_shot": {
+      "d": 4.19,
+      "two_se": 2.42
+     }
+    },
+    "iter128_eps8192": {
+     "rot_reward_per_eval_seed": [
+      52.498,
+      53.707,
+      46.007
+     ],
+     "mean": 50.737,
+     "se_over_eval_seeds": 2.391,
+     "frac_ge_2pi": 0.0,
+     "steps_mean": 114.2,
+     "steps_median": 124.0,
+     "steps_p90": 179.9,
+     "steps_max": 195,
+     "hold_s_mean": 5.71,
+     "frac_full_400": 0.0,
+     "vs_zero_shot": {
+      "d": 15.09,
+      "two_se": 3.28
+     }
+    },
+    "eval_it400": {
+     "rot_reward_per_eval_seed": [
+      69.637,
+      67.622,
+      61.459
+     ],
+     "mean": 66.239,
+     "se_over_eval_seeds": 2.46,
+     "frac_ge_2pi": 0.432,
+     "steps_mean": 142.6,
+     "steps_median": 194.5,
+     "steps_p90": 209.0,
+     "steps_max": 237,
+     "hold_s_mean": 7.13,
+     "frac_full_400": 0.0,
+     "vs_zero_shot": {
+      "d": 30.59,
+      "two_se": 2.8
+     }
+    }
+   }
+  },
+  "ppo_btactile_t0_pairT_teacherrew_s1": {
+   "config": {
+    "init_ckpt": "<repo>/models/students/btactile_t0_758850.pth",
+    "mode": "proprio_tactile_ends_est",
+    "iters": 400,
+    "eps_per_iter": 64,
+    "workers": 20,
+    "seed": 1,
+    "lr": 3e-05,
+    "critic_lr": 0.001,
+    "logstd0": -2.0,
+    "epochs": 5,
+    "mb": 4096,
+    "clip": 0.2,
+    "target_kl": 0.02,
+    "gamma": 0.99,
+    "lam": 0.95,
+    "z_w": 1.0,
+    "pose_w": 1.0,
+    "warmup": 3,
+    "eval_every": 10,
+    "micro": 4096,
+    "eval_seeds": "42,43,44",
+    "eval_n": 64,
+    "init": "runs/pairT_init.npz",
+    "save_iters": "2,8,32,128",
+    "reward": "teacher"
+   },
+   "iters_done": 400,
+   "episodes_done": 25600,
+   "env_steps_done": 3043590,
+   "wall_s": 1759.6,
+   "synthetic_eval_curve": {
+    "0": 41.61,
+    "10": 39.78,
+    "20": 43.48,
+    "30": 47.08,
+    "40": 45.9,
+    "50": 46.06,
+    "60": 49.03,
+    "70": 49.15,
+    "80": 51.98,
+    "90": 51.67,
+    "100": 54.47,
+    "110": 52.12,
+    "120": 53.47,
+    "130": 55.18,
+    "140": 56.78,
+    "150": 57.06,
+    "160": 59.1,
+    "170": 60.65,
+    "180": 58.9,
+    "190": 60.7,
+    "200": 59.14,
+    "210": 60.82,
+    "220": 60.68,
+    "230": 61.06,
+    "240": 60.71,
+    "250": 59.24,
+    "260": 62.57,
+    "270": 61.25,
+    "280": 62.13,
+    "290": 62.14,
+    "300": 65.16,
+    "310": 62.65,
+    "320": 61.93,
+    "330": 65.85,
+    "340": 65.02,
+    "350": 65.24,
+    "360": 63.44,
+    "370": 65.08,
+    "380": 68.72,
+    "390": 68.31,
+    "400": 70.66
+   },
+   "train_rot_reward_last10": 55.53,
+   "kl_mean_last50": 0.0103,
+   "std_last": 0.1332,
+   "record_evals_evalFB": {
+    "iter2_eps128": {
+     "rot_reward_per_eval_seed": [
+      37.587,
+      35.687,
+      33.665
+     ],
+     "mean": 35.647,
+     "se_over_eval_seeds": 1.132,
+     "frac_ge_2pi": 0.042,
+     "steps_mean": 88.9,
+     "steps_median": 90.0,
+     "steps_p90": 169.9,
+     "steps_max": 239,
+     "hold_s_mean": 4.44,
+     "frac_full_400": 0.0,
+     "vs_zero_shot": {
+      "d": 0.0,
+      "two_se": 0.0
+     }
+    },
+    "iter8_eps512": {
+     "rot_reward_per_eval_seed": [
+      35.755,
+      34.987,
+      33.128
+     ],
+     "mean": 34.623,
+     "se_over_eval_seeds": 0.78,
+     "frac_ge_2pi": 0.057,
+     "steps_mean": 86.3,
+     "steps_median": 81.5,
+     "steps_p90": 173.9,
+     "steps_max": 299,
+     "hold_s_mean": 4.32,
+     "frac_full_400": 0.0,
+     "vs_zero_shot": {
+      "d": -1.02,
+      "two_se": 0.81
+     }
+    },
+    "iter32_eps2048": {
+     "rot_reward_per_eval_seed": [
+      40.871,
+      44.312,
+      39.792
+     ],
+     "mean": 41.658,
+     "se_over_eval_seeds": 1.363,
+     "frac_ge_2pi": 0.016,
+     "steps_mean": 98.2,
+     "steps_median": 99.5,
+     "steps_p90": 173.0,
+     "steps_max": 203,
+     "hold_s_mean": 4.91,
+     "frac_full_400": 0.0,
+     "vs_zero_shot": {
+      "d": 6.01,
+      "two_se": 3.09
+     }
+    },
+    "iter128_eps8192": {
+     "rot_reward_per_eval_seed": [
+      52.008,
+      50.435,
+      46.92
+     ],
+     "mean": 49.787,
+     "se_over_eval_seeds": 1.504,
+     "frac_ge_2pi": 0.0,
+     "steps_mean": 109.7,
+     "steps_median": 117.5,
+     "steps_p90": 172.9,
+     "steps_max": 190,
+     "hold_s_mean": 5.49,
+     "frac_full_400": 0.0,
+     "vs_zero_shot": {
+      "d": 14.14,
+      "two_se": 0.91
+     }
+    },
+    "eval_it400": {
+     "rot_reward_per_eval_seed": [
+      67.542,
+      67.516,
+      61.35
+     ],
+     "mean": 65.47,
+     "se_over_eval_seeds": 2.06,
+     "frac_ge_2pi": 0.297,
+     "steps_mean": 139.7,
+     "steps_median": 189.0,
+     "steps_p90": 205.0,
+     "steps_max": 231,
+     "hold_s_mean": 6.99,
+     "frac_full_400": 0.0,
+     "vs_zero_shot": {
+      "d": 29.82,
+      "two_se": 2.4
+     }
+    }
+   }
+  },
+  "ppo_btactile_t0_pairT_teacherrew_s2": {
+   "config": {
+    "init_ckpt": "<repo>/models/students/btactile_t0_758850.pth",
+    "mode": "proprio_tactile_ends_est",
+    "iters": 400,
+    "eps_per_iter": 64,
+    "workers": 20,
+    "seed": 2,
+    "lr": 3e-05,
+    "critic_lr": 0.001,
+    "logstd0": -2.0,
+    "epochs": 5,
+    "mb": 4096,
+    "clip": 0.2,
+    "target_kl": 0.02,
+    "gamma": 0.99,
+    "lam": 0.95,
+    "z_w": 1.0,
+    "pose_w": 1.0,
+    "warmup": 3,
+    "eval_every": 10,
+    "micro": 4096,
+    "eval_seeds": "42,43,44",
+    "eval_n": 64,
+    "init": "runs/pairT_init.npz",
+    "save_iters": "2,8,32,128",
+    "reward": "teacher"
+   },
+   "iters_done": 400,
+   "episodes_done": 25600,
+   "env_steps_done": 3157624,
+   "wall_s": 1841.3,
+   "synthetic_eval_curve": {
+    "0": 41.61,
+    "10": 44.93,
+    "20": 48.43,
+    "30": 50.22,
+    "40": 53.0,
+    "50": 54.38,
+    "60": 55.37,
+    "70": 53.11,
+    "80": 55.25,
+    "90": 56.06,
+    "100": 57.66,
+    "110": 59.15,
+    "120": 58.47,
+    "130": 56.92,
+    "140": 56.95,
+    "150": 59.76,
+    "160": 55.01,
+    "170": 58.66,
+    "180": 57.26,
+    "190": 58.5,
+    "200": 58.14,
+    "210": 58.35,
+    "220": 60.82,
+    "230": 60.83,
+    "240": 61.72,
+    "250": 63.12,
+    "260": 62.77,
+    "270": 65.21,
+    "280": 66.22,
+    "290": 66.81,
+    "300": 65.92,
+    "310": 66.08,
+    "320": 67.46,
+    "330": 66.72,
+    "340": 66.03,
+    "350": 68.58,
+    "360": 68.2,
+    "370": 70.58,
+    "380": 68.77,
+    "390": 67.95,
+    "400": 68.05
+   },
+   "train_rot_reward_last10": 58.17,
+   "kl_mean_last50": 0.0108,
+   "std_last": 0.1331,
+   "record_evals_evalFB": {
+    "iter2_eps128": {
+     "rot_reward_per_eval_seed": [
+      37.587,
+      35.687,
+      33.665
+     ],
+     "mean": 35.647,
+     "se_over_eval_seeds": 1.132,
+     "frac_ge_2pi": 0.042,
+     "steps_mean": 88.9,
+     "steps_median": 90.0,
+     "steps_p90": 169.9,
+     "steps_max": 239,
+     "hold_s_mean": 4.44,
+     "frac_full_400": 0.0,
+     "vs_zero_shot": {
+      "d": 0.0,
+      "two_se": 0.0
+     }
+    },
+    "iter8_eps512": {
+     "rot_reward_per_eval_seed": [
+      36.947,
+      37.147,
+      30.873
+     ],
+     "mean": 34.989,
+     "se_over_eval_seeds": 2.059,
+     "frac_ge_2pi": 0.057,
+     "steps_mean": 87.4,
+     "steps_median": 83.5,
+     "steps_p90": 173.9,
+     "steps_max": 388,
+     "hold_s_mean": 4.37,
+     "frac_full_400": 0.0,
+     "vs_zero_shot": {
+      "d": -0.66,
+      "two_se": 2.45
+     }
+    },
+    "iter32_eps2048": {
+     "rot_reward_per_eval_seed": [
+      47.609,
+      43.608,
+      41.433
+     ],
+     "mean": 44.217,
+     "se_over_eval_seeds": 1.809,
+     "frac_ge_2pi": 0.036,
+     "steps_mean": 108.9,
+     "steps_median": 98.0,
+     "steps_p90": 217.9,
+     "steps_max": 346,
+     "hold_s_mean": 5.45,
+     "frac_full_400": 0.0,
+     "vs_zero_shot": {
+      "d": 8.57,
+      "two_se": 1.45
+     }
+    },
+    "iter128_eps8192": {
+     "rot_reward_per_eval_seed": [
+      58.796,
+      52.163,
+      47.666
+     ],
+     "mean": 52.875,
+     "se_over_eval_seeds": 3.233,
+     "frac_ge_2pi": 0.026,
+     "steps_mean": 119.2,
+     "steps_median": 119.0,
+     "steps_p90": 197.0,
+     "steps_max": 222,
+     "hold_s_mean": 5.96,
+     "frac_full_400": 0.0,
+     "vs_zero_shot": {
+      "d": 17.23,
+      "two_se": 4.23
+     }
+    },
+    "eval_it400": {
+     "rot_reward_per_eval_seed": [
+      67.659,
+      61.499,
+      59.789
+     ],
+     "mean": 62.982,
+     "se_over_eval_seeds": 2.39,
+     "frac_ge_2pi": 0.427,
+     "steps_mean": 136.8,
+     "steps_median": 182.5,
+     "steps_p90": 201.0,
+     "steps_max": 213,
+     "hold_s_mean": 6.84,
+     "frac_full_400": 0.0,
+     "vs_zero_shot": {
+      "d": 27.34,
+      "two_se": 2.74
+     }
+    }
+   }
+  }
+ }
+}

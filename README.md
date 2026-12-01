@@ -40,6 +40,12 @@ Core idea: use a small number of paired replays to learn a model f that maps IG 
    - PPO fine-tuning of the tacdirect student in IG (2 runs), re-evaluated here on a second machine. At 1e8 steps: IG 50.8 → 104.0 and 43.1 → 105.4, MuJoCo 31.9 → 55.5 and 32.3 → 61.1 (hold ~4 → 7-8 s; teacher in MuJoCo ~100); both runs pass the paired 2·SE rule in both simulators, matching the branch's own numbers (`results/yuan_xeval_20261201.json`; 25M checkpoints: `results/yuan_rlft_check_20261130.json`). Open: a control with the PPO loss off to separate RL from large-scale on-policy imitation.
    - The branch's locally trained B+tactile students score lower in IG than the cluster ones. Evaluated here side by side, the gap stays with the checkpoints (IG 35.8 vs 42.4, d 6.6, 2SE 4.8), so it comes from training, not from the evaluating machine; in MuJoCo the two groups are inseparable (29.1 vs 29.9). Cause not found (code, config, assets and teacher are identical).
 
+12. **Online student RL fine-tuning in MuJoCo, no teacher (2026-11-30; `results/online_rl_finetune_20261130.json`, one local workstation, compared within that file only):**
+   - PPO on the student network itself (learned action std, privileged critic, frozen observation normalizer), started from `btactile_t0`, 64 MuJoCo episodes per iteration, 400 iterations (25,600 episodes). 6 runs = 2 groups × 3 PPO seeds from the same checkpoint.
+   - Start 35.65 on evalFB (this machine). Budget curve: 35.3 / 41.9 / 51–57 at 512 / 2,048 / 8,192 episodes; final 70.3 / 75.8 / 90.7 (grasp-cache initial states + rotation reward) and 66.2 / 65.5 / 63.0 (IG pairT initial states + PenSpin's full teacher reward). Every run passes the paired 2·SE rule from 2,048 episodes on; ≥ 2π rises from 4% to 30–58%, hold from 4.4 s to 7–10 s, but almost no episode is held the full 20 s.
+   - The full teacher reward with IG initial states ends lower than the rotation-only reward (64.9 ± 1.7 vs 78.9 ± 10.6, d = 14.0, 2·SE 12.4); the two groups differ in two factors.
+   - Details, caveats and how to reproduce: `docs/design/ONLINE_STUDENT_RL_FINETUNE.md`; run script `code/mujoco/run_online_rl_local.sh`.
+
 ### Key numbers
 
 μ=1.0; mean±sd is across 3 training seeds (each seed is first averaged over evaluation seeds 42–44 × 64 episodes).
@@ -81,6 +87,7 @@ docs/
     FINETUNE_DESIGN_20261102.md       PenSpin-style target-domain fine-tuning baseline
     FV5_DESIGN_20261106.md            f v5 (one DAgger round adding f-student pairs)
     MUJOCO_DESIGN_20261107.md         MuJoCo as the second target simulator
+    ONLINE_STUDENT_RL_FINETUNE.md     PPO fine-tuning of the student directly in MuJoCo (no teacher)
   RUN_LOG.md           full experiment log (10-17 to 10-20 is mostly earlier WuJi reproduction; from 10-22 PenSpin students; from 10-28 SuperDex)
 results/               per-stage result summary JSON (numbers in RUN_LOG and the design docs come from here)
 models/                small models: teacher weights (numpy export), f v4/v5/f_M, calibration parameters, f fit results
