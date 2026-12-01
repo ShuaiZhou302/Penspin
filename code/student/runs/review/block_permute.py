@@ -1,7 +1,7 @@
 """CPU-only, read-only. Permutation importance of the policy-input blocks on held-out (other run's) reservoir states.
 Forward path re-assembled from models.py:268-308,329-332; one block is permuted across the batch, the rest untouched."""
 import sys, numpy as np, torch
-R = '/mnt/hdd2/yuanli/courses/Penspin'
+R = str(__import__('pathlib').Path(__file__).resolve().parents[4])  # repo root
 sys.path.insert(0, R + '/code/student')
 from penspin.algo.models.models import ActorCritic
 from penspin.algo.models.running_mean_std import RunningMeanStd

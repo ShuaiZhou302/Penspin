@@ -2,7 +2,7 @@
 usage: python s3_analysis.py            -> prints IG, common-state BC and (if present) MuJoCo 3-vs-3 tables."""
 import json, os, statistics as st, sys
 import torch
-R = '/mnt/hdd2/yuanli/courses/Penspin'
+R = str(__import__('pathlib').Path(__file__).resolve().parents[4])  # repo root
 S = R + '/code/student'
 sys.path.insert(0, S)
 from penspin.algo.models.models import ActorCritic

@@ -5,9 +5,9 @@
 # GRAD_ACCUM=2 (training only): 60-frame activations OOM a 24 GB 3090 at minibatch 4096; same minibatch/lr/updates, gradient
 # accumulated over 2 x 2048 (memory only; K=1 vs K=2 gradients equal to 1.8e-14 in float64 with dropout off).
 # usage: bash h60_chain.sh <gpu 0..3> <seed> [dry]
-source /mnt/nas/yuan/conda/etc/profile.d/conda.sh
-conda activate /mnt/hdd2/yuanli/envs/penspin-ig
-R=/mnt/hdd2/yuanli/courses/Penspin
+S=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)   # code/student
+R=$(cd "$S/../.." && pwd)                                # repo root
+source "$S/runs/local_env.sh"; source "$CONDA_SH"; conda activate "$IG_ENV"   # machine paths: runs/local_env.sh (not committed)
 S=$R/code/student
 T=$R/models/teacher_705613_best_reward_86.48.pth
 cd "$S"

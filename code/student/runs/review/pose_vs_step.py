@@ -1,6 +1,6 @@
 """CPU-only, read-only. Held-out (cross-reservoir) true pose error and BC error vs episode step index and vs each other."""
 import sys, numpy as np, torch
-R = '/mnt/hdd2/yuanli/courses/Penspin'
+R = str(__import__('pathlib').Path(__file__).resolve().parents[4])  # repo root
 sys.path.insert(0, R + '/code/student')
 from penspin.algo.models.models import ActorCritic
 from penspin.algo.models.running_mean_std import RunningMeanStd

@@ -2,7 +2,7 @@
 usage: python runs/h60/h60_analysis.py [control_only]"""
 import json, os, statistics as st, sys
 import torch
-R = '/mnt/hdd2/yuanli/courses/Penspin'
+R = str(__import__('pathlib').Path(__file__).resolve().parents[4])  # repo root
 S = R + '/code/student'
 sys.path.insert(0, S)
 from penspin.algo.models.models import ActorCritic

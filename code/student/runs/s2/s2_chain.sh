@@ -2,9 +2,9 @@
 # S2 tacdirect: identical to the S1 control raw_t0_local (B+tactile recipe, raw contact, seed 0, 400 rounds, pose weight 1.0,
 # reservoir 196608) except INPUT_MODE=proprio_tactile_direct_ends_est (tactile_tconv -> Linear 32->40 -> policy input, 154 -> 194).
 # train -> IG eval (seeds 42/43/44 x 64). usage: bash s2_chain.sh <gpu 0..3> [seed, default 0] [dry]
-source /mnt/nas/yuan/conda/etc/profile.d/conda.sh
-conda activate /mnt/hdd2/yuanli/envs/penspin-ig
-R=/mnt/hdd2/yuanli/courses/Penspin
+S=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)   # code/student
+R=$(cd "$S/../.." && pwd)                                # repo root
+source "$S/runs/local_env.sh"; source "$CONDA_SH"; conda activate "$IG_ENV"   # machine paths: runs/local_env.sh (not committed)
 S=$R/code/student
 T=$R/models/teacher_705613_best_reward_86.48.pth
 MODE=proprio_tactile_direct_ends_est

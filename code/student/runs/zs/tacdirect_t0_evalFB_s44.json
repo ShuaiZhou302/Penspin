@@ -11,7 +11,7 @@
    "penlen": "ig",
    "policy": "student",
    "mode": "proprio_tactile_direct_ends_est",
-   "ckpt": "/mnt/hdd2/yuanli/courses/Penspin/code/student/outputs/AllegroHandHora/objpose_proprio_tactile_direct_ends_est_tacdirect_t0/stage1_nn/final.pth"
+   "ckpt": "<repo>/code/student/outputs/AllegroHandHora/objpose_proprio_tactile_direct_ends_est_tacdirect_t0/stage1_nn/final.pth"
   },
   "wall_s": 25.0,
   "sdx_rot_reward_mean": 31.507355436099825,

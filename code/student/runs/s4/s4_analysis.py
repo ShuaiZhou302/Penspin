@@ -3,7 +3,7 @@ usage: python runs/s4/s4_analysis.py   (from code/student)
 Arms with fewer than 3 finished checkpoints are printed as interim (descriptive only, no rule applied)."""
 import json, os, statistics as st, sys
 import torch
-R = '/mnt/hdd2/yuanli/courses/Penspin'
+R = str(__import__('pathlib').Path(__file__).resolve().parents[4])  # repo root
 S = R + '/code/student'
 sys.path.insert(0, S)
 from penspin.algo.models.models import ActorCritic

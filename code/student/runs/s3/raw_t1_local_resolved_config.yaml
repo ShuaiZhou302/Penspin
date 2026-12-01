@@ -162,7 +162,7 @@ train:
             units: [32, 32, 32]
         use_point_transformer: False
     load_path: None
-    demon_path: /mnt/hdd2/yuanli/courses/Penspin/models/teacher_705613_best_reward_86.48.pth
+    demon_path: <repo>/models/teacher_705613_best_reward_86.48.pth
     ppo: 
         output_name: AllegroHandHora/objpose_proprio_tactile_ends_est_raw_t1_local
         multi_gpu: False

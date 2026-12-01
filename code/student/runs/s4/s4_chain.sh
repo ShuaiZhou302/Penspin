@@ -3,9 +3,9 @@
 # reservoir 196608); only INPUT_MODE differs from tacdirect. arm=emb -> proprio_tactile_direct_ends_est_emb, NAME=emb_t<seed>;
 # arm=xmod -> proprio_tactile_direct_ends_est_xmod, NAME=xmod_t<seed>. Train then IG eval (seeds 42/43/44 x 64).
 # usage: bash s4_chain.sh <gpu 0..3> <emb|xmod> <seed> [dry]
-source /mnt/nas/yuan/conda/etc/profile.d/conda.sh
-conda activate /mnt/hdd2/yuanli/envs/penspin-ig
-R=/mnt/hdd2/yuanli/courses/Penspin
+S=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)   # code/student
+R=$(cd "$S/../.." && pwd)                                # repo root
+source "$S/runs/local_env.sh"; source "$CONDA_SH"; conda activate "$IG_ENV"   # machine paths: runs/local_env.sh (not committed)
 S=$R/code/student
 T=$R/models/teacher_705613_best_reward_86.48.pth
 cd "$S"

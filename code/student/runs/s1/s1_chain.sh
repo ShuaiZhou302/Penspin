@@ -2,9 +2,9 @@
 # S1 screening: student distillation gap in IG. One GPU per chain: train (B+tactile recipe, raw contact, seed 0, 400 rounds)
 # -> IG eval (seeds 42/43/44 x 64). Each arm differs from the local control raw_t0_local by exactly one env variable.
 # usage: bash s1_chain.sh <gpu 0..3> [dry]
-source /mnt/nas/yuan/conda/etc/profile.d/conda.sh
-conda activate /mnt/hdd2/yuanli/envs/penspin-ig
-R=/mnt/hdd2/yuanli/courses/Penspin
+S=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)   # code/student
+R=$(cd "$S/../.." && pwd)                                # repo root
+source "$S/runs/local_env.sh"; source "$CONDA_SH"; conda activate "$IG_ENV"   # machine paths: runs/local_env.sh (not committed)
 S=$R/code/student
 T=$R/models/teacher_705613_best_reward_86.48.pth
 TAC=proprio_tactile_ends_est

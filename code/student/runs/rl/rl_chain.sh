@@ -3,9 +3,9 @@
 # BC-to-teacher beta 1.0 -> 0.1 (10M..50M), pose aux loss 1.0, critic warmup 20 iterations. NAME=rlft_t<seed>.
 # Then IG eval (seeds 42/43/44 x 64) of the 25M/50M/75M checkpoints and final (the init = tacdirect_t<seed> IG JSONs exist from S3).
 # usage: bash rl_chain.sh <gpu 0..3> <seed 0..2> [dry]
-source /mnt/nas/yuan/conda/etc/profile.d/conda.sh
-conda activate /mnt/hdd2/yuanli/envs/penspin-ig
-R=/mnt/hdd2/yuanli/courses/Penspin
+S=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)   # code/student
+R=$(cd "$S/../.." && pwd)                                # repo root
+source "$S/runs/local_env.sh"; source "$CONDA_SH"; conda activate "$IG_ENV"   # machine paths: runs/local_env.sh (not committed)
 S=$R/code/student
 T=$R/models/teacher_705613_best_reward_86.48.pth
 cd "$S"

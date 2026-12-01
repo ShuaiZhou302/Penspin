@@ -3,9 +3,9 @@
 # 400 rounds, pose weight 1.0, reservoir 196608); only INPUT_MODE=proprio_tactile_direct_ends_est_force differs (network identical;
 # run scripts set TACTILE_FORCE=1 from the _force suffix in both training and IG eval). NAME=tacforce_t<seed>.
 # usage: bash tf_chain.sh <gpu 0..3> <seed> [dry]
-source /mnt/nas/yuan/conda/etc/profile.d/conda.sh
-conda activate /mnt/hdd2/yuanli/envs/penspin-ig
-R=/mnt/hdd2/yuanli/courses/Penspin
+S=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)   # code/student
+R=$(cd "$S/../.." && pwd)                                # repo root
+source "$S/runs/local_env.sh"; source "$CONDA_SH"; conda activate "$IG_ENV"   # machine paths: runs/local_env.sh (not committed)
 S=$R/code/student
 T=$R/models/teacher_705613_best_reward_86.48.pth
 cd "$S"

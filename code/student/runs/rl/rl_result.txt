@@ -1,0 +1,25 @@
+RLFT result (pre-registered rule runs/rl/PREREG_RL.md: per run, final vs own init, paired over eval seeds 42/43/44; claim if both pass d > 2SE)
+rlft_t0 IG: init tacdirect_t0 48.68 / 56.74 / 49.28 = 51.57
+   rlft_t0_25M      75.74 / 85.00 / 61.29 = 74.01 | paired d +22.44, 2SE 10.45 -> PASS
+   rlft_t0_50M      81.42 / 107.51 / 89.31 = 92.75 | paired d +41.18, 2SE 10.47 -> PASS
+   rlft_t0_75M      89.35 / 121.96 / 84.75 = 98.69 | paired d +47.12, 2SE 18.34 -> PASS
+   rlft_t0          94.38 / 125.21 / 99.24 = 106.27 | paired d +54.71, 2SE 13.97 -> PASS
+rlft_t0 MuJoCo evalFB: init tacdirect_t0 34.14 / 33.29 / 31.51 = 32.98
+   rlft_t0_25M      43.60 / 48.32 / 41.85 = 44.59 | paired d +11.61, 2SE 3.45 -> PASS
+   rlft_t0_50M      56.90 / 47.47 / 44.18 = 49.52 | paired d +16.54, 2SE 6.28 -> PASS
+   rlft_t0_75M      55.77 / 47.85 / 48.00 = 50.54 | paired d +17.56, 2SE 4.22 -> PASS
+   rlft_t0_final    57.55 / 57.50 / 51.14 = 55.40 | paired d +22.42, 2SE 2.83 -> PASS
+rlft_t1 IG: init tacdirect_t1 39.30 / 56.15 / 40.95 = 45.46
+   rlft_t1_25M      68.07 / 91.63 / 67.57 = 75.76 | paired d +30.29, 2SE 5.33 -> PASS
+   rlft_t1_50M      82.55 / 113.33 / 82.06 = 92.65 | paired d +47.18, 2SE 10.07 -> PASS
+   rlft_t1_75M      87.02 / 116.67 / 90.40 = 98.03 | paired d +52.57, 2SE 8.02 -> PASS
+   rlft_t1          103.33 / 120.00 / 93.49 = 105.61 | paired d +60.14, 2SE 7.60 -> PASS
+rlft_t1 MuJoCo evalFB: init tacdirect_t1 32.87 / 31.84 / 33.30 = 32.67
+   rlft_t1_25M      48.37 / 42.34 / 47.35 = 46.02 | paired d +13.35, 2SE 2.97 -> PASS
+   rlft_t1_50M      54.50 / 48.33 / 49.73 = 50.85 | paired d +18.18, 2SE 3.44 -> PASS
+   rlft_t1_75M      61.39 / 51.11 / 49.35 = 53.95 | paired d +21.28, 2SE 7.47 -> PASS
+   rlft_t1_final    53.24 / 64.85 / 51.67 = 56.59 | paired d +23.92, 2SE 9.17 -> PASS
+== Pre-registered claim: RL fine-tuning improves the student in IG
+Reference (same protocols, this machine): teacher IG 123.53 (cluster RUN_LOG:187); teacher MuJoCo evalFB-machine 100.7 (PR #1); cluster B+tactile IG 42.9, MuJoCo 29.9; teammate online DAgger in MuJoCo best 37.0.
+MuJoCo hold time rlft_t0: init 4.14 s -> final 7.15 s
+MuJoCo hold time rlft_t1: init 4.23 s -> final 7.26 s

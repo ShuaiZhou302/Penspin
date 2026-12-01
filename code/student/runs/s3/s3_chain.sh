@@ -4,9 +4,9 @@
 # arm=tacdirect -> INPUT_MODE=proprio_tactile_direct_ends_est, NAME=tacdirect_t<seed>;
 # arm=ckpt -> eval only of the teammate's cluster checkpoint models/students/btactile_t<seed>_*.pth, NAME=check_btactile_t<seed>.
 # usage: bash s3_chain.sh <gpu 0..3> <raw|tacdirect|ckpt> <seed> [dry]
-source /mnt/nas/yuan/conda/etc/profile.d/conda.sh
-conda activate /mnt/hdd2/yuanli/envs/penspin-ig
-R=/mnt/hdd2/yuanli/courses/Penspin
+S=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)   # code/student
+R=$(cd "$S/../.." && pwd)                                # repo root
+source "$S/runs/local_env.sh"; source "$CONDA_SH"; conda activate "$IG_ENV"   # machine paths: runs/local_env.sh (not committed)
 S=$R/code/student
 T=$R/models/teacher_705613_best_reward_86.48.pth
 cd "$S"

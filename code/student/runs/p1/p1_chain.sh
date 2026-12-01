@@ -1,9 +1,9 @@
 #!/bin/bash
 # P1 (docs/HANDOFF_GPU_RUNS.md §4) queue for one GPU: steps run in order; a failed step does not stop the chain.
 # usage: bash p1_chain.sh <gpu 0..3>      (launched detached via setsid nohup; log runs/p1/chain_gpu<N>.log)
-source /mnt/nas/yuan/conda/etc/profile.d/conda.sh
-conda activate /mnt/hdd2/yuanli/envs/penspin-ig
-R=/mnt/hdd2/yuanli/courses/Penspin
+S=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)   # code/student
+R=$(cd "$S/../.." && pwd)                                # repo root
+source "$S/runs/local_env.sh"; source "$CONDA_SH"; conda activate "$IG_ENV"   # machine paths: runs/local_env.sh (not committed)
 S=$R/code/student
 M=$R/models
 ST=$M/students

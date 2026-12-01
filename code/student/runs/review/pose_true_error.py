@@ -2,7 +2,7 @@
 Labels = truth + U(-a,a) per coordinate with a = pen_radius = 0.04 m (allegro_hand_hora.py:431-432), independent of the
 estimator inputs, so E[(pred-label)^2] = E[(pred-truth)^2] + a^2/3."""
 import sys, numpy as np, torch
-R = '/mnt/hdd2/yuanli/courses/Penspin'
+R = str(__import__('pathlib').Path(__file__).resolve().parents[4])  # repo root
 sys.path.insert(0, R + '/code/student')
 from penspin.algo.models.models import ActorCritic
 from penspin.algo.models.running_mean_std import RunningMeanStd

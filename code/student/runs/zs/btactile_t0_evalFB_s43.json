@@ -11,7 +11,7 @@
    "penlen": "ig",
    "policy": "student",
    "mode": "proprio_tactile_ends_est",
-   "ckpt": "/mnt/hdd2/yuanli/courses/Penspin/models/students/btactile_t0_758850.pth"
+   "ckpt": "<repo>/models/students/btactile_t0_758850.pth"
   },
   "wall_s": 29.4,
   "sdx_rot_reward_mean": 36.98214746710809,

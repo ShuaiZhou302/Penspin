@@ -2,9 +2,9 @@
 # TF common-state set (force channel stored; the binary driver reads force>0): pw01_t0 (30-frame proprio_tactile_ends_est student, trained by none of tacdirect/h60) drives the
 # training env (run_train_local.sh settings, env seed 5, 30 frames); teacher labels; 48 envs x 2048 steps; no training.
 # usage: bash collect_common.sh <gpu 0..3>
-source /mnt/nas/yuan/conda/etc/profile.d/conda.sh
-conda activate /mnt/hdd2/yuanli/envs/penspin-ig
-R=/mnt/hdd2/yuanli/courses/Penspin
+S=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)   # code/student
+R=$(cd "$S/../.." && pwd)                                # repo root
+source "$S/runs/local_env.sh"; source "$CONDA_SH"; conda activate "$IG_ENV"   # machine paths: runs/local_env.sh (not committed)
 S=$R/code/student
 cd "$S"
 G=$1; case $G in 0|1|2|3) ;; *) echo "gpu must be 0..3"; exit 2 ;; esac

@@ -11,6 +11,9 @@ Reward = env reward x 0.01, timeout bootstrap gamma * V (ppo.py convention); gam
 LR     = RLFT_LR (1e-5) adapted by KL (threshold 0.008, /1.5 or x1.5, capped at RLFT_LR_MAX 1e-4), first RLFT_CRITIC_WARMUP
          iterations critic only. (Smoke test: lr 3e-4 gave KL 4.5 on the first actor iteration; teacher logstd ~ -2.77.)
 Checkpoints: every 25M steps rlft_<M>M.pth and final.pth, same format as DAgger checkpoints (IG eval / MuJoCo unchanged).
+Continuation (all off by default): RLFT_STEP_OFFSET (steps already done; beta schedule and checkpoint tags use the absolute count),
+RLFT_KEEP_LOGSTD=1 (keep the checkpoint's logstd instead of the teacher's), RLFT_RESUME_CRITIC=<*_critic.pth> (critic + normalizers).
+Adam moments are not saved, so a continuation starts a fresh optimizer.
 """
 import json
 import os
@@ -50,6 +53,9 @@ def run(agent):
     lr_max = float(os.environ.get('RLFT_LR_MAX', '1e-4'))
     warm = int(os.environ.get('RLFT_CRITIC_WARMUP', '20'))
     save_every = int(float(os.environ.get('RLFT_SAVE_EVERY', '25e6')))
+    offset = int(float(os.environ.get('RLFT_STEP_OFFSET', '0')))
+    keep_logstd = os.environ.get('RLFT_KEEP_LOGSTD') == '1'
+    resume_critic = os.environ.get('RLFT_RESUME_CRITIC')
     kl_thr, gamma, lam, e_clip, critic_coef, gnorm = 0.008, 0.99, 0.95, 0.2, 4.0, 1.0
     B = n * H
     assert B % mb == 0, (B, mb)
@@ -61,8 +67,9 @@ def run(agent):
     agent.running_mean_std.load_state_dict(ck['running_mean_std'], strict=True)
     model, rms = agent.model, agent.running_mean_std
     model.eval(); rms.eval()
-    with torch.no_grad():
-        model.sigma.copy_(agent.demon_model.sigma)
+    if not keep_logstd:
+        with torch.no_grad():
+            model.sigma.copy_(agent.demon_model.sigma)
     init_sd = {k: v.detach().clone() for k, v in model.state_dict().items()}
     for m in (agent.demon_model, agent.running_mean_std_demon, agent.priv_mean_std_demon, agent.point_cloud_mean_std_demon):
         m.eval()
@@ -74,13 +81,18 @@ def run(agent):
     cdim, pdim = obs['critic_info'].shape[-1], obs['priv_info'].shape[-1]
     critic = MLP(units=[512, 256, 128, 1], input_size=96 + pdim + cdim, with_last_activation=False).to(dev)
     crms, vrms = RunningMeanStd((cdim,)).to(dev), RunningMeanStd((1,)).to(dev)
+    if resume_critic:
+        cs = torch.load(resume_critic, map_location=dev)
+        critic.load_state_dict(cs['critic']); crms.load_state_dict(cs['crms']); vrms.load_state_dict(cs['vrms'])
+        assert cs['steps'] <= offset + 65536, (cs['steps'], offset)
     vrms.eval()
     a_opt = torch.optim.Adam(model.parameters(), lr)
     c_opt = torch.optim.Adam(critic.parameters(), 3e-4)
     print('RLFT_CONFIG', json.dumps({'init': os.environ['RLFT_INIT'], 'num_envs': n, 'horizon': H, 'batch': B, 'minibatch': mb,
           'epochs': epochs, 'lr': lr, 'kl_threshold': kl_thr, 'lr_max': lr_max, 'critic_warmup_iters': warm, 'total_steps': total,
           'beta': '1.0 to 10M, linear to 0.1 at 50M, 0.1 after', 'pose_weight': 1.0, 'gamma': gamma, 'lambda': lam,
-          'init_logstd_mean': float(model.sigma.mean()), 'critic_in': [96, pdim, cdim]}), flush=True)
+          'init_logstd_mean': float(model.sigma.mean()), 'critic_in': [96, pdim, cdim], 'step_offset': offset,
+          'keep_logstd': keep_logstd, 'resume_critic': resume_critic}), flush=True)
 
     def student_in(o):
         return {'obs': rms(o['obs']), 'proprio_hist': o['proprio_hist'][..., -30:, :32], 'tactile_hist': o['tactile_hist'],
@@ -101,8 +113,8 @@ def run(agent):
            'mu': z(16), 'logp': z(), 'val': z(), 'rew': z(), 'done': z(), 'teacher': z(16)}
     out = Path(agent.nn_dir); out.mkdir(parents=True, exist_ok=True)
     ep_ret, ep_len = torch.zeros(n, device=dev), torch.zeros(n, device=dev)
-    steps, it, next_save, started = 0, 0, save_every, time.time()
-    while steps < total:
+    steps, it, next_save, started = offset, 0, offset + save_every, time.time()
+    while steps < offset + total:
         it += 1
         beta = beta_at(steps)
         done_ret, done_len = [], []
@@ -190,10 +202,10 @@ def run(agent):
                'ep_len_mean': sum(done_len) / len(done_len) if done_len else None, 'elapsed_s': time.time() - started,
                'gpu_peak_allocated_mb': torch.cuda.max_memory_allocated() / 2 ** 20}
         print('RLFT', json.dumps(row), flush=True)
-        if it == 1:
+        if it == 1 and warm >= 1:
             assert all(torch.equal(v, init_sd[k]) for k, v in model.state_dict().items()), 'actor changed during critic warmup'
-        if steps >= next_save or steps >= total:
-            tag = 'final' if steps >= total else f'rlft_{steps // 1000000}M'
+        if steps >= next_save or steps >= offset + total:
+            tag = 'final' if steps >= offset + total else f'rlft_{steps // 1000000}M'
             agent.save(str(out / tag))
             torch.save({'critic': critic.state_dict(), 'crms': crms.state_dict(), 'vrms': vrms.state_dict(), 'steps': steps}, out / f'{tag}_critic.pth')
             print('RLFT_SAVED', tag, steps, flush=True)
