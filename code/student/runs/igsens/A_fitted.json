@@ -1,0 +1,13 @@
+{
+ "source": "origin/main results/dynalign_20261128.json A_param_fit.fitted",
+ "fitted": {
+  "friction": 0.7705722141534405,
+  "restitution": 0.09171179094643461,
+  "compliance": 0.0009536932449303159,
+  "rest_offset": -0.00016260767075599298,
+  "p_mult": 1.0693563946786826,
+  "d_mult": 1.3334415114895153,
+  "joint_friction": 0.003919405878865316,
+  "armature": 0.00043696415363101955
+ }
+}

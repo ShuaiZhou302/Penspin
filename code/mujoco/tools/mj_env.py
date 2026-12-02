@@ -14,6 +14,7 @@ Options (environment variables, all fixed per run):
   MJ_CONTACT="solref=a,b;solimp=a,b,c"   geom solref/solimp on every hand geom and the pen
   MJ_LIMIT="solreflimit=a,b;solimplimit=a,b,c"   on the 16 hinge joints
   MJ_OPT="integrator=implicitfast;cone=elliptic;condim=3;noslip=0"
+  MJ_DYN="p_gain=3.0;d_gain=0.1;joint_friction=0.01;armature=0.001"   PD gains and the 16 hinges' frictionloss / armature
 Audits: min signed pen contact distance (negative = penetration) and max joint-limit excess, both over every MuJoCo step.
 """
 import math
@@ -52,6 +53,9 @@ SUBSTEPS = int(os.environ.get('MJ_SUBSTEPS', '1'))
 CONTACT_OVERRIDE = _kv('MJ_CONTACT')
 JOINT_OVERRIDE = _kv('MJ_LIMIT')
 OPT = {'integrator': 'implicitfast', 'cone': 'pyramidal', 'condim': [3.0], 'noslip': [0.0], **_kv('MJ_OPT')}
+DYN = {'p_gain': P_GAIN, 'd_gain': D_GAIN, 'joint_friction': JOINT_FRICTION, 'armature': ARMATURE,
+       **{k: v[0] for k, v in _kv('MJ_DYN').items()}}   # MJ_DYN="p_gain=2.81;d_gain=0.075" (sensitivity diagnostic; unset = constants)
+assert set(DYN) == {'p_gain', 'd_gain', 'joint_friction', 'armature'}, DYN
 
 
 def quat_mul(a, b):  # xyzw
@@ -117,7 +121,7 @@ class PenSpinMJ:
         for name, lo, hi in zip(ig_dof_names, IG_LOWER, IG_UPPER):
             j = hinges[name]
             j.range = [lo, hi]; j.limited = mujoco.mjtLimited.mjLIMITED_TRUE
-            j.armature, j.frictionloss = ARMATURE, JOINT_FRICTION
+            j.armature, j.frictionloss = DYN['armature'], DYN['joint_friction']
             j.damping = np.zeros(3)  # MuJoCo 4 joint damping is a 3-vector; IG dof damping is 0 in effort mode
             if 'solreflimit' in JOINT_OVERRIDE: j.solref_limit = JOINT_OVERRIDE['solreflimit']
             if 'solimplimit' in JOINT_OVERRIDE: j.solimp_limit = JOINT_OVERRIDE['solimplimit']
@@ -174,7 +178,7 @@ class PenSpinMJ:
 
     def physics_step(self, target_ig):
         q = self.q()
-        tau = P_GAIN * (target_ig - q) - D_GAIN * (q - self.q_prev) / self.dt
+        tau = DYN['p_gain'] * (target_ig - q) - DYN['d_gain'] * (q - self.q_prev) / self.dt
         tau = np.clip(tau, -TORQUE_LIMIT, TORQUE_LIMIT)
         self.q_prev = q
         d = self.data

@@ -1,0 +1,47 @@
+== Primary 1: IG rotation reward (mean of eval seeds 42/43/44 per training seed)
+  raw_t0_local   26.72 / 32.74 / 30.49  mean 29.98
+  raw_t1_local   29.60 / 40.74 / 34.75  mean 35.03
+  raw_t2_local   35.86 / 38.85 / 31.61  mean 35.44
+  tacdirect_t0   48.68 / 56.74 / 49.28  mean 51.57
+  tacdirect_t1   39.30 / 56.15 / 40.95  mean 45.46
+  tacdirect_t2   50.65 / 65.22 / 47.37  mean 54.41
+  btactile_t0    34.51 / 54.45 / 46.40  mean 45.12
+  btactile_t1    44.23 / 47.96 / 40.67  mean 44.29
+  btactile_t2    38.07 / 43.58 / 38.11  mean 39.92
+  IG: tacdirect 50.482 vs control 33.485 | d = +16.997, 2SE = 6.340 -> PASS
+== Primary 2: common-state BC L1 sum on pw01_t0 reservoir (40,000 samples, randperm seed 5)
+RunningMeanStd:  (96,)
+  raw_t0_local   2.1004
+RunningMeanStd:  (96,)
+  raw_t1_local   2.0643
+RunningMeanStd:  (96,)
+  raw_t2_local   2.1336
+RunningMeanStd:  (96,)
+  tacdirect_t0   1.9931
+RunningMeanStd:  (96,)
+  tacdirect_t1   1.9988
+RunningMeanStd:  (96,)
+  tacdirect_t2   2.0101
+RunningMeanStd:  (96,)
+  btactile_t0    2.0324
+RunningMeanStd:  (96,)
+  btactile_t1    2.0604
+RunningMeanStd:  (96,)
+  btactile_t2    2.0618
+  BC: tacdirect 2.001 vs control 2.099 | d = -0.099, 2SE = 0.041 -> PASS
+== Pre-registered claim: tacdirect improves IG distillation
+== Secondary: IG with pooled control (local raw + teammate btactile, 6 ckpts)
+  IG pooled: tacdirect 50.482 vs control 38.298 | d = +12.185, 2SE = 7.138 -> PASS
+  BC pooled: tacdirect 2.001 vs control 2.075 | d = -0.075, 2SE = 0.031 -> PASS
+== Secondary: MuJoCo evalFB:783809 (mean of eval seeds 42/43/44)
+  tacdirect_t0   32.98
+  tacdirect_t1   32.67
+  tacdirect_t2   33.24
+  raw_t0_local   26.37
+  raw_t1_local   27.02
+  raw_t2_local   30.68
+  btactile_t0    32.87
+  btactile_t1    27.02
+  btactile_t2    29.25
+  MuJoCo: tacdirect 32.962 vs control 28.023 | d = +4.940, 2SE = 2.700 -> PASS
+  MuJoCo pooled: tacdirect 32.962 vs control 28.867 | d = +4.096, 2SE = 2.106 -> PASS

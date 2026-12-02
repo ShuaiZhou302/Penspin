@@ -397,6 +397,8 @@ class AllegroHandHora(VecTask):
         # reset tactile
         self.contact_thresh[env_ids] = 0.05
         self.last_contacts[env_ids] = 0.0
+        if self._tactile_force() is not None:
+            self._tactile_force()['last'][env_ids] = 0.0
 
         self.progress_buf[env_ids] = 0
         self.obs_buf[env_ids] = 0
@@ -435,6 +437,13 @@ class AllegroHandHora(VecTask):
                 student_contacts = self._aligned_contacts(contact_norm)
             if self._tactile_baseline() is not None:
                 student_contacts = self._baseline_contacts(contact_norm)
+            if self._tactile_force() is not None:
+                # TACTILE_FORCE: same contacts / latency / dropout as the binary channel (no new random draws), plus magnitude.
+                tf = self._tactile_force()
+                f = torch.where(contact_norm >= self.contact_thresh, contact_norm, torch.zeros_like(contact_norm))
+                tf['last'] = tf['last'] * latency + f * (1 - latency)
+                student_contacts = mask * (torch.log1p(tf['last'] / 0.05) / np.log1p(20.0))
+                assert torch.equal(student_contacts > 0, sensed_contacts > 0), 'force channel on/off differs from binary'
             if self.viewer:
                 self.debug_contacts = sensed_contacts.detach().cpu().numpy()
         
@@ -592,6 +601,15 @@ class AllegroHandHora(VecTask):
             rotate_penalty, self._get_reward_scale_by_name('rotate_penalty')
         )
 
+        if self._rebound_w() > 0:
+            # REWARD_REBOUND_W (default off): penalize each finger's squared deviation from the reset pose while that finger does not
+            # touch the pen (raw net contact force >= 0.05 N on any of its FSRs; the pen-total channel link_13.0_fsr is excluded).
+            cn = torch.norm(self.contact_forces[:, self.sensor_handle_indices, :], dim=-1)
+            touch = ((cn >= 0.05).float() @ self._rebound_cfg['sensor_finger']) > 0
+            dev2 = ((self.allegro_hand_dof_pos - self.init_pose_buf) ** 2) @ self._rebound_cfg['dof_finger']
+            rebound = ((~touch).float() * dev2).sum(-1)
+            self.rew_buf[:] = self.rew_buf - self._rebound_w() * rebound
+            self.extras['rebound_penalty'] = rebound.mean()
         self.reset_buf[:] = self.check_termination(self.object_pos)
         self.extras['step_all_reward'] = self.rew_buf.mean()
         self.extras['rotation_reward'] = rotate_reward.mean()
@@ -663,6 +681,36 @@ class AllegroHandHora(VecTask):
         plane_params = gymapi.PlaneParams()
         plane_params.normal = gymapi.Vec3(0.0, 0.0, 1.0)
         self.gym.add_ground(self.sim, plane_params)
+
+    def _rebound_w(self):
+        """Weight of the optional finger 'rebound' reward term (env REWARD_REBOUND_W, default 0 = off)."""
+        if not hasattr(self, '_rebound_weight'):
+            self._rebound_weight = float(os.environ.get('REWARD_REBOUND_W', '0'))
+            if self._rebound_weight > 0:
+                fid = lambda k: 0 if k < 4 else 1 if k < 8 else 2 if k < 12 else 3  # Allegro link/joint number -> index, middle, ring, thumb
+                dofs = list(self.gym.get_actor_dof_names(self.envs[0], self.hand_actors[0]))
+                D = torch.zeros((len(dofs), 4), device=self.device)
+                for i, n in enumerate(dofs):
+                    D[i, fid(int(float(n.split('_')[1])))] = 1.0
+                S = torch.zeros((len(self.contact_sensor_names), 4), device=self.device)
+                for i, n in enumerate(self.contact_sensor_names):
+                    if n != 'link_13.0_fsr':
+                        S[i, fid(int(float(n.split('_')[1])))] = 1.0
+                self._rebound_cfg = {'dof_finger': D, 'sensor_finger': S}
+                print('REWARD_REBOUND', self._rebound_weight, 'dofs', dofs, 'sensors per finger', S.sum(0).tolist(), flush=True)
+        return self._rebound_weight
+
+    def _tactile_force(self):
+        """Student force-magnitude tactile channel (TACTILE_FORCE=1, set by the run scripts iff INPUT_MODE ends with _force), or None.
+        Value log1p(F/0.05)/log1p(20) (1 N -> 1.0) where the binary channel is on, else 0; teacher priv tactile stays binary."""
+        if not hasattr(self, '_tforce'):
+            self._tforce = None
+            if os.environ.get('TACTILE_FORCE') == '1':
+                assert not (os.environ.get('TACTILE_ALIGN_F') or os.environ.get('TACTILE_CALIB') or os.environ.get('TACTILE_RAND')), \
+                    'tactile channels are exclusive'
+                self._tforce = {'last': torch.zeros((self.num_envs, 32), device=self.device)}
+                print('TACTILE_FORCE log1p(F/0.05)/log1p(20), binary on/off pattern and noise samples shared', flush=True)
+        return self._tforce
 
     def _tactile_align(self):
         """Lazily loaded contact alignment model f (TACTILE_ALIGN_F), or None."""

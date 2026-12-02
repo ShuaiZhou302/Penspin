@@ -1,0 +1,8 @@
+Rebound reward (w=0.15) vs control at 150M steps; pre-registered rule runs/rl/PREREG_REB.md
+t0 naturalness (MuJoCo seed 42 x 64): rebound/step 0.360 vs 0.432 (-16.5 %) -> not >= 20 %; pose_diff 0.695 vs 0.809; dev_free i/m/r/t 0.371/0.372 0.418/0.444 0.346/0.379 0.485/0.523
+   IG: 115.0 vs 113.8, paired d +1.22, 2SE 10.23 -> acceptable
+   MuJoCo: 58.0 vs 57.9, paired d +0.05, 2SE 4.51 -> acceptable
+t1 naturalness (MuJoCo seed 42 x 64): rebound/step 0.346 vs 0.415 (-16.5 %) -> not >= 20 %; pose_diff 0.688 vs 0.790; dev_free i/m/r/t 0.357/0.376 0.405/0.428 0.346/0.380 0.464/0.528
+   IG: 106.1 vs 104.9, paired d +1.14, 2SE 7.25 -> acceptable
+   MuJoCo: 54.2 vs 63.5, paired d -9.30, 2SE 6.74 -> worse
+== Pre-registered claim: NOT established (primary improved: [False, False], cost acceptable: [True, False])

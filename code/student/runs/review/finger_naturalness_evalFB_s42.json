@@ -1,0 +1,229 @@
+{
+ "record": "isaac/runs/record_evalFB_seed42_783809.npz",
+ "seed": 42,
+ "episodes": 64,
+ "results": {
+  "teacher": {
+   "spec": "teacher",
+   "episodes": 64,
+   "hold_s": 12.609375,
+   "rot_per_step": 0.3882175046319183,
+   "rebound": 0.5336001529597543,
+   "limit": 0.0009645338138940278,
+   "pose_diff": 0.9354185669231744,
+   "act_rate": 0.22393540422511204,
+   "act_mag": 0.9416369296432686,
+   "fingers": {
+    "index": {
+     "dev": 0.4084026407480329,
+     "contact": 0.8487322201607916,
+     "dev_free": 0.43759998513173193,
+     "near_limit": 0.0013141620284477427
+    },
+    "thumb": {
+     "dev": 0.483781526099057,
+     "contact": 0.5368583797155225,
+     "dev_free": 0.5835558377245228,
+     "near_limit": 0.0013450834879406308
+    },
+    "middle": {
+     "dev": 0.4933516797616424,
+     "contact": 0.12461348175633889,
+     "dev_free": 0.508374909481198,
+     "near_limit": 0.03274582560296846
+    },
+    "ring": {
+     "dev": 0.3622564860495857,
+     "contact": 0.6800247371675943,
+     "dev_free": 0.36377851977391823,
+     "near_limit": 0.016001855287569575
+    }
+   }
+  },
+  "B+tactile t0 (cluster)": {
+   "spec": "<repo>/models/students/btactile_t0_758850.pth",
+   "episodes": 64,
+   "hold_s": 3.8414062500000004,
+   "rot_per_step": 0.3589537188588103,
+   "rebound": 0.41341652286610336,
+   "limit": 0.0012394581827177753,
+   "pose_diff": 0.7712438010016223,
+   "act_rate": 0.27226094433618525,
+   "act_mag": 0.984995122487364,
+   "fingers": {
+    "index": {
+     "dev": 0.3313779763471812,
+     "contact": 0.783778357759486,
+     "dev_free": 0.3344284495187242,
+     "near_limit": 0.004466974503111825
+    },
+    "thumb": {
+     "dev": 0.42893931437890415,
+     "contact": 0.5763902830756876,
+     "dev_free": 0.5700320126915063,
+     "near_limit": 0.0024091547881951417
+    },
+    "middle": {
+     "dev": 0.38922752589357895,
+     "contact": 0.3003412969283277,
+     "dev_free": 0.4030472225898295,
+     "near_limit": 0.009937763501304958
+    },
+    "ring": {
+     "dev": 0.37635288242287285,
+     "contact": 0.5518972093957036,
+     "dev_free": 0.3592772252220802,
+     "near_limit": 0.03417988355751857
+    }
+   }
+  },
+  "tacdirect t0": {
+   "spec": "<repo>/code/student/outputs/AllegroHandHora/objpose_proprio_tactile_direct_ends_est_tacdirect_t0/stage1_nn/final.pth@proprio_tactile_direct_ends_est",
+   "episodes": 64,
+   "hold_s": 4.25234375,
+   "rot_per_step": 0.3431715129308527,
+   "rebound": 0.43333301349570646,
+   "limit": 0.0011434020694611555,
+   "pose_diff": 0.787391578651533,
+   "act_rate": 0.27941730229955636,
+   "act_mag": 0.9712029795163984,
+   "fingers": {
+    "index": {
+     "dev": 0.33528759242179745,
+     "contact": 0.7435990557472308,
+     "dev_free": 0.3491873560232384,
+     "near_limit": 0.005583802433266751
+    },
+    "thumb": {
+     "dev": 0.43437850983344567,
+     "contact": 0.5798075177047394,
+     "dev_free": 0.5702354006224715,
+     "near_limit": 0.0017704739422553114
+    },
+    "middle": {
+     "dev": 0.39480308138865633,
+     "contact": 0.24931904848374795,
+     "dev_free": 0.4114863002304163,
+     "near_limit": 0.005447612130016342
+    },
+    "ring": {
+     "dev": 0.3872073544619622,
+     "contact": 0.6057744688578173,
+     "dev_free": 0.38400038412608234,
+     "near_limit": 0.03527328854185582
+    }
+   }
+  },
+  "RLFT t0 100M": {
+   "spec": "<repo>/code/student/outputs/AllegroHandHora/objpose_proprio_tactile_direct_ends_est_rlft_t0/stage1_nn/final.pth@proprio_tactile_direct_ends_est",
+   "episodes": 64,
+   "hold_s": 7.35234375,
+   "rot_per_step": 0.3667182419326582,
+   "rebound": 0.42060051217520233,
+   "limit": 0.0008547366560823066,
+   "pose_diff": 0.7662271121932047,
+   "act_rate": 0.22285623258880216,
+   "act_mag": 0.8370229985561536,
+   "fingers": {
+    "index": {
+     "dev": 0.37403714516423925,
+     "contact": 0.8171259634674268,
+     "dev_free": 0.38122610476018987,
+     "near_limit": 0.009449899693802133
+    },
+    "thumb": {
+     "dev": 0.4038422661051537,
+     "contact": 0.6145074437757364,
+     "dev_free": 0.49666387885272373,
+     "near_limit": 0.0004751346214760849
+    },
+    "middle": {
+     "dev": 0.42852934063127884,
+     "contact": 0.15024812585788194,
+     "dev_free": 0.4409144151699824,
+     "near_limit": 0.005068102629078239
+    },
+    "ring": {
+     "dev": 0.37414328957270176,
+     "contact": 0.5121951219512195,
+     "dev_free": 0.3724421507457676,
+     "near_limit": 0.022727272727272728
+    }
+   }
+  },
+  "tacdirect t1": {
+   "spec": "<repo>/code/student/outputs/AllegroHandHora/objpose_proprio_tactile_direct_ends_est_tacdirect_t1/stage1_nn/final.pth@proprio_tactile_direct_ends_est",
+   "episodes": 64,
+   "hold_s": 4.34765625,
+   "rot_per_step": 0.3585503357160202,
+   "rebound": 0.38620337479532046,
+   "limit": 0.0012711256982417827,
+   "pose_diff": 0.7646709254559457,
+   "act_rate": 0.2829430441505874,
+   "act_mag": 0.973840889416169,
+   "fingers": {
+    "index": {
+     "dev": 0.34281702288995697,
+     "contact": 0.7581734186211798,
+     "dev_free": 0.33954906728551865,
+     "near_limit": 0.008128997867803838
+    },
+    "thumb": {
+     "dev": 0.4168746775677705,
+     "contact": 0.6471215351812367,
+     "dev_free": 0.5523207094812775,
+     "near_limit": 0.0015991471215351812
+    },
+    "middle": {
+     "dev": 0.394905390857185,
+     "contact": 0.24893390191897655,
+     "dev_free": 0.411276200874566,
+     "near_limit": 0.005463752665245202
+    },
+    "ring": {
+     "dev": 0.3876412820006405,
+     "contact": 0.6211798152096659,
+     "dev_free": 0.3807421484355804,
+     "near_limit": 0.03780206112295664
+    }
+   }
+  },
+  "RLFT t1 100M": {
+   "spec": "<repo>/code/student/outputs/AllegroHandHora/objpose_proprio_tactile_direct_ends_est_rlft_t1/stage1_nn/final.pth@proprio_tactile_direct_ends_est",
+   "episodes": 64,
+   "hold_s": 6.9546875,
+   "rot_per_step": 0.36012206863035506,
+   "rebound": 0.41933874964382095,
+   "limit": 0.0011548411453620544,
+   "pose_diff": 0.7843151160298316,
+   "act_rate": 0.22232450203762283,
+   "act_mag": 0.8371627663305954,
+   "fingers": {
+    "index": {
+     "dev": 0.38363563191304256,
+     "contact": 0.8312325711098717,
+     "dev_free": 0.36742858454816946,
+     "near_limit": 0.013078639152258785
+    },
+    "thumb": {
+     "dev": 0.37933129470039223,
+     "contact": 0.6205242610150585,
+     "dev_free": 0.4674918675154994,
+     "near_limit": 0.0007808142777467931
+    },
+    "middle": {
+     "dev": 0.445345946576847,
+     "contact": 0.15839375348577803,
+     "dev_free": 0.4625101319570418,
+     "near_limit": 0.006190741773563859
+    },
+    "ring": {
+     "dev": 0.3807548209099981,
+     "contact": 0.4999442275515895,
+     "dev_free": 0.3677917616045332,
+     "near_limit": 0.031121026213050754
+    }
+   }
+  }
+ }
+}

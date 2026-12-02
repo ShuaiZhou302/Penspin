@@ -366,6 +366,9 @@ class DemonTrain(object):
             self.point_cloud_mean_std.load_state_dict(checkpoint['point_cloud_mean_std'])
 
     def test(self):
+        if os.environ.get("PENSPIN_RECORD") == "1":
+            from record_replay import run
+            return run(self)
         if os.environ.get("PENSPIN_PROTOCOL_AUDIT") == "1":
             from protocol_student_diagnostic import run
             return run(self)

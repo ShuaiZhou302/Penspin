@@ -10,7 +10,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 OUT=$1; REC=$2; shift 2
-unset MJ_CONTACT MJ_LIMIT MJ_OPT; export MJ_SUBSTEPS=1 OMP_NUM_THREADS=1
+unset MJ_CONTACT MJ_LIMIT MJ_OPT MJ_DYN; export MJ_SUBSTEPS=1 OMP_NUM_THREADS=1
 mkdir -p "$(dirname "$OUT")"
 for s in 42 43 44; do
   r="isaac/runs/record_${REC/:/_seed${s}_}.npz"; test -s "$r"

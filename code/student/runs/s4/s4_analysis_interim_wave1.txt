@@ -1,0 +1,23 @@
+== Per checkpoint: IG (mean eval seeds 42/43/44) | common-state BC L1 | MuJoCo evalFB | held-out L1 r311-330 | ep len r311-330
+  tacdirect  tacdirect_t0  IG  51.57 | BC 1.9931 | MJ  32.98 | held-out 1.970 | ep  105.7
+  tacdirect  tacdirect_t1  IG  45.46 | BC 1.9988 | MJ  32.67 | held-out 1.942 | ep  112.9
+  tacdirect  tacdirect_t2  IG  54.41 | BC 2.0101 | MJ  33.24 | held-out 1.984 | ep  109.2
+  S4a emb    emb_t0        IG  45.90 | BC 1.9868 | MJ  30.21 | held-out 1.981 | ep  106.4
+  S4a emb    emb_t1        IG  46.01 | BC 2.0167 | MJ  28.14 | held-out 1.948 | ep  109.8
+  S4b xmod   xmod_t0       IG  49.84 | BC 1.9806 | MJ  31.99 | held-out 1.951 | ep  109.9
+  S4b xmod   xmod_t1       IG  42.82 | BC 1.9924 | MJ  27.42 | held-out 1.936 | ep  113.4
+== S4a emb vs tacdirect (n = 2 vs 3)
+  INTERIM (n < 3): descriptive only, pre-registered rule NOT applied
+  IG (primary 1): arm 45.958 vs tacdirect 50.482 | d = -4.524, 2SE = 5.281 -> no pass
+  BC (primary 2): arm 2.002 vs tacdirect 2.001 | d = +0.001, 2SE = 0.032 -> no pass
+  MuJoCo (secondary): arm 29.174 vs tacdirect 32.962 | d = -3.788, 2SE = 2.094 -> no pass
+  held-out L1 r311-330 (descriptive): arm 1.965 vs tacdirect 1.965 | d = -0.001, 2SE = 0.042 -> no pass
+  ep len r311-330 (descriptive): arm 108.146 vs tacdirect 109.239 | d = -1.094, 2SE = 5.370 -> no pass
+== S4b xmod vs tacdirect (n = 2 vs 3)
+  INTERIM (n < 3): descriptive only, pre-registered rule NOT applied
+  IG (primary 1): arm 46.330 vs tacdirect 50.482 | d = -4.153, 2SE = 8.780 -> no pass
+  BC (primary 2): arm 1.986 vs tacdirect 2.001 | d = -0.014, 2SE = 0.015 -> no pass
+  MuJoCo (secondary): arm 29.705 vs tacdirect 32.962 | d = -3.257, 2SE = 4.589 -> no pass
+  held-out L1 r311-330 (descriptive): arm 1.943 vs tacdirect 1.965 | d = -0.022, 2SE = 0.029 -> no pass
+  ep len r311-330 (descriptive): arm 111.666 vs tacdirect 109.239 | d = +2.426, 2SE = 5.420 -> no pass
+Note: 2 arms vs the same control, no multiplicity correction (PREREG_S4.md).

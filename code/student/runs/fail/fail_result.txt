@@ -1,0 +1,63 @@
+IG legacy scalar length per eval seed: {42: 0.1413, 43: 0.1584, 44: 0.1486}
+== 1. Termination causes (192 episodes; MuJoCo rule) and the IG-length counterfactual
+policy         | timeout | center only | endpoint only (low/high) | both | endpoint-only ends NOT fired with IG length | IG eval: timeout / center / legacy endpoint
+teacher        |      90 |          81 |   11 (11/0) |   10 |   6 of 11 | 
+tacdirect_t0   |       0 |          86 |   58 (58/0) |   48 |  18 of 58 | 4 / 150 / 108 (of 192)
+tacdirect_t1   |       1 |          91 |   59 (59/0) |   41 |  11 of 59 | 5 / 143 / 111 (of 192)
+rlft_t0_150M   |      11 |         110 |   43 (43/0) |   28 |   5 of 43 | 102 / 70 / 48 (of 192)
+rlft_t1_150M   |      27 |         105 |   40 (40/0) |   20 |  14 of 40 | 88 / 87 / 48 (of 192)
+== 2. Before failure vs healthy (means; terminated episodes lasting >= 60 steps; healthy = steps 20-59 of episodes >= 120 steps)
+-- teacher
+   z         healthy  0.614 (n=107) | -2..-1s  0.617 (n=50) | -1..-0.5s  0.615 (n=50) | last 0.5s  0.611 (n=50)
+   tilt      healthy  0.048 (n=107) | -2..-1s  0.074 (n=50) | -1..-0.5s  0.079 (n=50) | last 0.5s  0.124 (n=50)
+   rate      healthy  0.553 (n=107) | -2..-1s  0.516 (n=50) | -1..-0.5s  0.573 (n=50) | last 0.5s  0.843 (n=50)
+   fingers   healthy  2.107 (n=107) | -2..-1s  2.214 (n=50) | -1..-0.5s  2.090 (n=50) | last 0.5s  1.524 (n=50)
+   c_index   healthy  0.808 (n=107) | -2..-1s  0.851 (n=50) | -1..-0.5s  0.774 (n=50) | last 0.5s  0.465 (n=50)
+   c_middle  healthy  0.196 (n=107) | -2..-1s  0.247 (n=50) | -1..-0.5s  0.158 (n=50) | last 0.5s  0.116 (n=50)
+   c_ring    healthy  0.798 (n=107) | -2..-1s  0.437 (n=50) | -1..-0.5s  0.530 (n=50) | last 0.5s  0.407 (n=50)
+   c_thumb   healthy  0.306 (n=107) | -2..-1s  0.679 (n=50) | -1..-0.5s  0.628 (n=50) | last 0.5s  0.535 (n=50)
+-- tacdirect_t0
+   z         healthy  0.615 (n=38) | -2..-1s  0.618 (n=127) | -1..-0.5s  0.618 (n=127) | last 0.5s  0.614 (n=127)
+   tilt      healthy  0.059 (n=38) | -2..-1s  0.083 (n=127) | -1..-0.5s  0.117 (n=127) | last 0.5s  0.218 (n=127)
+   rate      healthy  0.553 (n=38) | -2..-1s  0.595 (n=127) | -1..-0.5s  0.663 (n=127) | last 0.5s  0.889 (n=127)
+   fingers   healthy  2.179 (n=38) | -2..-1s  2.118 (n=127) | -1..-0.5s  2.006 (n=127) | last 0.5s  1.661 (n=127)
+   c_index   healthy  0.753 (n=38) | -2..-1s  0.848 (n=127) | -1..-0.5s  0.875 (n=127) | last 0.5s  0.791 (n=127)
+   c_middle  healthy  0.299 (n=38) | -2..-1s  0.262 (n=127) | -1..-0.5s  0.173 (n=127) | last 0.5s  0.106 (n=127)
+   c_ring    healthy  0.723 (n=38) | -2..-1s  0.619 (n=127) | -1..-0.5s  0.524 (n=127) | last 0.5s  0.356 (n=127)
+   c_thumb   healthy  0.403 (n=38) | -2..-1s  0.389 (n=127) | -1..-0.5s  0.434 (n=127) | last 0.5s  0.408 (n=127)
+   ends_err  healthy  0.471 (n=38) | -2..-1s  0.592 (n=127) | -1..-0.5s  0.723 (n=127) | last 0.5s  0.860 (n=127)
+-- tacdirect_t1
+   z         healthy  0.615 (n=46) | -2..-1s  0.618 (n=123) | -1..-0.5s  0.617 (n=123) | last 0.5s  0.613 (n=123)
+   tilt      healthy  0.061 (n=46) | -2..-1s  0.098 (n=123) | -1..-0.5s  0.104 (n=123) | last 0.5s  0.192 (n=123)
+   rate      healthy  0.569 (n=46) | -2..-1s  0.551 (n=123) | -1..-0.5s  0.604 (n=123) | last 0.5s  0.804 (n=123)
+   fingers   healthy  2.222 (n=46) | -2..-1s  2.124 (n=123) | -1..-0.5s  2.008 (n=123) | last 0.5s  1.548 (n=123)
+   c_index   healthy  0.670 (n=46) | -2..-1s  0.867 (n=123) | -1..-0.5s  0.856 (n=123) | last 0.5s  0.735 (n=123)
+   c_middle  healthy  0.201 (n=46) | -2..-1s  0.193 (n=123) | -1..-0.5s  0.137 (n=123) | last 0.5s  0.072 (n=123)
+   c_ring    healthy  0.773 (n=46) | -2..-1s  0.563 (n=123) | -1..-0.5s  0.506 (n=123) | last 0.5s  0.273 (n=123)
+   c_thumb   healthy  0.578 (n=46) | -2..-1s  0.501 (n=123) | -1..-0.5s  0.510 (n=123) | last 0.5s  0.468 (n=123)
+   ends_err  healthy  0.481 (n=46) | -2..-1s  0.667 (n=123) | -1..-0.5s  0.743 (n=123) | last 0.5s  0.852 (n=123)
+-- rlft_t0_150M
+   z         healthy  0.614 (n=99) | -2..-1s  0.616 (n=134) | -1..-0.5s  0.615 (n=134) | last 0.5s  0.611 (n=134)
+   tilt      healthy  0.054 (n=99) | -2..-1s  0.088 (n=134) | -1..-0.5s  0.095 (n=134) | last 0.5s  0.176 (n=134)
+   rate      healthy  0.557 (n=99) | -2..-1s  0.490 (n=134) | -1..-0.5s  0.569 (n=134) | last 0.5s  0.768 (n=134)
+   fingers   healthy  2.141 (n=99) | -2..-1s  1.996 (n=134) | -1..-0.5s  1.743 (n=134) | last 0.5s  1.427 (n=134)
+   c_index   healthy  0.730 (n=99) | -2..-1s  0.845 (n=134) | -1..-0.5s  0.853 (n=134) | last 0.5s  0.702 (n=134)
+   c_middle  healthy  0.212 (n=99) | -2..-1s  0.144 (n=134) | -1..-0.5s  0.103 (n=134) | last 0.5s  0.069 (n=134)
+   c_ring    healthy  0.745 (n=99) | -2..-1s  0.444 (n=134) | -1..-0.5s  0.367 (n=134) | last 0.5s  0.249 (n=134)
+   c_thumb   healthy  0.454 (n=99) | -2..-1s  0.563 (n=134) | -1..-0.5s  0.419 (n=134) | last 0.5s  0.407 (n=134)
+   ends_err  healthy  0.390 (n=99) | -2..-1s  0.673 (n=134) | -1..-0.5s  0.702 (n=134) | last 0.5s  0.877 (n=134)
+-- rlft_t1_150M
+   z         healthy  0.615 (n=105) | -2..-1s  0.616 (n=118) | -1..-0.5s  0.615 (n=118) | last 0.5s  0.611 (n=118)
+   tilt      healthy  0.050 (n=105) | -2..-1s  0.097 (n=118) | -1..-0.5s  0.123 (n=118) | last 0.5s  0.188 (n=118)
+   rate      healthy  0.542 (n=105) | -2..-1s  0.474 (n=118) | -1..-0.5s  0.552 (n=118) | last 0.5s  0.793 (n=118)
+   fingers   healthy  2.171 (n=105) | -2..-1s  1.954 (n=118) | -1..-0.5s  1.699 (n=118) | last 0.5s  1.371 (n=118)
+   c_index   healthy  0.718 (n=105) | -2..-1s  0.862 (n=118) | -1..-0.5s  0.844 (n=118) | last 0.5s  0.719 (n=118)
+   c_middle  healthy  0.196 (n=105) | -2..-1s  0.122 (n=118) | -1..-0.5s  0.064 (n=118) | last 0.5s  0.026 (n=118)
+   c_ring    healthy  0.722 (n=105) | -2..-1s  0.372 (n=118) | -1..-0.5s  0.286 (n=118) | last 0.5s  0.189 (n=118)
+   c_thumb   healthy  0.535 (n=105) | -2..-1s  0.597 (n=118) | -1..-0.5s  0.506 (n=118) | last 0.5s  0.437 (n=118)
+   ends_err  healthy  0.448 (n=105) | -2..-1s  0.670 (n=118) | -1..-0.5s  0.725 (n=118) | last 0.5s  0.847 (n=118)
+== 3. Student ends-estimate error over all steps (cm, ends_l1_cm; IG training reference pose_cm: RLFT log ~2.0 incl. target noise)
+   tacdirect_t0   mean 0.60 | median 0.50 | p90 0.98
+   tacdirect_t1   mean 0.62 | median 0.52 | p90 1.06
+   rlft_t0_150M   mean 0.55 | median 0.45 | p90 0.98
+   rlft_t1_150M   mean 0.57 | median 0.50 | p90 0.96
