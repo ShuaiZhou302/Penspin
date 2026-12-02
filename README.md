@@ -10,15 +10,15 @@ This repository collects the project's code, design documents, experiment logs, 
 
 **What we found, in order:**
 
-1. **Aligning the touch signal fixes the sensor, not the policy.** A small model f, learned from paired replays, maps IG contact to the target's contact and raises contact F1 (SuperDex 0.64 → 0.83, MuJoCo 0.79 → 0.85). Students re-distilled with the aligned touch are not better in either target (findings 1–4, 6).
+1. **Aligning the touch signal fixes the sensor, not the policy.** A small model f, learned from paired replays, maps IG contact to the target's contact and raises contact F1 (SuperDex 0.64 → 0.83, MuJoCo 0.79 → 0.85). Students re-distilled with the aligned touch are not better in either target (findings 1–4, 6). A touch student trained in MuJoCo itself is no better than the IG student transferred zero-shot (about 31 % of the teacher in both), so IG → MuJoCo leaves no touch headroom to recover. In a synthetic MuJoCo target with softer contacts, where there is a real touch gap, a perfect contact mapping recovers about half of it and our learned f none of it (1–2 training seeds; finding 14).
 2. **Aligning the dynamics does not help the student either.** IG physics parameters fitted to MuJoCo, or an ASAP-style learned residual, leave the MuJoCo reward unchanged (29.6 and 29.0 vs 29.9, 3 training seeds; finding 8).
 3. **The gap is in what the student observes.** The teacher keeps about 100 in MuJoCo and a student given the teacher's privileged inputs keeps 96–97, while every touch student sits near 30 (finding 10). Changing the student's inputs or encoders (60-frame history, extra token embeddings, touch force instead of binary touch, touch fed straight into the policy) does not move this plateau (finding 11).
-4. **Changing the training objective does.** PPO fine-tuning of the student in IG (RLFT, 2 runs starting from the touch student) raises IG 51.6 → 113.8 and 45.5 → 111.0 (teacher 123.5 with the same eval script) and MuJoCo 33.0 → 60.3 and 32.7 → 61.4 (teacher about 100) after 2e8 steps; the gain flattens after about 1.5e8. The 1e8 checkpoints were re-evaluated on a second machine with the same result. A control that keeps everything but turns the PPO loss off (same on-policy data, same imitation loss) reaches only 65.6 and 64.0 in IG, so the gain comes from the RL objective, not from more on-policy imitation (finding 11). RLFT never sees MuJoCo, yet it beats online DAgger run directly in MuJoCo with the privileged teacher there (37.0 after 2,048 episodes; finding 10).
+4. **Changing the training objective to RL does.** PPO fine-tuning of the student in IG (RLFT, 2 runs starting from the touch student) raises IG 51.6 → 113.8 and 45.5 → 111.0 (teacher 123.5 with the same eval script) and MuJoCo 33.0 → 60.3 and 32.7 → 61.4 (teacher about 100) after 2e8 steps; the gain flattens after about 1.5e8. The 1e8 checkpoints were re-evaluated on a second machine with the same result. A control that keeps everything but turns the PPO loss off (same on-policy data, same imitation loss) reaches only 65.6 and 64.0 in IG, so the gain comes from the RL objective, not from more on-policy imitation (finding 11). RLFT never sees MuJoCo, yet it beats online DAgger run directly in MuJoCo with the privileged teacher there (37.0 after 2,048 episodes; finding 10). RL also works in the target itself without any teacher: PPO in MuJoCo from the B+tactile student goes from 35.7 to 63–91 after 25,600 MuJoCo episodes (6 runs from one start checkpoint; finding 13).
 5. **About half of the MuJoCo score is still lost, and the cause is not found.** The fitted IG → MuJoCo parameters explain only 16–17 % of RLFT's IG–MuJoCo gap; none of 20 single MuJoCo parameter changes recovers it; PD-gain randomization and a finger "rebound" reward during RLFT do not raise MuJoCo. In MuJoCo every student fails the same way: the ring (and middle) finger loses contact, then the pen tilts, speeds up and drops (finding 12).
 
-**Open questions:** whether the same finger-contact losses happen in IG and the student recovers there (needs IG-side traces); the MuJoCo episode-end rule uses a slightly different pen length than IG (finding 12); RLFT from the original B+tactile students and with more seeds; why B+tactile students trained on one local machine score lower in IG than the cluster ones with identical code (finding 11).
+**Open questions:** how much a better contact mapping recovers in the synthetic touch-gap target, judged by closed-loop score rather than F1 (finding 14); whether the same finger-contact losses happen in IG and the student recovers there (needs IG-side traces); the MuJoCo episode-end rule uses a slightly different pen length than IG (finding 12); RLFT from the original B+tactile students and with more seeds; why B+tactile students trained on one local machine score lower in IG than the cluster ones with identical code (finding 11).
 
-## 2. Detailed findings (chronological)
+## 2. Detailed findings
 
 1. **Effective at the sensor level:** On SuperDex, f raises the micro F1 of IG→SDX contact from 0.64 to 0.83 (teacher states), and to 0.74–0.78 on student states; simple threshold/delay calibration only reaches 0.69.
 2. **No improvement in transfer at the policy level:** On SuperDex at μ=1, all four tactile students (raw contact, randomization, calibration, f) fall within 15.7–17.1 and cannot be separated across 3 training seeds. They all score above the proprioception-only student (11.7), showing that touch itself helps, but the alignment quality does not show up.
@@ -58,11 +58,16 @@ This repository collects the project's code, design documents, experiment logs, 
    - Failure traces (192 MuJoCo episodes per policy): for every student, ring (and middle) finger contact is lost 1–2 s before the failure, then the pen tilts, speeds up and drops. The teacher loses ring contact the same way but brings the thumb in and survives 90 of 192 episodes. The student's pen-end estimate stays accurate in MuJoCo (median about 0.5 cm).
    - Found on the way: the MuJoCo episode-end rule uses 0.52 × the record's last pen scale as the pen length, while IG uses each episode's own length; this ends 5–18 of 192 episodes per policy early. It lowers every policy a little but is not the main gap.
 
-12. **Online student RL fine-tuning in MuJoCo, no teacher (2026-11-30; `results/online_rl_finetune_20261130.json`, one local workstation, compared within that file only):**
+13. **Online student RL fine-tuning in MuJoCo, no teacher (branch `xinyao/online-student-rl`, 2026-11-30; `results/online_rl_finetune_20261130.json`, one local workstation, compared within that file only):**
    - PPO on the student network itself (learned action std, privileged critic, frozen observation normalizer), started from `btactile_t0`, 64 MuJoCo episodes per iteration, 400 iterations (25,600 episodes). 6 runs = 2 groups × 3 PPO seeds from the same checkpoint.
    - Start 35.65 on evalFB (this machine). Budget curve: 35.3 / 41.9 / 51–57 at 512 / 2,048 / 8,192 episodes; final 70.3 / 75.8 / 90.7 (grasp-cache initial states + rotation reward) and 66.2 / 65.5 / 63.0 (IG pairT initial states + PenSpin's full teacher reward). Every run passes the paired 2·SE rule from 2,048 episodes on; ≥ 2π rises from 4% to 30–58%, hold from 4.4 s to 7–10 s, but almost no episode is held the full 20 s.
    - The full teacher reward with IG initial states ends lower than the rotation-only reward (64.9 ± 1.7 vs 78.9 ± 10.6, d = 14.0, 2·SE 12.4); the two groups differ in two factors.
    - Details, caveats and how to reproduce: `docs/design/ONLINE_STUDENT_RL_FINETUNE.md`; run script `code/mujoco/run_online_rl_local.sh`.
+
+14. **Touch gap in MuJoCo with a perfect contact mapping, no Isaac Gym (branch `wenhan/touchgap-mj`, 2026-12-01; `results/touchgap_mj_20261201.json`, one local workstation; details `docs/design/TOUCH_GAP_MJ.md`):**
+   - Students trained by DAgger from scratch in MuJoCo itself (same recipe and IG training randomization, synthetic initial states from the grasp cache, so the numbers are compared within this study only; teacher 140 there). Touch student 42.9 ± 1.3 (3 seeds) = 31 % of the teacher, proprio 24.6 = 18 %: the same fractions as the IG students (32 % in IG, 31 % zero-shot in MuJoCo). Training in the target does not beat transferring from IG.
+   - A controlled touch gap: target T = MuJoCo with softer contacts (`solimp`), everything else identical. Evaluated in T: touch student trained in the source 26.0 ± 2.2 (3 seeds), with the learned contact mapping f (F1 0.73) 26.0 ± 3.1 (2 seeds), with a perfect contact mapping (T's real contact from a resynced copy of the target) 31.6 (1 seed), trained in T 37.0 (1 seed). The proprio student loses nothing (18.9 vs 17.8).
+   - Reading: where a touch gap exists, even a perfect mapping recovers only about half of it (the rest is the softer contact changing the dynamics), and our f recovers none. Preliminary: perfect f and trained-in-T are single seeds.
 
 ### Key numbers
 
@@ -83,8 +88,10 @@ This repository collects the project's code, design documents, experiment logs, 
 | RLFT from tacdirect, 2e8 steps (2 runs)\* | 113.8 / 111.0 | — | 60.3 / 61.4 |
 | Control: RLFT with the PPO loss off, 1e8 steps (2 runs)\* | 65.6 / 64.0 | — | 36.9 / 38.9 |
 | Privileged-input student (1 checkpoint) | — | — | 95.7–97.4 |
+| Online PPO in MuJoCo, no teacher, 25,600 episodes (6 runs from B+tactile t0)\*\* | — | — | 63.0–90.7 |
 
 \* Per run, measured on the `yuan` branch's machine with the repo IG eval script (`code/student/run_ig_eval_local.sh`; teacher 123.5 there) and the MuJoCo evalFB protocol; start points IG 51.6 / 45.5, MuJoCo 33.0 / 32.7.
+\*\* Trained and measured on another machine, where the start checkpoint scores 35.7 (32.7 on the cluster); see finding 13.
 
 Contact micro F1 (excluding the "pen total contact" channel), in the order val (teacher states) / shift (B+tactile student states) / shift_p (proprioception-only student states):
 
@@ -113,6 +120,7 @@ docs/
     FV5_DESIGN_20261106.md            f v5 (one DAgger round adding f-student pairs)
     MUJOCO_DESIGN_20261107.md         MuJoCo as the second target simulator
     ONLINE_STUDENT_RL_FINETUNE.md     PPO fine-tuning of the student directly in MuJoCo (no teacher)
+    TOUCH_GAP_MJ.md                   touch gap in MuJoCo: students trained in MuJoCo, perfect vs learned contact mapping
   RUN_LOG.md           full experiment log (10-17 to 10-20 is mostly earlier WuJi reproduction; from 10-22 PenSpin students; from 10-28 SuperDex)
 results/               per-stage result summary JSON (numbers in RUN_LOG and the design docs come from here)
 models/                small models: teacher weights (numpy export), f v4/v5/f_M, calibration parameters, f fit results
@@ -132,7 +140,8 @@ code/
     compliance/        compliance sweep (only changed files + diff relative to the penlen version)
     admissible/        search for settings that "can pass the physics checks" (changed files + diff + diagnostic scripts)
   mujoco/
-    tools/             MuJoCo port (mj_env.py, closed_loop_mj.py, collect_pairs_mj.py, etc.)
+    tools/             MuJoCo port (mj_env.py, closed_loop_mj.py, collect_pairs_mj.py, etc.); ppo_mj.py = online PPO in MuJoCo (finding 13)
+    touchgap/          DAgger from scratch in MuJoCo and the perfect-contact-mapping study (finding 14)
     scripts/, jobs/    run scripts and command lists
 ```
 
