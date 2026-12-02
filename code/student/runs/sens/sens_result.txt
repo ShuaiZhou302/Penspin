@@ -1,0 +1,136 @@
+== Regression: default vs existing runs/zs evals (per-seed means)
+  teacher: identical
+  tacdirect_t0: identical
+  tacdirect_t1: identical
+  rlft_t0_150M: identical
+  rlft_t1_150M: identical
+== Per config: score | Delta vs default, 2SE (192 episode pairs; * = Delta > 2SE, - * = Delta < -2SE) | hold s | rate /s
+-- teacher: default 100.2 | hold 11.29 s | rate 8.88
+   P_toIG           96.7 |   -3.5    7.5 | 10.93 |  8.85
+   P_away          102.3 |   +2.1    8.3 | 11.49 |  8.91
+   D_toIG           98.8 |   -1.5    7.6 | 11.20 |  8.82
+   D_away          105.0 |   +4.8    7.6 | 11.92 |  8.81
+   JF_toIG          92.5 |   -7.7    8.6 | 10.60 |  8.72
+   JF_away          98.2 |   -2.0    8.1 | 11.19 |  8.78
+   ARM_toIG         98.6 |   -1.7    7.3 | 11.08 |  8.89
+   ARM_away        103.8 |   +3.5    6.4 | 11.71 |  8.86
+   FR_toIG          99.7 |   -0.5    9.0 | 11.45 |  8.71
+   FR_away         104.6 |   +4.4    9.4 | 11.84 |  8.84
+   ALL_toIG         90.2 |  -10.0-*  8.8 | 10.57 |  8.53
+   SOLREF_0.01      88.1 |  -12.1-*  9.6 | 10.15 |  8.68
+   SOLREF_0.04     104.9 |   +4.7    9.2 | 11.80 |  8.89
+   SOLIMP_hard      82.3 |  -18.0-*  9.9 |  9.62 |  8.55
+   SOLIMP_soft     105.3 |   +5.1    9.0 | 11.77 |  8.95
+   CONE_elliptic    83.2 |  -17.0-*  9.1 | 10.13 |  8.21
+   CONDIM_4        106.7 |   +6.4    7.9 | 12.05 |  8.85
+   NOSLIP_10        68.6 |  -31.6-* 10.0 |  8.37 |  8.20
+   SUBSTEPS_2      104.0 |   +3.7    6.8 | 11.83 |  8.79
+   SUBSTEPS_4      103.7 |   +3.5    7.7 | 11.69 |  8.87
+-- tacdirect_t0: default 33.0 | hold 4.14 s | rate 7.97
+   P_toIG           32.2 |   -0.8    3.2 |  4.04 |  7.96
+   P_away           33.5 |   +0.6    3.1 |  4.19 |  8.00
+   D_toIG           29.9 |   -3.1-*  2.9 |  3.77 |  7.92
+   D_away           34.2 |   +1.2    3.5 |  4.23 |  8.08
+   JF_toIG          29.4 |   -3.5-*  2.9 |  3.79 |  7.76
+   JF_away          33.6 |   +0.6    3.4 |  4.19 |  8.02
+   ARM_toIG         31.3 |   -1.7    3.1 |  3.92 |  7.99
+   ARM_away         30.1 |   -2.9-*  2.6 |  3.77 |  7.98
+   FR_toIG          31.7 |   -1.3    3.4 |  3.93 |  8.07
+   FR_away          27.9 |   -5.1-*  3.2 |  3.60 |  7.74
+   ALL_toIG         33.2 |   +0.2    3.2 |  4.16 |  7.98
+   SOLREF_0.01      29.2 |   -3.8-*  3.4 |  3.76 |  7.76
+   SOLREF_0.04      30.5 |   -2.5    3.2 |  3.86 |  7.91
+   SOLIMP_hard      27.7 |   -5.3-*  3.1 |  3.61 |  7.66
+   SOLIMP_soft      32.5 |   -0.5    3.5 |  4.03 |  8.05
+   CONE_elliptic    28.2 |   -4.8-*  3.3 |  3.65 |  7.71
+   CONDIM_4         34.2 |   +1.3    3.2 |  4.31 |  7.95
+   NOSLIP_10        23.1 |   -9.9-*  2.8 |  3.25 |  7.10
+   SUBSTEPS_2       33.4 |   +0.4    3.7 |  4.16 |  8.03
+   SUBSTEPS_4       30.9 |   -2.1    2.9 |  3.86 |  8.00
+-- tacdirect_t1: default 32.7 | hold 4.23 s | rate 7.72
+   P_toIG           31.3 |   -1.4    3.6 |  4.05 |  7.74
+   P_away           32.0 |   -0.7    3.4 |  4.13 |  7.76
+   D_toIG           29.8 |   -2.9    3.1 |  3.92 |  7.60
+   D_away           32.8 |   +0.2    3.3 |  4.19 |  7.83
+   JF_toIG          31.7 |   -0.9    3.4 |  4.10 |  7.73
+   JF_away          32.2 |   -0.5    3.2 |  4.11 |  7.84
+   ARM_toIG         31.9 |   -0.8    3.5 |  4.13 |  7.71
+   ARM_away         30.8 |   -1.9    3.0 |  3.97 |  7.74
+   FR_toIG          35.4 |   +2.7    3.7 |  4.48 |  7.90
+   FR_away          28.7 |   -4.0-*  2.9 |  3.80 |  7.54
+   ALL_toIG         32.6 |   -0.1    3.4 |  4.23 |  7.70
+   SOLREF_0.01      29.6 |   -3.0    3.6 |  3.88 |  7.63
+   SOLREF_0.04      31.2 |   -1.5    3.2 |  3.98 |  7.83
+   SOLIMP_hard      29.5 |   -3.2    3.5 |  3.94 |  7.48
+   SOLIMP_soft      31.8 |   -0.9    3.3 |  4.03 |  7.89
+   CONE_elliptic    28.9 |   -3.8    3.8 |  3.83 |  7.56
+   CONDIM_4         34.3 |   +1.6    3.3 |  4.41 |  7.79
+   NOSLIP_10        24.7 |   -8.0-*  3.1 |  3.47 |  7.12
+   SUBSTEPS_2       32.4 |   -0.2    3.5 |  4.12 |  7.87
+   SUBSTEPS_4       31.4 |   -1.2    3.4 |  4.04 |  7.78
+-- rlft_t0_150M: default 57.9 | hold 7.73 s | rate 7.50
+   P_toIG           61.1 |   +3.2    6.7 |  8.09 |  7.55
+   P_away           59.6 |   +1.6    6.0 |  7.96 |  7.49
+   D_toIG           57.2 |   -0.7    5.7 |  7.57 |  7.56
+   D_away           58.8 |   +0.9    6.2 |  7.80 |  7.54
+   JF_toIG          56.8 |   -1.2    6.5 |  7.61 |  7.46
+   JF_away          62.5 |   +4.6    6.4 |  8.23 |  7.59
+   ARM_toIG         65.1 |   +7.1*   6.8 |  8.47 |  7.68
+   ARM_away         56.8 |   -1.1    6.1 |  7.65 |  7.43
+   FR_toIG          59.5 |   +1.6    6.3 |  7.82 |  7.61
+   FR_away          52.7 |   -5.2    6.2 |  7.19 |  7.33
+   ALL_toIG         56.7 |   -1.3    6.1 |  7.44 |  7.61
+   SOLREF_0.01      65.5 |   +7.5*   6.9 |  8.56 |  7.65
+   SOLREF_0.04      51.8 |   -6.2-*  6.0 |  6.74 |  7.68
+   SOLIMP_hard      55.2 |   -2.7    6.5 |  7.24 |  7.63
+   SOLIMP_soft      52.4 |   -5.5    6.3 |  7.02 |  7.46
+   CONE_elliptic    61.8 |   +3.9    7.4 |  7.76 |  7.97
+   CONDIM_4         56.7 |   -1.3    5.8 |  7.66 |  7.40
+   NOSLIP_10        44.4 |  -13.5-*  6.8 |  6.17 |  7.20
+   SUBSTEPS_2       57.6 |   -0.3    6.0 |  7.61 |  7.58
+   SUBSTEPS_4       57.0 |   -0.9    5.8 |  7.51 |  7.59
+-- rlft_t1_150M: default 63.5 | hold 8.45 s | rate 7.51
+   P_toIG           60.0 |   -3.4    6.5 |  7.88 |  7.62
+   P_away           60.8 |   -2.6    6.9 |  7.89 |  7.71
+   D_toIG           59.2 |   -4.2    7.1 |  7.85 |  7.54
+   D_away           58.7 |   -4.8    7.0 |  7.65 |  7.66
+   JF_toIG          54.2 |   -9.3-*  5.8 |  7.29 |  7.44
+   JF_away          63.8 |   +0.3    7.4 |  8.43 |  7.56
+   ARM_toIG         56.3 |   -7.2-*  6.8 |  7.38 |  7.62
+   ARM_away         62.0 |   -1.4    6.4 |  8.11 |  7.64
+   FR_toIG          59.0 |   -4.4    6.6 |  7.65 |  7.72
+   FR_away          52.1 |  -11.4-*  6.9 |  7.14 |  7.29
+   ALL_toIG         53.9 |   -9.6-*  6.4 |  7.15 |  7.54
+   SOLREF_0.01      59.0 |   -4.4    8.2 |  7.70 |  7.66
+   SOLREF_0.04      53.3 |  -10.1-*  6.8 |  7.01 |  7.61
+   SOLIMP_hard      58.1 |   -5.3    7.7 |  7.74 |  7.52
+   SOLIMP_soft      54.7 |   -8.8-*  6.0 |  7.21 |  7.58
+   CONE_elliptic    62.5 |   -1.0    8.0 |  7.95 |  7.86
+   CONDIM_4         57.4 |   -6.1-*  6.0 |  7.63 |  7.51
+   NOSLIP_10        45.4 |  -18.0-*  7.3 |  6.21 |  7.31
+   SUBSTEPS_2       58.7 |   -4.8    6.7 |  7.70 |  7.62
+   SUBSTEPS_4       60.2 |   -3.3    6.6 |  7.84 |  7.67
+== Pre-registered reading
+  candidate sources (RLFT t0 AND t1 Delta > 2SE): none
+  -> not in these parameters -> observation side next
+== Descriptive: RLFT rotation rate by config (IG 8.68 / 8.64)
+   P_toIG         t0 7.55 | t1 7.62
+   P_away         t0 7.49 | t1 7.71
+   D_toIG         t0 7.56 | t1 7.54
+   D_away         t0 7.54 | t1 7.66
+   JF_toIG        t0 7.46 | t1 7.44
+   JF_away        t0 7.59 | t1 7.56
+   ARM_toIG       t0 7.68 | t1 7.62
+   ARM_away       t0 7.43 | t1 7.64
+   FR_toIG        t0 7.61 | t1 7.72
+   FR_away        t0 7.33 | t1 7.29
+   ALL_toIG       t0 7.61 | t1 7.54
+   SOLREF_0.01    t0 7.65 | t1 7.66
+   SOLREF_0.04    t0 7.68 | t1 7.61
+   SOLIMP_hard    t0 7.63 | t1 7.52
+   SOLIMP_soft    t0 7.46 | t1 7.58
+   CONE_elliptic  t0 7.97 | t1 7.86
+   CONDIM_4       t0 7.40 | t1 7.51
+   NOSLIP_10      t0 7.20 | t1 7.31
+   SUBSTEPS_2     t0 7.58 | t1 7.62
+   SUBSTEPS_4     t0 7.59 | t1 7.67

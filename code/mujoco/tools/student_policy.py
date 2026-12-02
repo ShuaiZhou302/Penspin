@@ -40,4 +40,7 @@ class StudentPolicy:
             inp['obj_ends'] = torch.zeros(1, 3, 6)
         if 'tactile' in self.mode:
             inp['tactile_hist'] = torch.as_tensor(np.asarray(tactile_hist, np.float32))[None]
-        return self.model.act_inference(inp)[0].clamp(-1, 1)[0].numpy()
+        mu, _, extrin_gt = self.model.act_inference(inp)
+        # estimator modes: extrin_gt = ends_pred (3 frames x [end1 xyz, end2 xyz], hand-root relative); kept for trace=
+        self.last_ends = None if extrin_gt is None else extrin_gt[0].numpy().copy()
+        return mu.clamp(-1, 1)[0].numpy()

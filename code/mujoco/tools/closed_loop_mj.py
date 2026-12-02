@@ -5,6 +5,8 @@ Isaac Gym episodes in that record.
 usage: closed_loop.py <record.npz> <teacher.npz> <out_prefix> [max_eps|all] [k=v ...]
   options: inertia=mesh|ig  friction=<mu or 'rec'>  noise_t=<float> noise_e=<float>  seed=<int>
            policy=teacher|student  ckpt=<student checkpoint>  mode=<student input_mode>
+           trace=<file.npy>  (failure-mode analysis: per-step pen pose / angvel / tactile / q / target / action / student
+           ends estimate and the termination cause per episode; does not change the rollout)
 Rotation metric = sum over steps of clip(angvel . z, -0.5, 0.5) (the Isaac Gym rotation reward; the recorded
 'rot_rad' is angvel . z * 0.05). Termination uses the Isaac Gym rules. The episode cap is the record's T (400).
 """
@@ -15,7 +17,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from mj_env import PenSpinMJ as PenSpinSDX, IG_LOWER, IG_UPPER, CONTACT_THRESH, CONTACT_OVERRIDE, JOINT_OVERRIDE, SUBSTEPS, OPT  # noqa: E402
+from mj_env import PenSpinMJ as PenSpinSDX, IG_LOWER, IG_UPPER, CONTACT_THRESH, CONTACT_OVERRIDE, JOINT_OVERRIDE, SUBSTEPS, OPT, DYN  # noqa: E402
 from teacher_np import TeacherNP, TeacherObs, ACTION_SCALE, CONTROL_DT, FINGERTIPS  # noqa: E402
 
 URDF = None  # mj_env uses the Isaac Gym URDF
@@ -42,6 +44,7 @@ def main(record, teacher_npz, out_prefix, max_eps='all', **opt):
         assert set(ratio.tolist()) <= {0.4, 0.44, 0.48, 0.52}, set(ratio.tolist())
         lens = ratio * scale; term = 0.52 * scale[-1]
     eps, t0 = [], time.time()
+    trace = [] if opt.get('trace') else None
     for e in range(n):
         friction = float(r['obj_friction'][e]) if fr == 'rec' else float(fr)
         if opt.get('penlen') == 'ig':
@@ -60,6 +63,8 @@ def main(record, teacher_npz, out_prefix, max_eps='all', **opt):
         target = r['init_target'][e].astype(float)
         prev_quat = o[3:7]; rot_reward = 0.0; rot_rad = 0.0; steps = T
         jex = -np.inf; on = 0; ns = 0
+        tr = {k: [] for k in ('pen_pos', 'pen_quat', 'angvel', 'cn', 'q', 'target', 'act', 'ends_pred')} if trace is not None else None
+        cause = {}
         for t in range(T):
             if student is None:
                 a = teacher.act(obs[None], priv[None], pc[None])[0]
@@ -75,10 +80,21 @@ def main(record, teacher_npz, out_prefix, max_eps='all', **opt):
             prev_quat = pose[3:7]
             vz = float(angvel[2]); rot_reward += float(np.clip(vz, -0.5, 0.5)); rot_rad += vz * CONTROL_DT
             zmin, zmax = env.pen_ends_z()
+            if tr is not None:
+                for k, v in (('pen_pos', pose[:3]), ('pen_quat', pose[3:7]), ('angvel', angvel), ('cn', cn), ('q', qn),
+                             ('target', target), ('act', a)):
+                    tr[k].append(np.array(v, np.float32))
+                if student is not None and student.last_ends is not None:
+                    tr['ends_pred'].append(student.last_ends.astype(np.float32))
             if pose[2] < RESET_Z or zmin < END_Z[0] or zmax > END_Z[1]:
+                cause = {'center': bool(pose[2] < RESET_Z), 'end_low': bool(zmin < END_Z[0]), 'end_high': bool(zmax > END_Z[1])}
                 steps = t
                 break
         env.close()
+        if trace is not None:
+            trace.append({'episode': e, 'steps': steps, 'cause': cause, 'pen_length': float(pen.get('pen_length', np.nan)),
+                          'term_length': float(env.pen_length), 'init_pen_pos': np.array(o[:3], np.float32),
+                          'init_pen_quat': np.array(o[3:7], np.float32), **{k: np.array(v) for k, v in tr.items()}})
         L = int(r['lengths'][e]); ig_vz = r['rot_rad'][e, :L] / CONTROL_DT
         eps.append({'episode': e, 'sdx_steps': steps, 'sdx_rot_reward': rot_reward, 'sdx_rot_rad': rot_rad,
                     'ig_steps': L, 'ig_rot_reward': float(np.clip(ig_vz, -0.5, 0.5).sum()), 'ig_rot_rad': float(r['rot_rad'][e, :L].sum()),
@@ -94,10 +110,12 @@ def main(record, teacher_npz, out_prefix, max_eps='all', **opt):
                'finite': bool(np.all(np.isfinite([x['sdx_rot_reward'] for x in eps]))),
                'contact_on_rate': float(sum(x['contact_on'] for x in eps) / max(1, 31 * sum(x['contact_steps'] for x in eps))),
                'sdx_contact': dict(CONTACT_OVERRIDE),
-               'sdx_joint': dict(JOINT_OVERRIDE), 'sdx_substeps': SUBSTEPS, 'mj_opt': OPT,
+               'sdx_joint': dict(JOINT_OVERRIDE), 'sdx_substeps': SUBSTEPS, 'mj_opt': OPT, 'mj_dyn': DYN,
                'sdx_full_episodes': int(sum(x['sdx_steps'] >= T for x in eps)), 'ig_full_episodes': int(sum(x['ig_steps'] >= T - 1 for x in eps)),
                'sdx_rot_rad_mean': m('sdx_rot_rad'), 'ig_rot_rad_mean': m('ig_rot_rad')}
     Path(out_prefix + '.json').write_text(json.dumps({'summary': summary, 'episodes': eps}, indent=1))
+    if trace is not None:
+        np.save(opt['trace'], np.array(trace, dtype=object), allow_pickle=True)
     print('CLOSED_LOOP_SUMMARY', json.dumps(summary), flush=True)
 
 

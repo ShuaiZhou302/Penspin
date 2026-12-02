@@ -8,6 +8,7 @@
 #     bash run_train_local.sh
 # Contact channel (tactile students only, at most one): TACTILE_ALIGN_F=<f .pt> | TACTILE_CALIB=<calib .npz> | TACTILE_RAND=1;
 # none of them = raw Isaac Gym contact. INPUT_MODE=proprio for the proprioception-only student.
+# EXTRA_OVERRIDES (optional): extra Hydra overrides appended to the command line (e.g. DR ranges); unset = unchanged command.
 # Output: outputs/AllegroHandHora/objpose_${INPUT_MODE}_${RUN_NAME}/stage1_nn/final.pth, log runs/train_${RUN_NAME}.out
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -39,5 +40,5 @@ python train.py task=AllegroHandHora headless=True seed="${TRAIN_SEED:-0}" test=
   task.env.hora.point_cloud_sampled_dim=100 task.env.initPoseMode=low task.env.reset_height_threshold=0.605 \
   task.env.reward.angvelClipMax=0.5 task.env.enable_obj_ends=True train.ppo.learning_rate=1e-3 train.ppo.horizon_length="${HORIZON:-512}" \
   train.ppo.minibatch_size=4096 train.ppo.mini_epochs=5 \
-  wandb_activate=False > "runs/train_${RUN_NAME}.out" 2>&1
+  wandb_activate=False ${EXTRA_OVERRIDES:-} > "runs/train_${RUN_NAME}.out" 2>&1
 echo "done: outputs/AllegroHandHora/objpose_${INPUT_MODE}_${RUN_NAME}/stage1_nn/final.pth"

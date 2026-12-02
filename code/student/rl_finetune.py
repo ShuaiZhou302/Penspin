@@ -14,6 +14,10 @@ Checkpoints: every 25M steps rlft_<M>M.pth and final.pth, same format as DAgger 
 Continuation (all off by default): RLFT_STEP_OFFSET (steps already done; beta schedule and checkpoint tags use the absolute count),
 RLFT_KEEP_LOGSTD=1 (keep the checkpoint's logstd instead of the teacher's), RLFT_RESUME_CRITIC=<*_critic.pth> (critic + normalizers).
 Adam moments are not saved, so a continuation starts a fresh optimizer.
+Attribution control: RLFT_PPO_COEF (default 1) scales the PPO actor loss; 0 = same pipeline (4096 envs, Gaussian sampling noise,
+beta schedule, pose loss, critic) with only the on-policy BC + pose terms (logstd then receives no gradient). With PPO off the KL rule
+drives lr to its 1e-6 floor (BC-only gradients are consistent), so the control also sets RLFT_FIXED_LR=1 (lr fixed at RLFT_LR = 1e-5,
+the typical lr of the RLFT runs).
 """
 import json
 import os
@@ -56,6 +60,8 @@ def run(agent):
     offset = int(float(os.environ.get('RLFT_STEP_OFFSET', '0')))
     keep_logstd = os.environ.get('RLFT_KEEP_LOGSTD') == '1'
     resume_critic = os.environ.get('RLFT_RESUME_CRITIC')
+    ppo_coef = float(os.environ.get('RLFT_PPO_COEF', '1'))
+    adapt_lr = os.environ.get('RLFT_FIXED_LR') != '1'  # RLFT_FIXED_LR=1: keep RLFT_LR fixed (no KL adaptation)
     kl_thr, gamma, lam, e_clip, critic_coef, gnorm = 0.008, 0.99, 0.95, 0.2, 4.0, 1.0
     B = n * H
     assert B % mb == 0, (B, mb)
@@ -92,7 +98,8 @@ def run(agent):
           'epochs': epochs, 'lr': lr, 'kl_threshold': kl_thr, 'lr_max': lr_max, 'critic_warmup_iters': warm, 'total_steps': total,
           'beta': '1.0 to 10M, linear to 0.1 at 50M, 0.1 after', 'pose_weight': 1.0, 'gamma': gamma, 'lambda': lam,
           'init_logstd_mean': float(model.sigma.mean()), 'critic_in': [96, pdim, cdim], 'step_offset': offset,
-          'keep_logstd': keep_logstd, 'resume_critic': resume_critic}), flush=True)
+          'keep_logstd': keep_logstd, 'resume_critic': resume_critic, 'ppo_coef': ppo_coef,
+          'adapt_lr': adapt_lr}), flush=True)
 
     def student_in(o):
         return {'obs': rms(o['obs']), 'proprio_hist': o['proprio_hist'][..., -30:, :32], 'tactile_hist': o['tactile_hist'],
@@ -118,6 +125,7 @@ def run(agent):
         it += 1
         beta = beta_at(steps)
         done_ret, done_len = [], []
+        env_terms = {}
         with torch.no_grad():
             crms.train()
             for t in range(H):
@@ -138,6 +146,9 @@ def run(agent):
                 if 'time_outs' in info:
                     rew = rew + gamma * val * info['time_outs'].float()
                 buf['rew'][t], buf['done'][t] = rew, done.float()
+                for k in ('rebound_penalty', 'rotation_reward'):
+                    if k in info:
+                        env_terms.setdefault(k, []).append(float(info[k]))
                 ep_ret += r; ep_len += 1
                 ids = done.bool()
                 done_ret.extend(ep_ret[ids].tolist()); done_len.extend(ep_len[ids].tolist())
@@ -186,13 +197,13 @@ def run(agent):
                 ep_kl.append(float(kl))
                 stats['a_loss'].append(float(a_loss)); stats['bc_l1'].append(float(bc)); stats['pose_cm'].append(float(pose))
                 if actor_on:
-                    loss = a_loss + beta * bc + 1.0 * pose
+                    loss = (a_loss if ppo_coef == 1 else ppo_coef * a_loss) + beta * bc + 1.0 * pose
                     assert torch.isfinite(loss)
                     a_opt.zero_grad(); loss.backward()
                     torch.nn.utils.clip_grad_norm_(model.parameters(), gnorm); a_opt.step()
             ekl = sum(ep_kl) / len(ep_kl)
             stats['kl'].append(ekl)
-            if actor_on:
+            if actor_on and adapt_lr:
                 lr = max(lr / 1.5, 1e-6) if ekl > 2 * kl_thr else (min(lr * 1.5, lr_max) if ekl < 0.5 * kl_thr else lr)
                 for g in a_opt.param_groups:
                     g['lr'] = lr
@@ -200,7 +211,8 @@ def run(agent):
                **{k: sum(v) / len(v) for k, v in stats.items()}, 'logstd_mean': float(model.sigma.mean()),
                'episodes_done': len(done_ret), 'ep_reward_mean': sum(done_ret) / len(done_ret) if done_ret else None,
                'ep_len_mean': sum(done_len) / len(done_len) if done_len else None, 'elapsed_s': time.time() - started,
-               'gpu_peak_allocated_mb': torch.cuda.max_memory_allocated() / 2 ** 20}
+               'gpu_peak_allocated_mb': torch.cuda.max_memory_allocated() / 2 ** 20,
+               **{f'env_{k}': sum(v) / len(v) for k, v in env_terms.items()}}
         print('RLFT', json.dumps(row), flush=True)
         if it == 1 and warm >= 1:
             assert all(torch.equal(v, init_sd[k]) for k, v in model.state_dict().items()), 'actor changed during critic warmup'

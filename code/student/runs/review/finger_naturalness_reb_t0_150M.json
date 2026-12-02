@@ -1,0 +1,81 @@
+{
+ "record": "isaac/runs/record_evalFB_seed42_783809.npz",
+ "seed": 42,
+ "episodes": 64,
+ "results": {
+  "control rlft2 t0 150M": {
+   "spec": "<repo>/code/student/outputs/AllegroHandHora/objpose_proprio_tactile_direct_ends_est_rlft2_t0/stage1_nn/rlft_150M.pth@proprio_tactile_direct_ends_est",
+   "episodes": 64,
+   "hold_s": 8.70703125,
+   "rot_per_step": 0.34839248718960897,
+   "rebound": 0.43167569625126107,
+   "limit": 0.000834681704812477,
+   "pose_diff": 0.8093957960667368,
+   "act_rate": 0.23638128770887698,
+   "act_mag": 0.8402687076110603,
+   "fingers": {
+    "index": {
+     "dev": 0.37081339747083936,
+     "contact": 0.8297625424031423,
+     "dev_free": 0.3715357507520361,
+     "near_limit": 0.006382788787716479
+    },
+    "thumb": {
+     "dev": 0.40932835493488184,
+     "contact": 0.6152472772719157,
+     "dev_free": 0.5230823929657313,
+     "near_limit": 0.0005133011962149616
+    },
+    "middle": {
+     "dev": 0.43339989449465094,
+     "contact": 0.1635422246027495,
+     "dev_free": 0.4442708832418581,
+     "near_limit": 0.004575075879307266
+    },
+    "ring": {
+     "dev": 0.3939291241392965,
+     "contact": 0.5535618639528656,
+     "dev_free": 0.3786386996987123,
+     "near_limit": 0.027428137832529904
+    }
+   }
+  },
+  "rebound t0 150M": {
+   "spec": "<repo>/code/student/outputs/AllegroHandHora/objpose_proprio_tactile_direct_ends_est_rlft_reb_t0/stage1_nn/final.pth@proprio_tactile_direct_ends_est",
+   "episodes": 64,
+   "hold_s": 8.38671875,
+   "rot_per_step": 0.37372502132109986,
+   "rebound": 0.3602879342925225,
+   "limit": 0.0006654975928500599,
+   "pose_diff": 0.6947231003745803,
+   "act_rate": 0.23336851010190712,
+   "act_mag": 0.8205115088660188,
+   "fingers": {
+    "index": {
+     "dev": 0.35220918168315646,
+     "contact": 0.8278354336545589,
+     "dev_free": 0.37089658908041573,
+     "near_limit": 0.00407709414381023
+    },
+    "thumb": {
+     "dev": 0.3868342947891398,
+     "contact": 0.6528910303928837,
+     "dev_free": 0.48503317844502025,
+     "near_limit": 0.00037064492216456633
+    },
+    "middle": {
+     "dev": 0.40815279440709873,
+     "contact": 0.19801704966641956,
+     "dev_free": 0.41758498777849057,
+     "near_limit": 0.0015057449962935507
+    },
+    "ring": {
+     "dev": 0.34761606925617317,
+     "contact": 0.5229799851742031,
+     "dev_free": 0.3456295424735592,
+     "near_limit": 0.02240085248332098
+    }
+   }
+  }
+ }
+}

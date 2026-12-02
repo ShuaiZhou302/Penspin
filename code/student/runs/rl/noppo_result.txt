@@ -1,0 +1,10 @@
+Attribution control (PPO actor loss off, lr fixed 1e-5) vs RLFT; pre-registered rule runs/rl/PREREG_NOPPO.md
+t0 IG: init 51.6 | noPPO 1e8 63.6 / 77.8 / 55.3 = 65.6 | RLFT 1e8 106.3 | RLFT - noPPO d +40.7, 2SE 10.1
+    noPPO - init (what large-scale on-policy BC alone gives): d +14.0, 2SE 8.7
+    curve noPPO 25/50/75/100M: 57.4 / 60.0 / 55.4 / 65.6
+    MuJoCo: init 33.0 | noPPO 36.9 | RLFT 55.4 | RLFT - noPPO d +18.5, 2SE 5.1
+t1 IG: init 45.5 | noPPO 1e8 59.4 / 72.3 / 60.3 = 64.0 | RLFT 1e8 105.6 | RLFT - noPPO d +41.6, 2SE 8.7
+    noPPO - init (what large-scale on-policy BC alone gives): d +18.5, 2SE 2.4
+    curve noPPO 25/50/75/100M: 50.7 / 59.9 / 60.0 / 64.0
+    MuJoCo: init 32.7 | noPPO 38.9 | RLFT 56.6 | RLFT - noPPO d +17.6, 2SE 13.2
+== Pre-registered claim: RL contributes beyond on-policy BC

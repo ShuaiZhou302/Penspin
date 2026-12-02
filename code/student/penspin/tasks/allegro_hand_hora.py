@@ -53,6 +53,13 @@ class AllegroHandHora(VecTask):
         # Important: map CUDA device IDs to Vulkan ones.
         graphics_device_id = 0
 
+        # dynamics alignment to MuJoCo (experiment 1, variant A): fitted simulator parameters; off unless set.
+        # keys used here: restitution, rest_offset, joint_friction, armature (friction / PD-gain ranges come as config overrides)
+        # [ported verbatim from origin/main allegro_hand_hora.py:56-61 (teammates' dynalign); variant B delta net not ported]
+        import json as _json
+        self.dynalign_params = _json.load(open(os.environ['PENSPIN_DYNALIGN_PARAMS']))['fitted'] if os.environ.get('PENSPIN_DYNALIGN_PARAMS') else {}
+        if self.dynalign_params:
+            print('PENSPIN_DYNALIGN_PARAMS', os.environ['PENSPIN_DYNALIGN_PARAMS'], self.dynalign_params, flush=True)
         super().__init__(config, sim_device, graphics_device_id, headless)
 
         self.eval_done_buf = torch.zeros(self.num_envs, device=self.device, dtype=torch.long)
@@ -260,17 +267,23 @@ class AllegroHandHora(VecTask):
             if self.randomize_friction:
                 rand_friction = np.random.uniform(self.randomize_friction_lower, self.randomize_friction_upper)
                 obj_restitution = np.random.uniform(0, 1)
+                if 'restitution' in self.dynalign_params:
+                    obj_restitution = float(self.dynalign_params['restitution'])
 
                 hand_props = self.gym.get_actor_rigid_shape_properties(env_ptr, hand_actor)
                 for p in hand_props:
                     p.friction = rand_friction
                     p.restitution = obj_restitution
+                    if 'rest_offset' in self.dynalign_params:
+                        p.rest_offset = float(self.dynalign_params['rest_offset'])
                 self.gym.set_actor_rigid_shape_properties(env_ptr, hand_actor, hand_props)
 
                 object_props = self.gym.get_actor_rigid_shape_properties(env_ptr, object_handle)
                 for p in object_props:
                     p.friction = rand_friction
                     p.restitution = obj_restitution
+                    if 'rest_offset' in self.dynalign_params:
+                        p.rest_offset = float(self.dynalign_params['rest_offset'])
                 self.gym.set_actor_rigid_shape_properties(env_ptr, object_handle, object_props)
                 obj_friction = rand_friction
             self._update_priv_buf(env_id=i, name='obj_friction', value=obj_friction)
@@ -582,6 +595,15 @@ class AllegroHandHora(VecTask):
             rotate_penalty, self._get_reward_scale_by_name('rotate_penalty')
         )
 
+        if self._rebound_w() > 0:
+            # REWARD_REBOUND_W (default off): penalize each finger's squared deviation from the reset pose while that finger does not
+            # touch the pen (raw net contact force >= 0.05 N on any of its FSRs; the pen-total channel link_13.0_fsr is excluded).
+            cn = torch.norm(self.contact_forces[:, self.sensor_handle_indices, :], dim=-1)
+            touch = ((cn >= 0.05).float() @ self._rebound_cfg['sensor_finger']) > 0
+            dev2 = ((self.allegro_hand_dof_pos - self.init_pose_buf) ** 2) @ self._rebound_cfg['dof_finger']
+            rebound = ((~touch).float() * dev2).sum(-1)
+            self.rew_buf[:] = self.rew_buf - self._rebound_w() * rebound
+            self.extras['rebound_penalty'] = rebound.mean()
         self.reset_buf[:] = self.check_termination(self.object_pos)
         self.extras['step_all_reward'] = self.rew_buf.mean()
         self.extras['rotation_reward'] = rotate_reward.mean()
@@ -653,6 +675,24 @@ class AllegroHandHora(VecTask):
         plane_params = gymapi.PlaneParams()
         plane_params.normal = gymapi.Vec3(0.0, 0.0, 1.0)
         self.gym.add_ground(self.sim, plane_params)
+
+    def _rebound_w(self):
+        """Weight of the optional finger 'rebound' reward term (env REWARD_REBOUND_W, default 0 = off)."""
+        if not hasattr(self, '_rebound_weight'):
+            self._rebound_weight = float(os.environ.get('REWARD_REBOUND_W', '0'))
+            if self._rebound_weight > 0:
+                fid = lambda k: 0 if k < 4 else 1 if k < 8 else 2 if k < 12 else 3  # Allegro link/joint number -> index, middle, ring, thumb
+                dofs = list(self.gym.get_actor_dof_names(self.envs[0], self.hand_actors[0]))
+                D = torch.zeros((len(dofs), 4), device=self.device)
+                for i, n in enumerate(dofs):
+                    D[i, fid(int(float(n.split('_')[1])))] = 1.0
+                S = torch.zeros((len(self.contact_sensor_names), 4), device=self.device)
+                for i, n in enumerate(self.contact_sensor_names):
+                    if n != 'link_13.0_fsr':
+                        S[i, fid(int(float(n.split('_')[1])))] = 1.0
+                self._rebound_cfg = {'dof_finger': D, 'sensor_finger': S}
+                print('REWARD_REBOUND', self._rebound_weight, 'dofs', dofs, 'sensors per finger', S.sum(0).tolist(), flush=True)
+        return self._rebound_weight
 
     def _tactile_force(self):
         """Student force-magnitude tactile channel (TACTILE_FORCE=1, set by the run scripts iff INPUT_MODE ends with _force), or None.
@@ -1169,8 +1209,8 @@ class AllegroHandHora(VecTask):
             else:
                 allegro_hand_dof_props['stiffness'][i] = self.config['env']['controller']['pgain']
                 allegro_hand_dof_props['damping'][i] = self.config['env']['controller']['dgain']
-            allegro_hand_dof_props['friction'][i] = 0.01
-            allegro_hand_dof_props['armature'][i] = 0.001
+            allegro_hand_dof_props['friction'][i] = float(self.dynalign_params.get('joint_friction', 0.01))
+            allegro_hand_dof_props['armature'][i] = float(self.dynalign_params.get('armature', 0.001))
 
         self.allegro_hand_dof_lower_limits = to_torch(self.allegro_hand_dof_lower_limits, device=self.device)
         self.allegro_hand_dof_upper_limits = to_torch(self.allegro_hand_dof_upper_limits, device=self.device)

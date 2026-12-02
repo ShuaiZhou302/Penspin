@@ -1,0 +1,10 @@
+DR-RLFT v1 (PD-gain DR P 2.3-3.9 / D 0.08-0.16) vs control rlft2 at 125M/150M; pre-registered rule runs/rl/PREREG_DR.md
+t0 MuJoCo (primary): DR 125M 65.14 / 61.04 / 48.60 = 58.26; 150M 62.24 / 59.36 / 55.34 = 58.98
+    control 125M 55.36; 150M 57.93 | d_s -0.57 / +4.62 / +1.86 | d +1.97, 2SE 3.00 -> no pass
+    hold time DR 7.88/8.01 s vs control 6.97/7.73 s
+t0 IG (secondary): DR 111.44/110.32 vs control 107.52/113.81 | d +0.22, 2SE 8.42 -> acceptable
+t1 MuJoCo (primary): DR 125M 59.17 / 59.47 / 54.82 = 57.82; 150M 62.25 / 57.20 / 57.20 = 58.88
+    control 125M 60.07; 150M 63.45 | d_s -4.49 / -3.15 / -2.59 | d -3.41, 2SE 1.13 -> no pass
+    hold time DR 7.57/7.81 s vs control 7.88/8.45 s
+t1 IG (secondary): DR 104.99/102.73 vs control 107.71/104.93 | d -2.46, 2SE 3.54 -> acceptable
+== Pre-registered claim: no MuJoCo improvement shown | IG cost: acceptable

@@ -4,6 +4,7 @@ Re-runs exactly the closed_loop_mj.py loop (same env, same observation noise RNG
 stream matches the eval), stores qpos + contact flags per step, then renders the chosen episodes offscreen.
 
 usage: render_rollouts_mj.py <record.npz> <teacher.npz> <out.mp4> <episodes e.g. 0,1,2,3> <seed> <label1>=<ckpt1>[@<input_mode>] ...
+<ckpt> = 'teacher' runs the privileged teacher (teacher.npz) with the same loop as closed_loop_mj.py policy=teacher.
 Settings as run_matrix.sh: inertia=mesh friction=1.0 noise_t=0.01 noise_e=0.02 penlen=ig, mode=proprio_tactile_ends_est unless @<input_mode>.
 Run with MUJOCO_GL=egl and the Mesa EGL vendor (software rendering) and CUDA_VISIBLE_DEVICES='' (CPU only).
 """
@@ -16,7 +17,7 @@ import mujoco
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from mj_env import PenSpinMJ, IG_LOWER, IG_UPPER, CONTACT_THRESH, SENSOR_NAMES, PEN_SENSOR  # noqa: E402
-from teacher_np import TeacherObs, ACTION_SCALE, CONTROL_DT  # noqa: E402
+from teacher_np import TeacherNP, TeacherObs, ACTION_SCALE, CONTROL_DT  # noqa: E402
 from closed_loop_mj import RESET_Z, END_Z  # noqa: E402
 from student_policy import StudentPolicy  # noqa: E402
 
@@ -31,9 +32,12 @@ def env_args(r, e):
                 pen_length=float(ratio[e] * scale[e]), term_length=0.52 * scale[-1])
 
 
-def rollouts(r, names, ckpt, seed, last_ep, mode='proprio_tactile_ends_est'):
-    """Same loop as closed_loop_mj.main (policy=student). Returns per-episode qpos, contact flags, turns, steps."""
-    rng = np.random.default_rng(seed); student = StudentPolicy(ckpt, mode)
+def rollouts(r, names, ckpt, seed, last_ep, mode='proprio_tactile_ends_est', teacher_npz=None):
+    """Same loop as closed_loop_mj.main (policy=student, or policy=teacher if ckpt == 'teacher'). Returns per-episode qpos,
+    contact flags, turns, steps, and per-step hand joints q (16) and actions (16)."""
+    rng = np.random.default_rng(seed)
+    teacher = TeacherNP(teacher_npz) if ckpt == 'teacher' else None
+    student = None if teacher is not None else StudentPolicy(ckpt, mode)
     T = r['target'].shape[1]; out = []
     for e in range(last_ep + 1):
         env = PenSpinMJ(None, names, **env_args(r, e))
@@ -43,11 +47,14 @@ def rollouts(r, names, ckpt, seed, last_ep, mode='proprio_tactile_ends_est'):
         ob = TeacherObs(init_pose, r['in_obs'][e, 0], r['in_priv'][e, 0], r['obj_point_cloud_local'][e],
                         float(r['obj_scale'][e]), float(r['obj_mass'][e]), FRICTION, float(r['obj_restitution'][e]), rng,
                         obs_noise_t=NOISE_T, obs_noise_e=NOISE_E)
-        obs = r['in_obs'][e, 0]; target = r['init_target'][e].astype(float); prev_quat = o[3:7]
+        obs, priv, pc = r['in_obs'][e, 0], r['in_priv'][e, 0], r['in_pc'][e, 0]
+        target = r['init_target'][e].astype(float); prev_quat = o[3:7]
+        jq, acts = [env.q().copy()], []
         qs, cs, turns = [env.data.qpos.copy()], [np.zeros(len(SENSOR_NAMES), bool)], [0.0]
         rot_reward, rot_rad, steps, why = 0.0, 0.0, T, 'time'
         for t in range(T):
-            a = student.act(obs, ob.proprio_hist, ob.tactile_hist)
+            a = teacher.act(obs[None], priv[None], pc[None])[0] if teacher is not None else student.act(obs, ob.proprio_hist, ob.tactile_hist)
+            acts.append(np.asarray(a, float).copy())
             target = np.clip(target + ACTION_SCALE * a, IG_LOWER, IG_UPPER)
             cn = env.control_step(target)
             pose = env.pen_pose()
@@ -55,11 +62,13 @@ def rollouts(r, names, ckpt, seed, last_ep, mode='proprio_tactile_ends_est'):
             prev_quat = pose[3:7]
             vz = float(angvel[2]); rot_reward += float(np.clip(vz, -0.5, 0.5)); rot_rad += vz * CONTROL_DT
             qs.append(env.data.qpos.copy()); cs.append(np.asarray(cn) >= CONTACT_THRESH); turns.append(rot_rad / (2 * np.pi))
+            jq.append(env.q().copy())
             zmin, zmax = env.pen_ends_z()
             if pose[2] < RESET_Z or zmin < END_Z[0] or zmax > END_Z[1]:
                 steps, why = t, ('low' if pose[2] < RESET_Z else 'tilt')
                 break
-        out.append(dict(qpos=np.array(qs), contact=np.array(cs), turns=np.array(turns), steps=steps, rot_reward=rot_reward, why=why))
+        out.append(dict(qpos=np.array(qs), contact=np.array(cs), turns=np.array(turns), steps=steps, rot_reward=rot_reward, why=why,
+                        q=np.array(jq), act=np.array(acts), init_q=np.asarray(r['init_q'][e], float)))
     return out
 
 
@@ -119,7 +128,7 @@ def main(record, teacher_npz, out_mp4, episodes, seed, *pairs):
     eps = [int(x) for x in episodes.split(',')]; seed = int(seed)
     labels, specs = zip(*[p.split('=', 1) for p in pairs])
     ckpts, modes = zip(*[(s.rsplit('@', 1) + ['proprio_tactile_ends_est'])[:2] for s in specs])
-    runs = [rollouts(r, names, c, seed, max(eps), m) for c, m in zip(ckpts, modes)]
+    runs = [rollouts(r, names, c, seed, max(eps), m, teacher_npz) for c, m in zip(ckpts, modes)]
     summary = {lab: [{'episode': e, 'hold_s': run[e]['steps'] * CONTROL_DT, 'turns': float(run[e]['turns'][-1]),
                       'rot_reward': run[e]['rot_reward']} for e in eps] for lab, run in zip(labels, runs)}
     Path(out_mp4).with_suffix('.json').write_text(json.dumps({'record': record, 'seed': seed, 'episodes': eps,

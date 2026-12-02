@@ -34,6 +34,6 @@ for SEED in 42 43 44; do
     task.env.privInfo.enable_obj_angvel=True task.env.privInfo.enable_tactile=True \
     task.env.randomization.randomizeScaleList=[0.29] task.env.grasp_cache_name=allegro_round_tip_thin \
     task.env.hora.point_cloud_sampled_dim=100 task.env.initPoseMode=low task.env.reset_height_threshold=0.605 \
-    task.env.reward.angvelClipMax=0.5 task.env.enable_obj_ends=True wandb_activate=False > "runs/eval_${AUDIT_LABEL}.out" 2>&1
+    task.env.reward.angvelClipMax=0.5 task.env.enable_obj_ends=True wandb_activate=False ${EXTRA_OVERRIDES:-} > "runs/eval_${AUDIT_LABEL}.out" 2>&1
 done
 ls runs/objpose_${INPUT_MODE}_pilot${RUN_NAME}_seed4?_local*.json 2>/dev/null || echo "check runs/eval_*.out for the result JSON path"
