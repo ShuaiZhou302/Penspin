@@ -1,0 +1,428 @@
+{
+ "experiment": "Touch gap without Isaac Gym, all in MuJoCo (local workstation). (A) Tactile/proprio students trained directly in default MuJoCo with online DAgger from scratch = what a student can reach when there is no sim gap. (B) A controlled touch gap: source = default MuJoCo, target T = MuJoCo with solimp=0.5,0.95,0.005 on all hand geoms and the pen (default 0.9,0.95,0.001); students trained in the source are evaluated in T, with the student contact channel during training = raw source contact (zero-shot), a learned contact mapping f, a perfect f (oracle), or T itself (target-native upper bound).",
+ "code": "code/mujoco/touchgap (dagger_mj.py, mj_vec.py, eval_mj.py, gen_init.py, collect_pairs_mm.py), run_touchgap_local.sh; docs/design/TOUCH_GAP_MJ.md",
+ "training": "dagger_mj.py: from scratch, beta=0, frozen teacher 705613 labels every visited state, 400 rounds x 48 envs x 512 steps (9,830,400 labels), reservoir 196,608, 30 Adam updates per round, lr 1e-3, grad-norm 1.0, L1 action loss + endpoint L1 (cm). rand=1 = the Isaac Gym student-training randomization (friction U(0.3,3), PD gains, action noise, pen forces). Training pool: gen_init.py data/pool_train.npz 4096 1000.",
+ "eval": "eval_mj.py, no randomization, friction 1.0, 3 synthetic init files (code/mujoco/touchgap/data/init_s4{2,3,4}.npz, gen_init.py, 64 episodes each), per-episode RNG fixed. rot_reward = IG rotation reward sum clip(w_z, -0.5, 0.5). per_init = [s42, s43, s44]. NOT the evalFB/evalBT records (not available here): compare only within this file; the teacher scores 140.0 here vs 100.7 on evalFB.",
+ "decision_rule": "docs/METRICS.md section 1 (d > 2 SE over training seeds), generalised to n seeds per group.",
+ "teacher": {
+  "default": {
+   "rot_reward": 140.02,
+   "per_init": [
+    145.08,
+    150.65,
+    124.32
+   ],
+   "half_pi": 0.755,
+   "success_2pi": 0.698,
+   "full_20s": 0.688,
+   "duration_s": 15.06,
+   "contact_on_rate": 0.0742,
+   "file": "work/runs/eval_teacher.json"
+  },
+  "T": {
+   "rot_reward": 113.31,
+   "per_init": [
+    109.19,
+    122.21,
+    108.52
+   ],
+   "half_pi": 0.583,
+   "success_2pi": 0.552,
+   "full_20s": 0.547,
+   "duration_s": 12.17,
+   "contact_on_rate": 0.0393,
+   "file": "work/runs/target_scan/imp05/teacher.json"
+  }
+ },
+ "A_no_sim_gap_default_mujoco": {
+  "tactile_rand1": {
+   "s0": {
+    "rot_reward": 44.28,
+    "per_init": [
+     42.05,
+     48.91,
+     41.88
+    ],
+    "half_pi": 0.469,
+    "success_2pi": 0.089,
+    "full_20s": 0.0,
+    "duration_s": 5.63,
+    "contact_on_rate": 0.0735,
+    "file": "work/runs/mjR_proprio_tactile_ends_est_s0/eval_final.json"
+   },
+   "s1": {
+    "rot_reward": 42.57,
+    "per_init": [
+     39.8,
+     43.55,
+     44.36
+    ],
+    "half_pi": 0.469,
+    "success_2pi": 0.073,
+    "full_20s": 0.0,
+    "duration_s": 5.22,
+    "contact_on_rate": 0.0756,
+    "file": "work/runs/mjR_proprio_tactile_ends_est_s1/eval_final.json"
+   },
+   "s2": {
+    "rot_reward": 41.83,
+    "per_init": [
+     43.61,
+     41.91,
+     39.96
+    ],
+    "half_pi": 0.417,
+    "success_2pi": 0.089,
+    "full_20s": 0.0,
+    "duration_s": 5.19,
+    "contact_on_rate": 0.0762,
+    "file": "work/runs/mjR_proprio_tactile_ends_est_s2/eval_final.json"
+   }
+  },
+  "proprio_rand1": {
+   "s0": {
+    "rot_reward": 24.58,
+    "per_init": [
+     22.21,
+     26.55,
+     24.99
+    ],
+    "half_pi": 0.031,
+    "success_2pi": 0.0,
+    "full_20s": 0.0,
+    "duration_s": 3.55,
+    "contact_on_rate": 0.0725,
+    "file": "work/runs/mjR_proprio_s0/eval_final.json"
+   }
+  },
+  "groups": {
+   "tactile": {
+    "n": 3,
+    "mean": 42.89,
+    "sd": 1.26
+   },
+   "proprio": {
+    "n": 1,
+    "mean": 24.58
+   }
+  },
+  "fraction_of_teacher": {
+   "tactile": 0.306,
+   "proprio": 0.176
+  },
+  "reference_ig_students": "IG-trained students in IG: B+tactile 44.0 / teacher 136.3 (32%); zero-shot in MuJoCo: B+tactile 30.2 / teacher 97.7 (31%), proprio 15.2 (16%) (README, author tables)",
+  "superseded_no_rand": {
+   "note": "trained without the IG randomization (friction rand is what matters); not a fair comparison",
+   "tactile": {
+    "s0": {
+     "rot_reward": 55.45,
+     "per_init": [
+      51.15,
+      62.91,
+      52.28
+     ],
+     "half_pi": 0.583,
+     "success_2pi": 0.203,
+     "full_20s": 0.01,
+     "duration_s": 6.58,
+     "contact_on_rate": 0.0767,
+     "file": "work/runs/mj_proprio_tactile_ends_est_s0/eval_final.json"
+    },
+    "s1": {
+     "rot_reward": 66.53,
+     "per_init": [
+      68.09,
+      67.03,
+      64.48
+     ],
+     "half_pi": 0.609,
+     "success_2pi": 0.292,
+     "full_20s": 0.073,
+     "duration_s": 8.29,
+     "contact_on_rate": 0.0761,
+     "file": "work/runs/mj_proprio_tactile_ends_est_s1/eval_final.json"
+    },
+    "s2": {
+     "rot_reward": 64.9,
+     "per_init": [
+      59.53,
+      65.74,
+      69.42
+     ],
+     "half_pi": 0.573,
+     "success_2pi": 0.255,
+     "full_20s": 0.094,
+     "duration_s": 7.99,
+     "contact_on_rate": 0.0751,
+     "file": "work/runs/mj_proprio_tactile_ends_est_s2/eval_final.json"
+    }
+   },
+   "proprio": {
+    "s0": {
+     "rot_reward": 23.12,
+     "per_init": [
+      22.93,
+      25.05,
+      21.37
+     ],
+     "half_pi": 0.052,
+     "success_2pi": 0.0,
+     "full_20s": 0.0,
+     "duration_s": 3.44,
+     "contact_on_rate": 0.0734,
+     "file": "work/runs/mj_proprio_s0/eval_final.json"
+    }
+   },
+   "groups": {
+    "tactile": {
+     "n": 3,
+     "mean": 62.29,
+     "sd": 5.98
+    }
+   }
+  }
+ },
+ "B_target_scan": {
+  "soft05": {
+   "spec": "solref=0.05,1",
+   "teacher": 127.64,
+   "tactile_s0": 34.26,
+   "proprio_s0": 22.87,
+   "tactile_s0_contact_on_rate": 0.0733,
+   "tactile_drop_pct": 22.6,
+   "proprio_drop_pct": 7.0
+  },
+  "soft10": {
+   "spec": "solref=0.1,1",
+   "teacher": 86.59,
+   "tactile_s0": 24.55,
+   "proprio_s0": 17.48,
+   "tactile_s0_contact_on_rate": 0.0603,
+   "tactile_drop_pct": 44.6,
+   "proprio_drop_pct": 28.9
+  },
+  "stiff005": {
+   "spec": "solref=0.005,1",
+   "teacher": 129.59,
+   "tactile_s0": 40.38,
+   "proprio_s0": 24.08,
+   "tactile_s0_contact_on_rate": 0.0699,
+   "tactile_drop_pct": 8.8,
+   "proprio_drop_pct": 2.0
+  },
+  "imp05": {
+   "spec": "solimp=0.5,0.95,0.005",
+   "teacher": 113.31,
+   "tactile_s0": 23.45,
+   "proprio_s0": 18.89,
+   "tactile_s0_contact_on_rate": 0.0464,
+   "tactile_drop_pct": 47.0,
+   "proprio_drop_pct": 23.1
+  }
+ },
+ "C_contact_mapping_f": {
+  "model": "models/f_mm_imp05_b150_s0.pt (code/mujoco/tools/train_f.py, unchanged; budgets=150 seeds=0 steps=4000 extra=student)",
+  "data": "150 teacher episodes (train) + 100 source-student episodes (extra) = 40,395 paired steps; val = 30 teacher episodes, shift = 30 source-student episodes (mjR tactile s0); pairs from collect_pairs_mm.py (step-wise resync, rand=1)",
+  "micro_f1_ex_pen": {
+   "val": {
+    "f": 0.732,
+    "identity": 0.623,
+    "calibrated_threshold": 0.684
+   },
+   "shift": {
+    "f": 0.641,
+    "identity": 0.508,
+    "calibrated_threshold": 0.586
+   }
+  }
+ },
+ "D_controlled_touch_gap_in_T": {
+  "teacher_in_T": 113.31,
+  "tactile": {
+   "zero_shot (source contact)": {
+    "s0": {
+     "rot_reward": 23.45,
+     "per_init": [
+      19.33,
+      26.92,
+      24.09
+     ],
+     "half_pi": 0.109,
+     "success_2pi": 0.01,
+     "full_20s": 0.0,
+     "duration_s": 3.25,
+     "contact_on_rate": 0.0464,
+     "file": "work/runs/target_scan/imp05/mjR_proprio_tactile_ends_est_s0.json"
+    },
+    "s1": {
+     "rot_reward": 27.21,
+     "per_init": [
+      26.31,
+      29.45,
+      25.86
+     ],
+     "half_pi": 0.161,
+     "success_2pi": 0.005,
+     "full_20s": 0.0,
+     "duration_s": 3.65,
+     "contact_on_rate": 0.0468,
+     "file": "work/runs/target_scan/imp05/mjR_proprio_tactile_ends_est_s1.json"
+    },
+    "s2": {
+     "rot_reward": 27.24,
+     "per_init": [
+      23.66,
+      30.37,
+      27.69
+     ],
+     "half_pi": 0.172,
+     "success_2pi": 0.016,
+     "full_20s": 0.0,
+     "duration_s": 3.58,
+     "contact_on_rate": 0.0468,
+     "file": "work/runs/target_scan/imp05/mjR_proprio_tactile_ends_est_s2.json"
+    }
+   },
+   "learned_f": {
+    "s0": {
+     "rot_reward": 28.18,
+     "per_init": [
+      24.4,
+      30.86,
+      29.3
+     ],
+     "half_pi": 0.208,
+     "success_2pi": 0.0,
+     "full_20s": 0.0,
+     "duration_s": 3.68,
+     "contact_on_rate": 0.0483,
+     "file": "work/runs/falign_imp05_proprio_tactile_ends_est_s0/eval_target_final.json"
+    },
+    "s1": {
+     "rot_reward": 23.82,
+     "per_init": [
+      21.34,
+      25.71,
+      24.41
+     ],
+     "half_pi": 0.094,
+     "success_2pi": 0.0,
+     "full_20s": 0.0,
+     "duration_s": 3.09,
+     "contact_on_rate": 0.0492,
+     "file": "work/runs/falign_imp05_proprio_tactile_ends_est_s1/eval_target_final.json"
+    }
+   },
+   "perfect_f (oracle)": {
+    "s0": {
+     "rot_reward": 31.56,
+     "per_init": [
+      29.45,
+      31.69,
+      33.54
+     ],
+     "half_pi": 0.224,
+     "success_2pi": 0.026,
+     "full_20s": 0.0,
+     "duration_s": 4.19,
+     "contact_on_rate": 0.0485,
+     "file": "work/runs/oracle_imp05_proprio_tactile_ends_est_s0/eval_target_final.json"
+    }
+   },
+   "target_native": {
+    "s0": {
+     "rot_reward": 36.96,
+     "per_init": [
+      35.18,
+      37.38,
+      38.33
+     ],
+     "half_pi": 0.302,
+     "success_2pi": 0.068,
+     "full_20s": 0.0,
+     "duration_s": 4.61,
+     "contact_on_rate": 0.0465,
+     "file": "work/runs/tgt_imp05_proprio_tactile_ends_est_s0/eval_final.json"
+    }
+   }
+  },
+  "proprio": {
+   "zero_shot": {
+    "s0": {
+     "rot_reward": 18.89,
+     "per_init": [
+      16.03,
+      19.66,
+      20.99
+     ],
+     "half_pi": 0.021,
+     "success_2pi": 0.0,
+     "full_20s": 0.0,
+     "duration_s": 2.78,
+     "contact_on_rate": 0.0475,
+     "file": "work/runs/target_scan/imp05/mjR_proprio_s0.json"
+    }
+   },
+   "target_native": {
+    "s0": {
+     "rot_reward": 17.76,
+     "per_init": [
+      17.62,
+      17.65,
+      18.01
+     ],
+     "half_pi": 0.005,
+     "success_2pi": 0.0,
+     "full_20s": 0.0,
+     "duration_s": 2.4,
+     "contact_on_rate": 0.0462,
+     "file": "work/runs/tgt_imp05_proprio_s0/eval_final.json"
+    }
+   }
+  },
+  "groups": {
+   "zero_shot": {
+    "n": 3,
+    "mean": 25.97,
+    "sd": 2.18
+   },
+   "learned_f": {
+    "n": 2,
+    "mean": 26.0,
+    "sd": 3.08
+   },
+   "perfect_f": {
+    "n": 1,
+    "mean": 31.56
+   },
+   "target_native": {
+    "n": 1,
+    "mean": 36.96
+   }
+  },
+  "rule": {
+   "learned_f vs zero_shot": {
+    "d": 0.03,
+    "two_se": 5.03,
+    "separable": false
+   },
+   "perfect_f vs zero_shot": {
+    "d": 5.59,
+    "two_se": null,
+    "note": "rule needs >= 2 training seeds per group"
+   },
+   "target_native vs zero_shot": {
+    "d": 10.99,
+    "two_se": null,
+    "note": "rule needs >= 2 training seeds per group"
+   }
+  },
+  "gap_closed": {
+   "learned_f": 0.0,
+   "perfect_f": 0.51
+  },
+  "perfect_f_vs_zero_shot_per_init": "perfect f s0 per init [29.45, 31.69, 33.54] vs zero-shot seeds [[19.33, 26.92, 24.09], [26.31, 29.45, 25.86], [23.66, 30.37, 27.69]]",
+  "missing": "learned_f s2 (killed twice by other GPU jobs), perfect_f s1-s2, target_native s1-s2"
+ },
+ "verdict": "A: with matched training and no sim gap the tactile student still reaches only ~31% of the teacher, the same fraction as the IG student in IG and zero-shot in MuJoCo, so IG -> MuJoCo has no tactile transfer headroom; the limit is what the student observes. D: in a controlled touch gap the tactile student loses 25.9 vs 37.0 (proprio does not lose). A perfect contact mapping recovers about half (31.6, 1 seed, above every zero-shot seed on every init); the learned f (val F1 0.73 vs identity 0.62) recovers none (26.0, 2 seeds; inseparable). The other half is dynamics, not contact sensing. Perfect-f and target-native are single seeds: preliminary."
+}

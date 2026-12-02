@@ -56,6 +56,7 @@ OPT = {'integrator': 'implicitfast', 'cone': 'pyramidal', 'condim': [3.0], 'nosl
 DYN = {'p_gain': P_GAIN, 'd_gain': D_GAIN, 'joint_friction': JOINT_FRICTION, 'armature': ARMATURE,
        **{k: v[0] for k, v in _kv('MJ_DYN').items()}}   # MJ_DYN="p_gain=2.81;d_gain=0.075" (sensitivity diagnostic; unset = constants)
 assert set(DYN) == {'p_gain', 'd_gain', 'joint_friction', 'armature'}, DYN
+SPEC_HOOK = None  # optional callable(spec) run before compile; touchgap/render_mj.py adds skybox/floor/lights (no physics change)
 
 
 def quat_mul(a, b):  # xyzw
@@ -132,6 +133,8 @@ class PenSpinMJ:
                          mass=pen_mass, contype=2, conaffinity=1, condim=int(OPT['condim'][0]), friction=[friction, 0.005, 0.0001])
         if 'solref' in CONTACT_OVERRIDE: pg.solref = CONTACT_OVERRIDE['solref']
         if 'solimp' in CONTACT_OVERRIDE: pg.solimp = CONTACT_OVERRIDE['solimp']
+        if SPEC_HOOK is not None:
+            SPEC_HOOK(spec)  # rendering only (touchgap/render_mj.py): non-colliding visuals, no physics change
         self.model = spec.compile(); self.data = mujoco.MjData(self.model)
         m = self.model
         self.jnt = np.array([mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, n) for n in ig_dof_names])
