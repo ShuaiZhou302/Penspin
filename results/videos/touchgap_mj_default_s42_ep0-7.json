@@ -1,0 +1,220 @@
+{
+ "what": "Default MuJoCo (study part A, no sim gap): teacher | touch student | proprio student, all trained in MuJoCo, same initial state in every panel. Real time, 20 fps (one frame per control step); fingers touching the pen drawn green. The first 8 episodes of the evaluation init file, not selected. A 3 s end card lists, per panel, the mean over these 8 episodes next to the full-eval mean. 8 episodes are far too few to rank the students: use the full-eval numbers (results/touchgap_mj_20261201.json). Per-episode numbers below are the render run's (batch-1 inference rounds differently from the batched eval, so they are not the eval JSON's episodes). Panels use training seed 0 of each student.",
+ "study": "README finding 14; docs/design/TOUCH_GAP_MJ.md section 3",
+ "environment": "default MuJoCo",
+ "init": "code/mujoco/touchgap/data/init_s42.npz",
+ "episodes": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "panels": {
+  "Teacher (sees pen state)": {
+   "checkpoint": "models/teacher_705613.npz",
+   "full_eval_rotation_reward": "140.0 (192 episodes)",
+   "shown_8_episodes": {
+    "rot_reward": 120.65,
+    "held_s": 12.98
+   },
+   "per_episode": [
+    {
+     "episode": 0,
+     "steps": 400,
+     "held_s": 20.0,
+     "rot_rad": 12.98,
+     "rot_reward": 178.7
+    },
+    {
+     "episode": 1,
+     "steps": 400,
+     "held_s": 20.0,
+     "rot_rad": 13.43,
+     "rot_reward": 192.9
+    },
+    {
+     "episode": 2,
+     "steps": 400,
+     "held_s": 20.0,
+     "rot_rad": 13.8,
+     "rot_reward": 186.3
+    },
+    {
+     "episode": 3,
+     "steps": 400,
+     "held_s": 20.0,
+     "rot_rad": 14.16,
+     "rot_reward": 192.1
+    },
+    {
+     "episode": 4,
+     "steps": 14,
+     "held_s": 0.7,
+     "rot_rad": 0.24,
+     "rot_reward": 3.8
+    },
+    {
+     "episode": 5,
+     "steps": 400,
+     "held_s": 20.0,
+     "rot_rad": 13.72,
+     "rot_reward": 189.0
+    },
+    {
+     "episode": 6,
+     "steps": 43,
+     "held_s": 2.15,
+     "rot_rad": 1.14,
+     "rot_reward": 17.4
+    },
+    {
+     "episode": 7,
+     "steps": 19,
+     "held_s": 0.95,
+     "rot_rad": 0.32,
+     "rot_reward": 5.0
+    }
+   ]
+  },
+  "Touch student": {
+   "checkpoint": "models/students/touchgap_mj/mjR_proprio_tactile_ends_est_s0.pth",
+   "full_eval_rotation_reward": "42.9 +- 1.3 (3 training seeds)",
+   "shown_8_episodes": {
+    "rot_reward": 26.64,
+    "held_s": 4.1
+   },
+   "per_episode": [
+    {
+     "episode": 0,
+     "steps": 93,
+     "held_s": 4.65,
+     "rot_rad": 2.12,
+     "rot_reward": 36.0
+    },
+    {
+     "episode": 1,
+     "steps": 142,
+     "held_s": 7.1,
+     "rot_rad": 4.26,
+     "rot_reward": 52.5
+    },
+    {
+     "episode": 2,
+     "steps": 101,
+     "held_s": 5.05,
+     "rot_rad": 2.42,
+     "rot_reward": 30.8
+    },
+    {
+     "episode": 3,
+     "steps": 123,
+     "held_s": 6.15,
+     "rot_rad": 2.32,
+     "rot_reward": 36.3
+    },
+    {
+     "episode": 4,
+     "steps": 43,
+     "held_s": 2.15,
+     "rot_rad": 1.34,
+     "rot_reward": 18.9
+    },
+    {
+     "episode": 5,
+     "steps": 26,
+     "held_s": 1.3,
+     "rot_rad": 0.71,
+     "rot_reward": 7.1
+    },
+    {
+     "episode": 6,
+     "steps": 101,
+     "held_s": 5.05,
+     "rot_rad": 3.41,
+     "rot_reward": 44.2
+    },
+    {
+     "episode": 7,
+     "steps": 27,
+     "held_s": 1.35,
+     "rot_rad": -1.42,
+     "rot_reward": -12.7
+    }
+   ]
+  },
+  "Proprio student": {
+   "checkpoint": "models/students/touchgap_mj/mjR_proprio_s0.pth",
+   "full_eval_rotation_reward": "24.6 (1 seed)",
+   "shown_8_episodes": {
+    "rot_reward": 17.92,
+    "held_s": 2.94
+   },
+   "per_episode": [
+    {
+     "episode": 0,
+     "steps": 26,
+     "held_s": 1.3,
+     "rot_rad": 1.4,
+     "rot_reward": 6.2
+    },
+    {
+     "episode": 1,
+     "steps": 100,
+     "held_s": 5.0,
+     "rot_rad": 2.25,
+     "rot_reward": 32.9
+    },
+    {
+     "episode": 2,
+     "steps": 97,
+     "held_s": 4.85,
+     "rot_rad": 2.2,
+     "rot_reward": 35.0
+    },
+    {
+     "episode": 3,
+     "steps": 96,
+     "held_s": 4.8,
+     "rot_rad": 2.19,
+     "rot_reward": 32.5
+    },
+    {
+     "episode": 4,
+     "steps": 9,
+     "held_s": 0.45,
+     "rot_rad": 0.09,
+     "rot_reward": 2.2
+    },
+    {
+     "episode": 5,
+     "steps": 21,
+     "held_s": 1.05,
+     "rot_rad": 0.24,
+     "rot_reward": 3.6
+    },
+    {
+     "episode": 6,
+     "steps": 110,
+     "held_s": 5.5,
+     "rot_rad": 2.39,
+     "rot_reward": 37.0
+    },
+    {
+     "episode": 7,
+     "steps": 11,
+     "held_s": 0.55,
+     "rot_rad": -1.48,
+     "rot_reward": -6.0
+    }
+   ]
+  }
+ },
+ "command": "MUJOCO_GL=egl python code/mujoco/touchgap/render_mj.py touchgap_mj_default_s42_ep0-7.mp4 init=code/mujoco/touchgap/data/init_s42.npz eps=0,1,2,3,4,5,6,7 size=480 cols=2 endcard=1 crf=23 \"panels=<see panels_arg>\" \"heading=Default MuJoCo (no sim gap)|Students trained in MuJoCo||avg = mean rotation reward|over 192 eval episodes|Panels: training seed 0\"",
+ "panels_arg": "Teacher (sees pen state)|avg 140.0@teacher;Touch student|avg 42.9, 3 seeds@models/students/touchgap_mj/mjR_proprio_tactile_ends_est_s0.pth;Proprio student|avg 24.6, 1 seed@models/students/touchgap_mj/mjR_proprio_s0.pth",
+ "rendered": "2026-12-02, local workstation (RTX 4070 Ti), MuJoCo native renderer via EGL, about 1 min",
+ "sha256": "1416252fca059058dec673c1763be0530360c98375c20ac8659103cea5bbf200"
+}

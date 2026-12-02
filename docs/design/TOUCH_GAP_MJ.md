@@ -76,6 +76,9 @@ Re-evaluating a checkpoint reproduces the JSON exactly (checked for perfect-f s0
   proprio 16%. Training in the target does not beat transferring from IG.
 - Without the IG randomization the MuJoCo-trained tactile student reaches 62.3 ± 6.0 (44%), but that is not a fair
   comparison: IG students are trained with friction randomization, which costs the teacher too.
+- Video: `results/videos/touchgap_mj_default_s42_ep0-7.mp4`. Teacher | tactile student (s0) | proprio student (s0), same initial state in
+  every panel (episodes 0-7 of `init_s42.npz`, not selected), real time, fingers touching the pen drawn green. The end card
+  gives the 8-episode means (teacher 120.7, tactile 26.6, proprio 17.9): too few episodes to rank, use the table above.
 
 ### 3.2 B: the controlled touch gap, everything evaluated in T
 
@@ -87,6 +90,11 @@ Re-evaluating a checkpoint reproduces the JSON exactly (checked for perfect-f s0
 | Trained in T | 1 | **37.0** | 35.2 / 37.4 / 38.3 | 0.30 | 0.068 |
 
 Teacher in T: 113.3. Proprio student: zero-shot 18.9, trained in T 17.8 (no gap).
+
+Video: `results/videos/touchgap_mj_softT_s42_ep0-7.mp4`. All seven policies of this section (training seed 0 each) in T, same initial state in every
+panel (episodes 0-7 of `init_s42.npz`, not selected). On these 8 episodes perfect f (33.5) comes out above trained in T
+(27.4) and no mapping is at 11.4: 8 episodes are noise at this level, so the table, not the video, ranks the students.
+What the video does show: every touch student fails within a few seconds, the same way as in the default MuJoCo video.
 
 - **The touch gap is real here:** the tactile student loses 11 points (26.0 vs 37.0); the proprio student loses none.
 - **Learned f recovers none of it:** 26.0 vs 26.0 (d = 0.0, 2·SE 5.0; inseparable).
@@ -132,6 +140,10 @@ python <repo>/code/mujoco/touchgap/test_oracle_mm.py
 MJ_CONTACT="solimp=0.5,0.95,0.005" python <repo>/code/mujoco/touchgap/eval_mj.py out.json \
   policy=<repo>/models/students/touchgap_mj/oracle_imp05_proprio_tactile_ends_est_s0.pth
 ```
+
+Videos (sections 3.1 and 3.2; about 30 s each on a GPU with EGL; run from the repo root): the full command, with the
+panel list, is in the `.json` next to each video (`command` + `panels_arg`). The soft-T video also needs
+`MJ_CONTACT="solimp=0.5,0.95,0.005"`.
 
 `PENSPIN_UPSTREAM` is needed only to build `data/pool_train.npz` (the evaluation init files are in
 `code/mujoco/touchgap/data/` and regenerate bit-identically with `gen_init.py <out> 64 <seed>`).

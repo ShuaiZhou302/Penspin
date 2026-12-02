@@ -12,6 +12,12 @@ Real time: 20 fps = one frame per control step.
 
 usage: MUJOCO_GL=egl render_mj.py <out.mp4> [init=data/init_s42.npz] [eps=0,17,37] [size=640]
        [teacher=teacher] [tactile=runs/mjR_proprio_tactile_ends_est_s0/final.pth] [proprio=runs/mjR_proprio_s0/final.pth]
+       [panels='Title|second line@spec;...'] [cols=N] [heading=...] [endcard=0] [crf=18]
+panels= replaces the default teacher | tactile | proprio row: one 'title@spec' per panel (spec = teacher or a student
+.pth; '|' in a title starts a new line). cols= lays the panels out in a grid; an empty last slot holds a legend card
+(heading, episode, MJ_CONTACT, colour key) instead of the per-panel key. Set MJ_CONTACT to render in a modified target.
+endcard=1 appends a 3 s table: per panel, mean rotation reward and hold time over the episodes shown, next to the second
+title line (used for the full-eval number).
 """
 import os
 import subprocess
@@ -106,7 +112,7 @@ class PanelRenderer:
         self.cam.lookat[:] = [0.0, -0.01, 0.6]; self.cam.distance = 0.32; self.cam.azimuth = 180; self.cam.elevation = -55
         self.vp = mujoco.MjrRect(0, 0, size, size)
 
-    def render(self, qpos, touching, title, episode, t, turns, status=None):
+    def render(self, qpos, touching, title, episode, t, turns, status=None, key=True):
         m, d, con, vp, s = self.m, self.d, self.con, self.vp, self.size
         mujoco.mjr_setBuffer(mujoco.mjtFramebuffer.mjFB_OFFSCREEN, con)  # several contexts share one GL context: bind ours
         d.qpos[:] = qpos; mujoco.mj_kinematics(m, d)
@@ -115,10 +121,11 @@ class PanelRenderer:
             m.geom_rgba[self.geoms_of[b]] = TOUCH
         mujoco.mjv_updateScene(m, d, self.opt, self.pert, self.cam, mujoco.mjtCatBit.mjCAT_ALL, self.scn)
         mujoco.mjr_render(vp, self.scn, con)
-        mujoco.mjr_overlay(mujoco.mjtFont.mjFONT_NORMAL, mujoco.mjtGridPos.mjGRID_TOPLEFT, vp, title, '', con)
+        mujoco.mjr_overlay(mujoco.mjtFont.mjFONT_NORMAL, mujoco.mjtGridPos.mjGRID_TOPLEFT, vp, title.replace('|', '\n'), '', con)
         mujoco.mjr_overlay(mujoco.mjtFont.mjFONT_NORMAL, mujoco.mjtGridPos.mjGRID_TOPRIGHT, vp, f'Episode {episode}', '', con)
         mujoco.mjr_overlay(mujoco.mjtFont.mjFONT_NORMAL, mujoco.mjtGridPos.mjGRID_BOTTOMLEFT, vp, 'Time\nTurns', f'{t:4.1f} s\n{turns:.2f}', con)
-        mujoco.mjr_overlay(mujoco.mjtFont.mjFONT_NORMAL, mujoco.mjtGridPos.mjGRID_BOTTOMRIGHT, vp, 'Real time\nGreen = finger touching pen', '', con)
+        if key:
+            mujoco.mjr_overlay(mujoco.mjtFont.mjFONT_NORMAL, mujoco.mjtGridPos.mjGRID_BOTTOMRIGHT, vp, 'Real time\nGreen = finger touching pen', '', con)
         if status is not None:
             text, rgb = status
             mujoco.mjr_rectangle(mujoco.MjrRect(0, 80, s, 46), *rgb, 0.85)
@@ -126,25 +133,46 @@ class PanelRenderer:
         out = np.empty((s, s, 3), np.uint8); mujoco.mjr_readPixels(out, None, vp, con)
         return np.flipud(out)
 
+    def card(self, text, text2='', w=None, h=None, big=False):
+        """Plain text tile (legend, end card) drawn with this panel's GL context; at most 1024 x 1024."""
+        con, w, h = self.con, w or self.size, h or self.size
+        if big:
+            con = mujoco.MjrContext(self.m, mujoco.mjtFontScale.mjFONTSCALE_200)
+        vp = mujoco.MjrRect(0, 0, w, h)
+        mujoco.mjr_setBuffer(mujoco.mjtFramebuffer.mjFB_OFFSCREEN, con)
+        mujoco.mjr_rectangle(vp, 0.09, 0.12, 0.16, 1)
+        mujoco.mjr_overlay(mujoco.mjtFont.mjFONT_NORMAL, mujoco.mjtGridPos.mjGRID_TOPLEFT, vp, text, text2, con)
+        out = np.empty((h, w, 3), np.uint8); mujoco.mjr_readPixels(out, None, vp, con)
+        if big:
+            con.free()
+        return np.flipud(out)
+
     def close(self):
         self.con.free()
 
 
 def main(out, init='data/init_s42.npz', eps='0,17,37', size=640, teacher='teacher',
-         tactile='runs/mjR_proprio_tactile_ends_est_s0/final.pth', proprio='runs/mjR_proprio_s0/final.pth'):
+         tactile='runs/mjR_proprio_tactile_ends_est_s0/final.pth', proprio='runs/mjR_proprio_s0/final.pth',
+         panels=None, cols=None, heading='', endcard=0, crf=18):
     size = int(size); r = dict(np.load(init))
     seed = int(''.join(c for c in Path(init).stem.split('_s')[-1] if c.isdigit()))
     mj_env.SPEC_HOOK = scene_hook
-    panels = [('Teacher (sees pen state)', Policy(teacher)), ('Student: proprio + tactile', Policy(tactile)),
-              ('Student: proprio only', Policy(proprio))]
+    if panels is None:
+        panels = [('Teacher (sees pen state)', Policy(teacher)), ('Student: proprio + tactile', Policy(tactile)),
+                  ('Student: proprio only', Policy(proprio))]
+    else:
+        panels = [(t, Policy(sp)) for t, sp in (x.rsplit('@', 1) for x in panels.split(';'))]
+    cols = int(cols or len(panels)); rows = -(-len(panels) // cols); legend = rows * cols > len(panels)
     gl = mujoco.GLContext(1024, 1024); gl.make_current()
-    W, H = 3 * size, size
+    W, H = cols * size, rows * size
     ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
-                           '-i', '-', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', out], stdin=subprocess.PIPE)
-    for e in [int(x) for x in eps.split(',')]:
+                           '-i', '-', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', str(crf), out], stdin=subprocess.PIPE)
+    eplist = [int(x) for x in eps.split(',')]; stats = {name: [] for name, _ in panels}
+    for e in eplist:
         runs = []
         for name, pol in panels:
             ep, frames, res = rollout(pol, r, e, seed)
+            stats[name].append(res)
             print(f'episode {e} {name}: steps {res["steps"]} rot_rad {res["rot_rad"]:.2f} reward {res["rot_reward"]:.1f}', flush=True)
             runs.append((name, PanelRenderer(ep, size), frames, res))
         n = max(len(f) for _, _, f, _ in runs) + FPS  # hold the end 1 s
@@ -156,8 +184,30 @@ def main(out, init='data/init_s42.npz', eps='0,17,37', size=640, teacher='teache
                 if i >= len(frames) - 1:
                     status = ((f'FAILED at {j / FPS:.1f} s', (0.75, 0.1, 0.1)) if res['steps'] < T_MAX
                               else ('Held the full 20 s', (0.1, 0.55, 0.2)))
-                row.append(pr.render(qpos, touching, name, e, j / FPS, rad / (2 * np.pi), status))
-            ff.stdin.write(np.concatenate(row, 1).tobytes())
+                row.append(pr.render(qpos, touching, name, e, j / FPS, rad / (2 * np.pi), status, key=not legend))
+            if legend:
+                if i == 0:
+                    target = os.environ.get('MJ_CONTACT')
+                    card = runs[0][1].card('\n'.join(
+                        ([heading.replace('|', '\n'), ''] if heading else []) +
+                        [f'Episode {e} of {Path(init).name}', 'Same initial state in every panel',
+                         *(['Target: MJ_CONTACT', target] if target else ['Default MuJoCo']), '',
+                         'Green = finger touching pen', 'Real time (20 fps)']))
+                row += [card] * (rows * cols - len(panels))
+            frame = np.concatenate([np.concatenate(row[k * cols:(k + 1) * cols], 1) for k in range(rows)], 0)
+            ff.stdin.write(frame.tobytes())
+        if int(endcard) and e == eplist[-1]:
+            left = [f'Mean over the {len(eplist)} episodes shown', '', 'Panel'] + [n.split('|')[0] for n, _ in panels]
+            right = ['', '', 'Reward   Held    Full eval'] + [
+                f"{np.mean([x['rot_reward'] for x in stats[n]]):5.1f}   {np.mean([x['steps'] for x in stats[n]]) / FPS:4.1f} s   "
+                + (n.split('|')[1] if '|' in n else '') for n, _ in panels]
+            tile = runs[0][1].card('\n'.join(left), '\n'.join(right), min(W, 1024), min(H, 1024), big=True)
+            bg = tile[-1, -1]; ys, xs = np.where((tile != bg).any(-1))  # crop to the text box, then centre it
+            tile = tile[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; ch, cw = tile.shape[:2]
+            frame = np.empty((H, W, 3), np.uint8); frame[:] = bg
+            y0, x0 = (H - ch) // 2, (W - cw) // 2; frame[y0:y0 + ch, x0:x0 + cw] = tile
+            for _ in range(3 * FPS):
+                ff.stdin.write(frame.tobytes())
         for _, pr, _, _ in runs:
             pr.close()
     ff.stdin.close(); ff.wait(); gl.free()

@@ -1,0 +1,484 @@
+{
+ "what": "Target T = MuJoCo with softer contacts (study part B, the controlled touch gap); every panel evaluated in T from the same initial state. Touch students are trained in default MuJoCo with source contact (no mapping), the learned mapping f, or the perfect mapping, or trained in T itself; two proprio-only controls. Real time, 20 fps (one frame per control step); fingers touching the pen drawn green. The first 8 episodes of the evaluation init file, not selected. A 3 s end card lists, per panel, the mean over these 8 episodes next to the full-eval mean. 8 episodes are far too few to rank the students: use the full-eval numbers (results/touchgap_mj_20261201.json). Per-episode numbers below are the render run's (batch-1 inference rounds differently from the batched eval, so they are not the eval JSON's episodes). Panels use training seed 0 of each student.",
+ "study": "README finding 14; docs/design/TOUCH_GAP_MJ.md section 3",
+ "environment": "T: MJ_CONTACT=solimp=0.5,0.95,0.005",
+ "init": "code/mujoco/touchgap/data/init_s42.npz",
+ "episodes": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "panels": {
+  "Teacher (sees pen state)": {
+   "checkpoint": "models/teacher_705613.npz",
+   "full_eval_rotation_reward": "113.3",
+   "shown_8_episodes": {
+    "rot_reward": 99.5,
+    "held_s": 10.92
+   },
+   "per_episode": [
+    {
+     "episode": 0,
+     "steps": 400,
+     "held_s": 20.0,
+     "rot_rad": 13.72,
+     "rot_reward": 188.9
+    },
+    {
+     "episode": 1,
+     "steps": 37,
+     "held_s": 1.85,
+     "rot_rad": 0.81,
+     "rot_reward": 12.5
+    },
+    {
+     "episode": 2,
+     "steps": 40,
+     "held_s": 2.0,
+     "rot_rad": 0.99,
+     "rot_reward": 16.5
+    },
+    {
+     "episode": 3,
+     "steps": 42,
+     "held_s": 2.1,
+     "rot_rad": 1.03,
+     "rot_reward": 17.3
+    },
+    {
+     "episode": 4,
+     "steps": 28,
+     "held_s": 1.4,
+     "rot_rad": 1.14,
+     "rot_reward": 12.4
+    },
+    {
+     "episode": 5,
+     "steps": 400,
+     "held_s": 20.0,
+     "rot_rad": 12.37,
+     "rot_reward": 175.9
+    },
+    {
+     "episode": 6,
+     "steps": 400,
+     "held_s": 20.0,
+     "rot_rad": 14.5,
+     "rot_reward": 186.6
+    },
+    {
+     "episode": 7,
+     "steps": 400,
+     "held_s": 20.0,
+     "rot_rad": 13.85,
+     "rot_reward": 185.9
+    }
+   ]
+  },
+  "Touch: no mapping": {
+   "checkpoint": "models/students/touchgap_mj/mjR_proprio_tactile_ends_est_s0.pth",
+   "full_eval_rotation_reward": "26.0 +- 2.2 (3 seeds)",
+   "shown_8_episodes": {
+    "rot_reward": 11.38,
+    "held_s": 2.25
+   },
+   "per_episode": [
+    {
+     "episode": 0,
+     "steps": 15,
+     "held_s": 0.75,
+     "rot_rad": 0.36,
+     "rot_reward": 5.6
+    },
+    {
+     "episode": 1,
+     "steps": 124,
+     "held_s": 6.2,
+     "rot_rad": 2.97,
+     "rot_reward": 43.3
+    },
+    {
+     "episode": 2,
+     "steps": 48,
+     "held_s": 2.4,
+     "rot_rad": 0.22,
+     "rot_reward": 5.3
+    },
+    {
+     "episode": 3,
+     "steps": 45,
+     "held_s": 2.25,
+     "rot_rad": 0.74,
+     "rot_reward": 9.8
+    },
+    {
+     "episode": 4,
+     "steps": 38,
+     "held_s": 1.9,
+     "rot_rad": 1.06,
+     "rot_reward": 15.4
+    },
+    {
+     "episode": 5,
+     "steps": 43,
+     "held_s": 2.15,
+     "rot_rad": 0.97,
+     "rot_reward": 13.0
+    },
+    {
+     "episode": 6,
+     "steps": 34,
+     "held_s": 1.7,
+     "rot_rad": 0.31,
+     "rot_reward": 4.8
+    },
+    {
+     "episode": 7,
+     "steps": 13,
+     "held_s": 0.65,
+     "rot_rad": -1.19,
+     "rot_reward": -6.2
+    }
+   ]
+  },
+  "Touch: learned f": {
+   "checkpoint": "models/students/touchgap_mj/falign_imp05_proprio_tactile_ends_est_s0.pth",
+   "full_eval_rotation_reward": "26.0 +- 3.1 (2 seeds)",
+   "shown_8_episodes": {
+    "rot_reward": 22.5,
+    "held_s": 3.31
+   },
+   "per_episode": [
+    {
+     "episode": 0,
+     "steps": 42,
+     "held_s": 2.1,
+     "rot_rad": 0.84,
+     "rot_reward": 15.1
+    },
+    {
+     "episode": 1,
+     "steps": 95,
+     "held_s": 4.75,
+     "rot_rad": 2.44,
+     "rot_reward": 37.9
+    },
+    {
+     "episode": 2,
+     "steps": 69,
+     "held_s": 3.45,
+     "rot_rad": 0.9,
+     "rot_reward": 18.0
+    },
+    {
+     "episode": 3,
+     "steps": 117,
+     "held_s": 5.85,
+     "rot_rad": 3.42,
+     "rot_reward": 44.8
+    },
+    {
+     "episode": 4,
+     "steps": 33,
+     "held_s": 1.65,
+     "rot_rad": 0.46,
+     "rot_reward": 8.6
+    },
+    {
+     "episode": 5,
+     "steps": 54,
+     "held_s": 2.7,
+     "rot_rad": 1.47,
+     "rot_reward": 20.1
+    },
+    {
+     "episode": 6,
+     "steps": 62,
+     "held_s": 3.1,
+     "rot_rad": 0.77,
+     "rot_reward": 17.3
+    },
+    {
+     "episode": 7,
+     "steps": 58,
+     "held_s": 2.9,
+     "rot_rad": 1.44,
+     "rot_reward": 18.2
+    }
+   ]
+  },
+  "Touch: perfect f": {
+   "checkpoint": "models/students/touchgap_mj/oracle_imp05_proprio_tactile_ends_est_s0.pth",
+   "full_eval_rotation_reward": "31.6 (1 seed)",
+   "shown_8_episodes": {
+    "rot_reward": 33.46,
+    "held_s": 5.02
+   },
+   "per_episode": [
+    {
+     "episode": 0,
+     "steps": 32,
+     "held_s": 1.6,
+     "rot_rad": 0.86,
+     "rot_reward": 12.2
+    },
+    {
+     "episode": 1,
+     "steps": 292,
+     "held_s": 14.6,
+     "rot_rad": 8.75,
+     "rot_reward": 120.4
+    },
+    {
+     "episode": 2,
+     "steps": 35,
+     "held_s": 1.75,
+     "rot_rad": 0.32,
+     "rot_reward": 5.4
+    },
+    {
+     "episode": 3,
+     "steps": 143,
+     "held_s": 7.15,
+     "rot_rad": 2.16,
+     "rot_reward": 38.0
+    },
+    {
+     "episode": 4,
+     "steps": 38,
+     "held_s": 1.9,
+     "rot_rad": 0.65,
+     "rot_reward": 11.4
+    },
+    {
+     "episode": 5,
+     "steps": 108,
+     "held_s": 5.4,
+     "rot_rad": 2.4,
+     "rot_reward": 35.4
+    },
+    {
+     "episode": 6,
+     "steps": 36,
+     "held_s": 1.8,
+     "rot_rad": 0.74,
+     "rot_reward": 8.7
+    },
+    {
+     "episode": 7,
+     "steps": 119,
+     "held_s": 5.95,
+     "rot_rad": 1.93,
+     "rot_reward": 36.2
+    }
+   ]
+  },
+  "Touch: trained in T": {
+   "checkpoint": "models/students/touchgap_mj/tgt_imp05_proprio_tactile_ends_est_s0.pth",
+   "full_eval_rotation_reward": "37.0 (1 seed)",
+   "shown_8_episodes": {
+    "rot_reward": 27.36,
+    "held_s": 3.83
+   },
+   "per_episode": [
+    {
+     "episode": 0,
+     "steps": 54,
+     "held_s": 2.7,
+     "rot_rad": 1.59,
+     "rot_reward": 24.7
+    },
+    {
+     "episode": 1,
+     "steps": 48,
+     "held_s": 2.4,
+     "rot_rad": 1.01,
+     "rot_reward": 16.0
+    },
+    {
+     "episode": 2,
+     "steps": 90,
+     "held_s": 4.5,
+     "rot_rad": 2.27,
+     "rot_reward": 35.5
+    },
+    {
+     "episode": 3,
+     "steps": 203,
+     "held_s": 10.15,
+     "rot_rad": 6.21,
+     "rot_reward": 87.0
+    },
+    {
+     "episode": 4,
+     "steps": 17,
+     "held_s": 0.85,
+     "rot_rad": 0.15,
+     "rot_reward": 2.6
+    },
+    {
+     "episode": 5,
+     "steps": 68,
+     "held_s": 3.4,
+     "rot_rad": 1.33,
+     "rot_reward": 22.8
+    },
+    {
+     "episode": 6,
+     "steps": 96,
+     "held_s": 4.8,
+     "rot_rad": 2.05,
+     "rot_reward": 38.8
+    },
+    {
+     "episode": 7,
+     "steps": 37,
+     "held_s": 1.85,
+     "rot_rad": -1.09,
+     "rot_reward": -8.5
+    }
+   ]
+  },
+  "Proprio: trained in source": {
+   "checkpoint": "models/students/touchgap_mj/mjR_proprio_s0.pth",
+   "full_eval_rotation_reward": "18.9 (1 seed)",
+   "shown_8_episodes": {
+    "rot_reward": 7.18,
+    "held_s": 1.75
+   },
+   "per_episode": [
+    {
+     "episode": 0,
+     "steps": 7,
+     "held_s": 0.35,
+     "rot_rad": 0.27,
+     "rot_reward": 3.5
+    },
+    {
+     "episode": 1,
+     "steps": 58,
+     "held_s": 2.9,
+     "rot_rad": 0.75,
+     "rot_reward": 14.4
+    },
+    {
+     "episode": 2,
+     "steps": 38,
+     "held_s": 1.9,
+     "rot_rad": 0.66,
+     "rot_reward": 7.2
+    },
+    {
+     "episode": 3,
+     "steps": 52,
+     "held_s": 2.6,
+     "rot_rad": 0.48,
+     "rot_reward": 9.1
+    },
+    {
+     "episode": 4,
+     "steps": 35,
+     "held_s": 1.75,
+     "rot_rad": 0.44,
+     "rot_reward": 8.8
+    },
+    {
+     "episode": 5,
+     "steps": 25,
+     "held_s": 1.25,
+     "rot_rad": 0.53,
+     "rot_reward": 7.1
+    },
+    {
+     "episode": 6,
+     "steps": 53,
+     "held_s": 2.65,
+     "rot_rad": 0.77,
+     "rot_reward": 13.8
+    },
+    {
+     "episode": 7,
+     "steps": 12,
+     "held_s": 0.6,
+     "rot_rad": -1.52,
+     "rot_reward": -6.5
+    }
+   ]
+  },
+  "Proprio: trained in T": {
+   "checkpoint": "models/students/touchgap_mj/tgt_imp05_proprio_s0.pth",
+   "full_eval_rotation_reward": "17.8 (1 seed)",
+   "shown_8_episodes": {
+    "rot_reward": 10.28,
+    "held_s": 1.57
+   },
+   "per_episode": [
+    {
+     "episode": 0,
+     "steps": 35,
+     "held_s": 1.75,
+     "rot_rad": 0.93,
+     "rot_reward": 14.3
+    },
+    {
+     "episode": 1,
+     "steps": 26,
+     "held_s": 1.3,
+     "rot_rad": 0.48,
+     "rot_reward": 7.3
+    },
+    {
+     "episode": 2,
+     "steps": 43,
+     "held_s": 2.15,
+     "rot_rad": 1.01,
+     "rot_reward": 16.1
+    },
+    {
+     "episode": 3,
+     "steps": 27,
+     "held_s": 1.35,
+     "rot_rad": 0.91,
+     "rot_reward": 10.6
+    },
+    {
+     "episode": 4,
+     "steps": 28,
+     "held_s": 1.4,
+     "rot_rad": 0.84,
+     "rot_reward": 11.1
+    },
+    {
+     "episode": 5,
+     "steps": 47,
+     "held_s": 2.35,
+     "rot_rad": 1.16,
+     "rot_reward": 15.9
+    },
+    {
+     "episode": 6,
+     "steps": 33,
+     "held_s": 1.65,
+     "rot_rad": 0.89,
+     "rot_reward": 13.4
+    },
+    {
+     "episode": 7,
+     "steps": 12,
+     "held_s": 0.6,
+     "rot_rad": -1.49,
+     "rot_reward": -6.5
+    }
+   ]
+  }
+ },
+ "command": "MJ_CONTACT=\"solimp=0.5,0.95,0.005\" MUJOCO_GL=egl python code/mujoco/touchgap/render_mj.py touchgap_mj_softT_s42_ep0-7.mp4 init=code/mujoco/touchgap/data/init_s42.npz eps=0,1,2,3,4,5,6,7 size=480 cols=4 endcard=1 crf=23 \"panels=<see panels_arg>\" \"heading=Target T: softer contacts|Students trained in default|MuJoCo, except 'trained in T'||avg = mean rotation reward|over 192 eval episodes in T|Panels: training seed 0\"",
+ "panels_arg": "Teacher (sees pen state)|avg 113.3@teacher;Touch: no mapping|avg 26.0, 3 seeds@models/students/touchgap_mj/mjR_proprio_tactile_ends_est_s0.pth;Touch: learned f|avg 26.0, 2 seeds@models/students/touchgap_mj/falign_imp05_proprio_tactile_ends_est_s0.pth;Touch: perfect f|avg 31.6, 1 seed@models/students/touchgap_mj/oracle_imp05_proprio_tactile_ends_est_s0.pth;Touch: trained in T|avg 37.0, 1 seed@models/students/touchgap_mj/tgt_imp05_proprio_tactile_ends_est_s0.pth;Proprio: trained in source|avg 18.9, 1 seed@models/students/touchgap_mj/mjR_proprio_s0.pth;Proprio: trained in T|avg 17.8, 1 seed@models/students/touchgap_mj/tgt_imp05_proprio_s0.pth",
+ "rendered": "2026-12-02, local workstation (RTX 4070 Ti), MuJoCo native renderer via EGL, about 1 min",
+ "sha256": "4ac8f7aaa146acda441ccb30fca0c0448f06e64579fa403ecb4ea439949629ca"
+}
