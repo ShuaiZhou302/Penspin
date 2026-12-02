@@ -1,0 +1,133 @@
+{
+ "record": "isaac/runs/record_evalFB_seed42_783809.npz",
+ "seed": 42,
+ "episodes": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "ckpts": {
+  "Raw IG contact (no alignment)": "<repo>/models/students/btactile_t0_758850.pth",
+  "Calibrated to MuJoCo (calib_M)": "<repo>/models/students/calibM_t0_807072_r400.pth",
+  "Learned alignment to MuJoCo (f_M)": "<repo>/models/students/fM_t0_807066_r400.pth"
+ },
+ "per_episode": {
+  "Raw IG contact (no alignment)": [
+   {
+    "episode": 0,
+    "hold_s": 5.45,
+    "turns": 0.5605209029911531,
+    "rot_reward": 47.83922378834395
+   },
+   {
+    "episode": 1,
+    "hold_s": 2.3000000000000003,
+    "turns": 0.1626773895990191,
+    "rot_reward": 13.533895327273498
+   },
+   {
+    "episode": 2,
+    "hold_s": 4.0,
+    "turns": 0.44208276268949276,
+    "rot_reward": 31.91241688226527
+   },
+   {
+    "episode": 3,
+    "hold_s": 3.85,
+    "turns": 0.29856305316008414,
+    "rot_reward": 31.842186757045724
+   },
+   {
+    "episode": 4,
+    "hold_s": 3.0500000000000003,
+    "turns": 0.28538919559743253,
+    "rot_reward": 27.528040937791605
+   },
+   {
+    "episode": 5,
+    "hold_s": 4.0,
+    "turns": 0.23620296830593845,
+    "rot_reward": 24.755442579109154
+   }
+  ],
+  "Calibrated to MuJoCo (calib_M)": [
+   {
+    "episode": 0,
+    "hold_s": 10.0,
+    "turns": 1.0240144013781054,
+    "rot_reward": 83.68035049534794
+   },
+   {
+    "episode": 1,
+    "hold_s": 1.9000000000000001,
+    "turns": 0.15558566958830655,
+    "rot_reward": 9.80582602220043
+   },
+   {
+    "episode": 2,
+    "hold_s": 4.6000000000000005,
+    "turns": 0.494538558973194,
+    "rot_reward": 35.63187610185402
+   },
+   {
+    "episode": 3,
+    "hold_s": 4.65,
+    "turns": 0.36401868509640617,
+    "rot_reward": 37.163807635819786
+   },
+   {
+    "episode": 4,
+    "hold_s": 2.8000000000000003,
+    "turns": 0.2725265908673801,
+    "rot_reward": 26.930149849255226
+   },
+   {
+    "episode": 5,
+    "hold_s": 3.9000000000000004,
+    "turns": 0.27197288254226254,
+    "rot_reward": 28.211668389447077
+   }
+  ],
+  "Learned alignment to MuJoCo (f_M)": [
+   {
+    "episode": 0,
+    "hold_s": 4.6000000000000005,
+    "turns": 0.4265638910373558,
+    "rot_reward": 39.591328935059714
+   },
+   {
+    "episode": 1,
+    "hold_s": 1.9000000000000001,
+    "turns": 0.037856477190993956,
+    "rot_reward": 4.7863104174734135
+   },
+   {
+    "episode": 2,
+    "hold_s": 0.9,
+    "turns": 0.12856213757497773,
+    "rot_reward": 4.205406636162434
+   },
+   {
+    "episode": 3,
+    "hold_s": 4.6000000000000005,
+    "turns": 0.3671317135807648,
+    "rot_reward": 38.882185878205135
+   },
+   {
+    "episode": 4,
+    "hold_s": 3.1,
+    "turns": 0.20524744685261292,
+    "rot_reward": 23.351760757274675
+   },
+   {
+    "episode": 5,
+    "hold_s": 3.1500000000000004,
+    "turns": 0.23827504372026312,
+    "rot_reward": 21.973834166052068
+   }
+  ]
+ }
+}

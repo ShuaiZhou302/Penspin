@@ -1,0 +1,172 @@
+{
+ "record": "isaac/runs/record_evalFB_seed42_783809.npz",
+ "seed": 42,
+ "episodes": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "ckpts": {
+  "Trained in default MuJoCo": "<repo>/models/students/touchgap_mj/mjR_proprio_tactile_ends_est_s0.pth",
+  "+ learned contact mapping f": "<repo>/models/students/touchgap_mj/falign_imp05_proprio_tactile_ends_est_s0.pth",
+  "Trained in soft-contact MuJoCo": "<repo>/models/students/touchgap_mj/tgt_imp05_proprio_tactile_ends_est_s0.pth",
+  "Teacher (privileged state)": "teacher"
+ },
+ "per_episode": {
+  "Trained in default MuJoCo": [
+   {
+    "episode": 0,
+    "hold_s": 3.85,
+    "turns": 0.2961788371597017,
+    "rot_reward": 32.55843570632064
+   },
+   {
+    "episode": 1,
+    "hold_s": 0.4,
+    "turns": 0.009388071763831312,
+    "rot_reward": -0.19775684638484137
+   },
+   {
+    "episode": 2,
+    "hold_s": 4.3500000000000005,
+    "turns": 0.5737906253131689,
+    "rot_reward": 34.86429295655856
+   },
+   {
+    "episode": 3,
+    "hold_s": 2.75,
+    "turns": 0.20617180936226837,
+    "rot_reward": 19.79441857324371
+   },
+   {
+    "episode": 4,
+    "hold_s": 0.7000000000000001,
+    "turns": 0.12244558404670232,
+    "rot_reward": 7.487283458945333
+   },
+   {
+    "episode": 5,
+    "hold_s": 2.9000000000000004,
+    "turns": 0.18378824228087678,
+    "rot_reward": 19.532494593861948
+   }
+  ],
+  "+ learned contact mapping f": [
+   {
+    "episode": 0,
+    "hold_s": 6.4,
+    "turns": 0.5597990793336503,
+    "rot_reward": 50.50596159493762
+   },
+   {
+    "episode": 1,
+    "hold_s": 0.5,
+    "turns": -0.00873033770395618,
+    "rot_reward": -0.9128964079983206
+   },
+   {
+    "episode": 2,
+    "hold_s": 1.7000000000000002,
+    "turns": 0.1251819446201982,
+    "rot_reward": 12.937681246955467
+   },
+   {
+    "episode": 3,
+    "hold_s": 2.9000000000000004,
+    "turns": 0.26690847980182386,
+    "rot_reward": 20.523764550162788
+   },
+   {
+    "episode": 4,
+    "hold_s": 0.25,
+    "turns": 0.05464015741800852,
+    "rot_reward": 2.363384092367705
+   },
+   {
+    "episode": 5,
+    "hold_s": 3.9000000000000004,
+    "turns": 0.23256046381741097,
+    "rot_reward": 25.783732311505165
+   }
+  ],
+  "Trained in soft-contact MuJoCo": [
+   {
+    "episode": 0,
+    "hold_s": 3.95,
+    "turns": 0.3519712084648506,
+    "rot_reward": 37.29352436820434
+   },
+   {
+    "episode": 1,
+    "hold_s": 0.30000000000000004,
+    "turns": -0.02582636258163965,
+    "rot_reward": -2.2417030719056354
+   },
+   {
+    "episode": 2,
+    "hold_s": 5.65,
+    "turns": 0.5240151852984277,
+    "rot_reward": 45.13605321323391
+   },
+   {
+    "episode": 3,
+    "hold_s": 4.55,
+    "turns": 0.34624358665440713,
+    "rot_reward": 36.433861654830984
+   },
+   {
+    "episode": 4,
+    "hold_s": 0.6000000000000001,
+    "turns": 0.11966689170416893,
+    "rot_reward": 6.5
+   },
+   {
+    "episode": 5,
+    "hold_s": 3.85,
+    "turns": 0.17170961553214573,
+    "rot_reward": 18.179804617528013
+   }
+  ],
+  "Teacher (privileged state)": [
+   {
+    "episode": 0,
+    "hold_s": 20.0,
+    "turns": 2.3222728905357397,
+    "rot_reward": 191.1052875228844
+   },
+   {
+    "episode": 1,
+    "hold_s": 1.9000000000000001,
+    "turns": 0.12767711064947737,
+    "rot_reward": 11.860554854141691
+   },
+   {
+    "episode": 2,
+    "hold_s": 20.0,
+    "turns": 2.251485140873545,
+    "rot_reward": 191.4990697579244
+   },
+   {
+    "episode": 3,
+    "hold_s": 5.7,
+    "turns": 0.4693418916771567,
+    "rot_reward": 46.492962324370005
+   },
+   {
+    "episode": 4,
+    "hold_s": 2.75,
+    "turns": 0.30288118942373077,
+    "rot_reward": 27.053935632077508
+   },
+   {
+    "episode": 5,
+    "hold_s": 2.9000000000000004,
+    "turns": 0.1121408036469114,
+    "rot_reward": 11.50722684009631
+   }
+  ]
+ }
+}

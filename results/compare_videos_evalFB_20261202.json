@@ -1,0 +1,215 @@
+{
+ "what": "MuJoCo zero-shot evals of the policies shown in results/videos/compare_*.mp4 that had no number on this workstation (the others are in results/online_rl_finetune_20261130.json: B+tactile t0 35.65, PPO synth s1 75.78 / s2 90.71, pairT s0 66.24)",
+ "protocol": "closed_loop_mj.py on record evalFB:783809, eval seeds 42-44 x 64, inertia=mesh friction=1.0 noise_t=0.01 noise_e=0.02 penlen=ig MJ_SUBSTEPS=1 (= run_zero_shot_local.sh); contact soft = MJ_CONTACT=\"solimp=0.5,0.95,0.005\" (target T of docs/design/TOUCH_GAP_MJ.md); tacdirect/RLFT with mode proprio_tactile_direct_ends_est",
+ "machine": "same workstation as results/online_rl_finetune_20261130.json (Ryzen 9 7900, CPU rollouts, torch 2.7.1+cu126, mujoco 4.0.0)",
+ "policies": {
+  "teacher": {
+   "ckpt": "teacher",
+   "contact": "default",
+   "rot_reward_per_eval_seed": [
+    113.241,
+    103.816,
+    76.713
+   ],
+   "mean": 97.923,
+   "hold_s_mean": 11.0,
+   "held_20s_of_192": 85,
+   "frac_ge_2pi": 0.479
+  },
+  "proprio_t0": {
+   "ckpt": "<repo>/models/students/proprio_t0_713476_r400.pth",
+   "contact": "default",
+   "rot_reward_per_eval_seed": [
+    17.105,
+    16.908,
+    15.806
+   ],
+   "mean": 16.606,
+   "hold_s_mean": 2.74,
+   "held_20s_of_192": 0,
+   "frac_ge_2pi": 0.0
+  },
+  "fM_t0": {
+   "ckpt": "<repo>/models/students/fM_t0_807066_r400.pth",
+   "contact": "default",
+   "rot_reward_per_eval_seed": [
+    29.743,
+    31.804,
+    29.602
+   ],
+   "mean": 30.383,
+   "hold_s_mean": 3.86,
+   "held_20s_of_192": 0,
+   "frac_ge_2pi": 0.021
+  },
+  "calibM_t0": {
+   "ckpt": "<repo>/models/students/calibM_t0_807072_r400.pth",
+   "contact": "default",
+   "rot_reward_per_eval_seed": [
+    31.079,
+    27.298,
+    31.317
+   ],
+   "mean": 29.898,
+   "hold_s_mean": 3.84,
+   "held_20s_of_192": 0,
+   "frac_ge_2pi": 0.021
+  },
+  "dagger2048_t0": {
+   "ckpt": "<repo>/models/students/btactile_t0_mjdagger2048.pth",
+   "contact": "default",
+   "rot_reward_per_eval_seed": [
+    36.126,
+    41.2,
+    37.103
+   ],
+   "mean": 38.143,
+   "hold_s_mean": 5.17,
+   "held_20s_of_192": 0,
+   "frac_ge_2pi": 0.083
+  },
+  "ppo2048_s1": {
+   "ckpt": "<repo>/models/students/btactile_t0_ppo_synth_s1_eps2048.pth",
+   "contact": "default",
+   "rot_reward_per_eval_seed": [
+    43.074,
+    44.327,
+    37.172
+   ],
+   "mean": 41.524,
+   "hold_s_mean": 5.47,
+   "held_20s_of_192": 0,
+   "frac_ge_2pi": 0.062
+  },
+  "tacdirect_t0": {
+   "ckpt": "<repo>/models/students/yuan/tacdirect_t0.pth",
+   "contact": "default",
+   "rot_reward_per_eval_seed": [
+    33.102,
+    31.328,
+    30.573
+   ],
+   "mean": 31.668,
+   "hold_s_mean": 4.01,
+   "held_20s_of_192": 0,
+   "frac_ge_2pi": 0.026
+  },
+  "rlft25M_t0": {
+   "ckpt": "<repo>/models/students/yuan/rlft_t0_25M.pth",
+   "contact": "default",
+   "rot_reward_per_eval_seed": [
+    43.217,
+    43.403,
+    42.146
+   ],
+   "mean": 42.922,
+   "hold_s_mean": 5.32,
+   "held_20s_of_192": 1,
+   "frac_ge_2pi": 0.104
+  },
+  "rlft200M_t0": {
+   "ckpt": "<repo>/models/students/yuan/rlft_t0_200M.pth",
+   "contact": "default",
+   "rot_reward_per_eval_seed": [
+    58.462,
+    56.591,
+    59.033
+   ],
+   "mean": 58.029,
+   "hold_s_mean": 7.8,
+   "held_20s_of_192": 15,
+   "frac_ge_2pi": 0.224
+  },
+  "mjR_s0": {
+   "ckpt": "<repo>/models/students/touchgap_mj/mjR_proprio_tactile_ends_est_s0.pth",
+   "contact": "default",
+   "rot_reward_per_eval_seed": [
+    34.942,
+    36.554,
+    34.549
+   ],
+   "mean": 35.348,
+   "hold_s_mean": 4.59,
+   "held_20s_of_192": 0,
+   "frac_ge_2pi": 0.109
+  },
+  "T_teacher": {
+   "ckpt": "teacher",
+   "contact": "soft",
+   "rot_reward_per_eval_seed": [
+    106.213,
+    89.911,
+    91.986
+   ],
+   "mean": 96.036,
+   "hold_s_mean": 10.51,
+   "held_20s_of_192": 90,
+   "frac_ge_2pi": 0.474
+  },
+  "T_btactile_t0": {
+   "ckpt": "<repo>/models/students/btactile_t0_758850.pth",
+   "contact": "soft",
+   "rot_reward_per_eval_seed": [
+    16.093,
+    19.842,
+    14.374
+   ],
+   "mean": 16.77,
+   "hold_s_mean": 2.33,
+   "held_20s_of_192": 0,
+   "frac_ge_2pi": 0.0
+  },
+  "T_ppo_s2": {
+   "ckpt": "<repo>/models/students/btactile_t0_ppo_synth_s2_it380.pth",
+   "contact": "soft",
+   "rot_reward_per_eval_seed": [
+    37.706,
+    36.99,
+    32.364
+   ],
+   "mean": 35.687,
+   "hold_s_mean": 4.42,
+   "held_20s_of_192": 1,
+   "frac_ge_2pi": 0.104
+  },
+  "T_mjR_s0": {
+   "ckpt": "<repo>/models/students/touchgap_mj/mjR_proprio_tactile_ends_est_s0.pth",
+   "contact": "soft",
+   "rot_reward_per_eval_seed": [
+    25.04,
+    24.53,
+    22.935
+   ],
+   "mean": 24.168,
+   "hold_s_mean": 3.18,
+   "held_20s_of_192": 0,
+   "frac_ge_2pi": 0.016
+  },
+  "T_falign_s0": {
+   "ckpt": "<repo>/models/students/touchgap_mj/falign_imp05_proprio_tactile_ends_est_s0.pth",
+   "contact": "soft",
+   "rot_reward_per_eval_seed": [
+    23.609,
+    25.131,
+    24.017
+   ],
+   "mean": 24.252,
+   "hold_s_mean": 3.22,
+   "held_20s_of_192": 0,
+   "frac_ge_2pi": 0.005
+  },
+  "T_tgt_s0": {
+   "ckpt": "<repo>/models/students/touchgap_mj/tgt_imp05_proprio_tactile_ends_est_s0.pth",
+   "contact": "soft",
+   "rot_reward_per_eval_seed": [
+    27.488,
+    30.786,
+    28.08
+   ],
+   "mean": 28.785,
+   "hold_s_mean": 3.68,
+   "held_20s_of_192": 0,
+   "frac_ge_2pi": 0.057
+  }
+ }
+}

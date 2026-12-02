@@ -1,0 +1,172 @@
+{
+ "record": "isaac/runs/record_evalFB_seed42_783809.npz",
+ "seed": 42,
+ "episodes": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "ckpts": {
+  "Tacdirect student (DAgger in IG)": "<repo>/models/students/yuan/tacdirect_t0.pth@proprio_tactile_direct_ends_est",
+  "+ RLFT in IG, 25M steps": "<repo>/models/students/yuan/rlft_t0_25M.pth@proprio_tactile_direct_ends_est",
+  "+ RLFT in IG, 200M steps": "<repo>/models/students/yuan/rlft_t0_200M.pth@proprio_tactile_direct_ends_est",
+  "Teacher (privileged state)": "teacher"
+ },
+ "per_episode": {
+  "Tacdirect student (DAgger in IG)": [
+   {
+    "episode": 0,
+    "hold_s": 5.2,
+    "turns": 0.480579756409673,
+    "rot_reward": 43.40345178646401
+   },
+   {
+    "episode": 1,
+    "hold_s": 2.25,
+    "turns": 0.14088320067622256,
+    "rot_reward": 13.281039119009627
+   },
+   {
+    "episode": 2,
+    "hold_s": 4.2,
+    "turns": 0.47872118843830075,
+    "rot_reward": 34.41506308746714
+   },
+   {
+    "episode": 3,
+    "hold_s": 3.9000000000000004,
+    "turns": 0.3076438405985148,
+    "rot_reward": 30.987364617837038
+   },
+   {
+    "episode": 4,
+    "hold_s": 2.8000000000000003,
+    "turns": 0.3072940744977396,
+    "rot_reward": 27.87827443073264
+   },
+   {
+    "episode": 5,
+    "hold_s": 3.5,
+    "turns": 0.260758598983845,
+    "rot_reward": 21.448028399577197
+   }
+  ],
+  "+ RLFT in IG, 25M steps": [
+   {
+    "episode": 0,
+    "hold_s": 9.850000000000001,
+    "turns": 0.9546950764672407,
+    "rot_reward": 85.73433843184742
+   },
+   {
+    "episode": 1,
+    "hold_s": 2.4000000000000004,
+    "turns": 0.13327614373547733,
+    "rot_reward": 12.906541086347506
+   },
+   {
+    "episode": 2,
+    "hold_s": 4.15,
+    "turns": 0.5100390731715105,
+    "rot_reward": 32.83345315991268
+   },
+   {
+    "episode": 3,
+    "hold_s": 4.65,
+    "turns": 0.41459105483205505,
+    "rot_reward": 40.35090805322079
+   },
+   {
+    "episode": 4,
+    "hold_s": 2.85,
+    "turns": 0.2760044626102965,
+    "rot_reward": 26.987655515090516
+   },
+   {
+    "episode": 5,
+    "hold_s": 3.2,
+    "turns": 0.2085085718153054,
+    "rot_reward": 18.762765962697245
+   }
+  ],
+  "+ RLFT in IG, 200M steps": [
+   {
+    "episode": 0,
+    "hold_s": 11.25,
+    "turns": 0.9895603282727927,
+    "rot_reward": 79.32387206032068
+   },
+   {
+    "episode": 1,
+    "hold_s": 2.6500000000000004,
+    "turns": 0.14245713653800224,
+    "rot_reward": 16.098846186845993
+   },
+   {
+    "episode": 2,
+    "hold_s": 8.9,
+    "turns": 0.6151081568893099,
+    "rot_reward": 57.94132119490837
+   },
+   {
+    "episode": 3,
+    "hold_s": 5.25,
+    "turns": 0.4699284497493393,
+    "rot_reward": 46.04006195912149
+   },
+   {
+    "episode": 4,
+    "hold_s": 3.0,
+    "turns": 0.3076382449004799,
+    "rot_reward": 27.65218006149146
+   },
+   {
+    "episode": 5,
+    "hold_s": 3.6,
+    "turns": 0.2778928019883167,
+    "rot_reward": 25.198296329742323
+   }
+  ],
+  "Teacher (privileged state)": [
+   {
+    "episode": 0,
+    "hold_s": 20.0,
+    "turns": 2.244355259781038,
+    "rot_reward": 189.9816072830981
+   },
+   {
+    "episode": 1,
+    "hold_s": 2.6,
+    "turns": 0.19098327319341396,
+    "rot_reward": 16.656484711077542
+   },
+   {
+    "episode": 2,
+    "hold_s": 2.8000000000000003,
+    "turns": 0.16007975381478684,
+    "rot_reward": 16.485277268232082
+   },
+   {
+    "episode": 3,
+    "hold_s": 5.050000000000001,
+    "turns": 0.4609683498229318,
+    "rot_reward": 42.087088718134616
+   },
+   {
+    "episode": 4,
+    "hold_s": 2.85,
+    "turns": 0.2997621906363577,
+    "rot_reward": 27.110014336709234
+   },
+   {
+    "episode": 5,
+    "hold_s": 3.75,
+    "turns": 0.17495751790847952,
+    "rot_reward": 16.865117552319752
+   }
+  ]
+ }
+}

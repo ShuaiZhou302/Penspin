@@ -1,0 +1,172 @@
+{
+ "record": "isaac/runs/record_evalFB_seed42_783809.npz",
+ "seed": 42,
+ "episodes": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "ckpts": {
+  "Zero-shot student (B+tactile)": "<repo>/models/students/btactile_t0_758850.pth",
+  "+ online DAgger, 2,048 eps (teacher labels)": "<repo>/models/students/btactile_t0_mjdagger2048.pth",
+  "+ online PPO, 2,048 eps (no teacher)": "<repo>/models/students/btactile_t0_ppo_synth_s1_eps2048.pth",
+  "+ online PPO, 25,600 eps (no teacher)": "<repo>/models/students/btactile_t0_ppo_synth_s1_it400.pth"
+ },
+ "per_episode": {
+  "Zero-shot student (B+tactile)": [
+   {
+    "episode": 0,
+    "hold_s": 5.45,
+    "turns": 0.5605209029911531,
+    "rot_reward": 47.83922378834395
+   },
+   {
+    "episode": 1,
+    "hold_s": 2.3000000000000003,
+    "turns": 0.1626773895990191,
+    "rot_reward": 13.533895327273498
+   },
+   {
+    "episode": 2,
+    "hold_s": 4.0,
+    "turns": 0.44208276268949276,
+    "rot_reward": 31.91241688226527
+   },
+   {
+    "episode": 3,
+    "hold_s": 3.85,
+    "turns": 0.29856305316008414,
+    "rot_reward": 31.842186757045724
+   },
+   {
+    "episode": 4,
+    "hold_s": 3.0500000000000003,
+    "turns": 0.28538919559743253,
+    "rot_reward": 27.528040937791605
+   },
+   {
+    "episode": 5,
+    "hold_s": 4.0,
+    "turns": 0.23620296830593845,
+    "rot_reward": 24.755442579109154
+   }
+  ],
+  "+ online DAgger, 2,048 eps (teacher labels)": [
+   {
+    "episode": 0,
+    "hold_s": 14.8,
+    "turns": 1.7281548388424868,
+    "rot_reward": 120.8672907297505
+   },
+   {
+    "episode": 1,
+    "hold_s": 1.35,
+    "turns": 0.1034998669764633,
+    "rot_reward": 5.540631163493563
+   },
+   {
+    "episode": 2,
+    "hold_s": 1.6,
+    "turns": 0.1308287724295154,
+    "rot_reward": 5.799657392328798
+   },
+   {
+    "episode": 3,
+    "hold_s": 3.25,
+    "turns": 0.21268097916755885,
+    "rot_reward": 17.82681913034013
+   },
+   {
+    "episode": 4,
+    "hold_s": 2.4000000000000004,
+    "turns": 0.35809824338135104,
+    "rot_reward": 22.596372961937362
+   },
+   {
+    "episode": 5,
+    "hold_s": 1.8,
+    "turns": 0.18262146631332946,
+    "rot_reward": 11.248144242059015
+   }
+  ],
+  "+ online PPO, 2,048 eps (no teacher)": [
+   {
+    "episode": 0,
+    "hold_s": 9.65,
+    "turns": 0.8027741550642414,
+    "rot_reward": 81.85406249997517
+   },
+   {
+    "episode": 1,
+    "hold_s": 6.4,
+    "turns": 0.29546816017270044,
+    "rot_reward": 29.293262226098122
+   },
+   {
+    "episode": 2,
+    "hold_s": 5.550000000000001,
+    "turns": 0.44795123939058595,
+    "rot_reward": 37.139331361178634
+   },
+   {
+    "episode": 3,
+    "hold_s": 3.9000000000000004,
+    "turns": 0.30849927265729316,
+    "rot_reward": 33.505242305940406
+   },
+   {
+    "episode": 4,
+    "hold_s": 2.15,
+    "turns": 0.3620777061554524,
+    "rot_reward": 20.784170681601214
+   },
+   {
+    "episode": 5,
+    "hold_s": 2.4000000000000004,
+    "turns": 0.13517166605240327,
+    "rot_reward": 15.086254674534148
+   }
+  ],
+  "+ online PPO, 25,600 eps (no teacher)": [
+   {
+    "episode": 0,
+    "hold_s": 3.1,
+    "turns": 0.2721413339261168,
+    "rot_reward": 18.527855205702938
+   },
+   {
+    "episode": 1,
+    "hold_s": 0.15000000000000002,
+    "turns": -0.13052430792823277,
+    "rot_reward": -1.3421598238848012
+   },
+   {
+    "episode": 2,
+    "hold_s": 12.05,
+    "turns": 1.4054199588371405,
+    "rot_reward": 111.34964559555594
+   },
+   {
+    "episode": 3,
+    "hold_s": 6.9,
+    "turns": 0.607407758531471,
+    "rot_reward": 55.03835229579285
+   },
+   {
+    "episode": 4,
+    "hold_s": 0.7000000000000001,
+    "turns": 0.0828801455129088,
+    "rot_reward": 5.246431230823015
+   },
+   {
+    "episode": 5,
+    "hold_s": 5.25,
+    "turns": 0.42065634957825904,
+    "rot_reward": 40.949220734371714
+   }
+  ]
+ }
+}

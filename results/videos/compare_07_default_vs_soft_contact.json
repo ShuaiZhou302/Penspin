@@ -1,0 +1,250 @@
+{
+ "record": "isaac/runs/record_evalFB_seed42_783809.npz",
+ "seed": 42,
+ "episodes": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "ckpts": {
+  "Teacher, default": "teacher",
+  "Soft: teacher": "teacher",
+  "B+tactile, default": "<repo>/models/students/btactile_t0_758850.pth",
+  "Soft: B+tactile": "<repo>/models/students/btactile_t0_758850.pth",
+  "B+tactile+PPO, default": "<repo>/models/students/btactile_t0_ppo_synth_s2_it380.pth",
+  "Soft: B+tactile+PPO": "<repo>/models/students/btactile_t0_ppo_synth_s2_it380.pth"
+ },
+ "per_episode": {
+  "Teacher, default": [
+   {
+    "episode": 0,
+    "hold_s": 20.0,
+    "turns": 2.244355259781038,
+    "rot_reward": 189.9816072830981
+   },
+   {
+    "episode": 1,
+    "hold_s": 2.6,
+    "turns": 0.19098327319341396,
+    "rot_reward": 16.656484711077542
+   },
+   {
+    "episode": 2,
+    "hold_s": 2.8000000000000003,
+    "turns": 0.16007975381478684,
+    "rot_reward": 16.485277268232082
+   },
+   {
+    "episode": 3,
+    "hold_s": 5.050000000000001,
+    "turns": 0.4609683498229318,
+    "rot_reward": 42.087088718134616
+   },
+   {
+    "episode": 4,
+    "hold_s": 2.85,
+    "turns": 0.2997621906363577,
+    "rot_reward": 27.110014336709234
+   },
+   {
+    "episode": 5,
+    "hold_s": 3.75,
+    "turns": 0.17495751790847952,
+    "rot_reward": 16.865117552319752
+   }
+  ],
+  "Soft: teacher": [
+   {
+    "episode": 0,
+    "hold_s": 20.0,
+    "turns": 2.3222728905357397,
+    "rot_reward": 191.1052875228844
+   },
+   {
+    "episode": 1,
+    "hold_s": 1.9000000000000001,
+    "turns": 0.12767711064947737,
+    "rot_reward": 11.860554854141691
+   },
+   {
+    "episode": 2,
+    "hold_s": 20.0,
+    "turns": 2.251485140873545,
+    "rot_reward": 191.4990697579244
+   },
+   {
+    "episode": 3,
+    "hold_s": 5.7,
+    "turns": 0.4693418916771567,
+    "rot_reward": 46.492962324370005
+   },
+   {
+    "episode": 4,
+    "hold_s": 2.75,
+    "turns": 0.30288118942373077,
+    "rot_reward": 27.053935632077508
+   },
+   {
+    "episode": 5,
+    "hold_s": 2.9000000000000004,
+    "turns": 0.1121408036469114,
+    "rot_reward": 11.50722684009631
+   }
+  ],
+  "B+tactile, default": [
+   {
+    "episode": 0,
+    "hold_s": 5.45,
+    "turns": 0.5605209029911531,
+    "rot_reward": 47.83922378834395
+   },
+   {
+    "episode": 1,
+    "hold_s": 2.3000000000000003,
+    "turns": 0.1626773895990191,
+    "rot_reward": 13.533895327273498
+   },
+   {
+    "episode": 2,
+    "hold_s": 4.0,
+    "turns": 0.44208276268949276,
+    "rot_reward": 31.91241688226527
+   },
+   {
+    "episode": 3,
+    "hold_s": 3.85,
+    "turns": 0.29856305316008414,
+    "rot_reward": 31.842186757045724
+   },
+   {
+    "episode": 4,
+    "hold_s": 3.0500000000000003,
+    "turns": 0.28538919559743253,
+    "rot_reward": 27.528040937791605
+   },
+   {
+    "episode": 5,
+    "hold_s": 4.0,
+    "turns": 0.23620296830593845,
+    "rot_reward": 24.755442579109154
+   }
+  ],
+  "Soft: B+tactile": [
+   {
+    "episode": 0,
+    "hold_s": 1.75,
+    "turns": 0.06087564729015924,
+    "rot_reward": 8.571798123671032
+   },
+   {
+    "episode": 1,
+    "hold_s": 0.1,
+    "turns": -0.014151483823376863,
+    "rot_reward": -0.5
+   },
+   {
+    "episode": 2,
+    "hold_s": 5.050000000000001,
+    "turns": 0.43032615237580435,
+    "rot_reward": 37.41572215471846
+   },
+   {
+    "episode": 3,
+    "hold_s": 4.9,
+    "turns": 0.505905040781921,
+    "rot_reward": 44.76052424376898
+   },
+   {
+    "episode": 4,
+    "hold_s": 1.25,
+    "turns": 0.12406335442486505,
+    "rot_reward": 10.541086740984868
+   },
+   {
+    "episode": 5,
+    "hold_s": 3.9000000000000004,
+    "turns": 0.3161367053444961,
+    "rot_reward": 30.924336997496855
+   }
+  ],
+  "B+tactile+PPO, default": [
+   {
+    "episode": 0,
+    "hold_s": 13.65,
+    "turns": 1.6595924216056852,
+    "rot_reward": 126.12616218682707
+   },
+   {
+    "episode": 1,
+    "hold_s": 0.7000000000000001,
+    "turns": 0.009959594133217103,
+    "rot_reward": 2.4996631471726496
+   },
+   {
+    "episode": 2,
+    "hold_s": 4.0,
+    "turns": 0.6205792972635467,
+    "rot_reward": 37.14172898757421
+   },
+   {
+    "episode": 3,
+    "hold_s": 17.0,
+    "turns": 2.401580292673401,
+    "rot_reward": 158.0540617513687
+   },
+   {
+    "episode": 4,
+    "hold_s": 1.3,
+    "turns": 0.2099599553930377,
+    "rot_reward": 11.135637438259781
+   },
+   {
+    "episode": 5,
+    "hold_s": 4.6000000000000005,
+    "turns": 0.31017675602865197,
+    "rot_reward": 32.632001837190515
+   }
+  ],
+  "Soft: B+tactile+PPO": [
+   {
+    "episode": 0,
+    "hold_s": 1.05,
+    "turns": 0.0008427308117952035,
+    "rot_reward": 1.2849727110099058
+   },
+   {
+    "episode": 1,
+    "hold_s": 0.15000000000000002,
+    "turns": -0.021240746641116283,
+    "rot_reward": 0.0
+   },
+   {
+    "episode": 2,
+    "hold_s": 11.4,
+    "turns": 1.5412033739580115,
+    "rot_reward": 109.35515573719908
+   },
+   {
+    "episode": 3,
+    "hold_s": 2.85,
+    "turns": 0.19152393488645747,
+    "rot_reward": 16.89515717911898
+   },
+   {
+    "episode": 4,
+    "hold_s": 3.0,
+    "turns": 0.11635047455671194,
+    "rot_reward": 11.789350938209951
+   },
+   {
+    "episode": 5,
+    "hold_s": 2.15,
+    "turns": 0.22383837591537128,
+    "rot_reward": 16.717791205912313
+   }
+  ]
+ }
+}

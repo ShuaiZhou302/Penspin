@@ -123,6 +123,7 @@ docs/
     TOUCH_GAP_MJ.md                   touch gap in MuJoCo: students trained in MuJoCo, perfect vs learned contact mapping
   RUN_LOG.md           full experiment log (10-17 to 10-20 is mostly earlier WuJi reproduction; from 10-22 PenSpin students; from 10-28 SuperDex)
 results/               per-stage result summary JSON (numbers in RUN_LOG and the design docs come from here)
+results/videos/        MuJoCo videos; compare_*.mp4 = side-by-side comparisons of methods with/without (see its README)
 models/                small models: teacher weights (numpy export), f v4/v5/f_M, calibration parameters, f fit results
 code/
   student/             student training code: PenSpin upstream (MIT) + our patches, fully readable
