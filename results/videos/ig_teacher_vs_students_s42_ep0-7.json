@@ -1,0 +1,201 @@
+{
+ "records": {
+  "Teacher (privileged state)": "isaac/runs/record_evalT_seed42_777022.npz",
+  "Student: proprioception + touch": "isaac/runs/record_evalFB_seed42_783809.npz",
+  "Student: proprioception only": "isaac/runs/record_evalP_seed42_777023.npz"
+ },
+ "episodes": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "per_episode": {
+  "Teacher (privileged state)": [
+   {
+    "episode": 0,
+    "hold_s": 19.900000000000002,
+    "turns": 2.214780569076538,
+    "rot_reward": 188.9861297607422
+   },
+   {
+    "episode": 1,
+    "hold_s": 4.2,
+    "turns": 0.2496015876531601,
+    "rot_reward": 24.393287658691406
+   },
+   {
+    "episode": 2,
+    "hold_s": 19.900000000000002,
+    "turns": 2.244224786758423,
+    "rot_reward": 192.92361450195312
+   },
+   {
+    "episode": 3,
+    "hold_s": 1.9000000000000001,
+    "turns": -0.03562645614147186,
+    "rot_reward": -0.4421083927154541
+   },
+   {
+    "episode": 4,
+    "hold_s": 1.55,
+    "turns": 0.26397576928138733,
+    "rot_reward": 14.915184020996094
+   },
+   {
+    "episode": 5,
+    "hold_s": 3.35,
+    "turns": 0.27336716651916504,
+    "rot_reward": 14.660578727722168
+   },
+   {
+    "episode": 6,
+    "hold_s": 19.900000000000002,
+    "turns": 2.1257760524749756,
+    "rot_reward": 192.53431701660156
+   },
+   {
+    "episode": 7,
+    "hold_s": 19.900000000000002,
+    "turns": 2.0805091857910156,
+    "rot_reward": 193.1361083984375
+   }
+  ],
+  "Student: proprioception + touch": [
+   {
+    "episode": 0,
+    "hold_s": 4.0,
+    "turns": 0.4593958854675293,
+    "rot_reward": 35.817909240722656
+   },
+   {
+    "episode": 1,
+    "hold_s": 3.5500000000000003,
+    "turns": 0.03251554071903229,
+    "rot_reward": 5.06661319732666
+   },
+   {
+    "episode": 2,
+    "hold_s": 3.95,
+    "turns": 0.4428354799747467,
+    "rot_reward": 35.648651123046875
+   },
+   {
+    "episode": 3,
+    "hold_s": 1.9000000000000001,
+    "turns": 0.10393917560577393,
+    "rot_reward": 10.400973320007324
+   },
+   {
+    "episode": 4,
+    "hold_s": 0.65,
+    "turns": 0.06005046144127846,
+    "rot_reward": 4.565402507781982
+   },
+   {
+    "episode": 5,
+    "hold_s": 1.7000000000000002,
+    "turns": 0.11718153208494186,
+    "rot_reward": 10.273513793945312
+   },
+   {
+    "episode": 6,
+    "hold_s": 4.55,
+    "turns": 0.40379762649536133,
+    "rot_reward": 38.18873596191406
+   },
+   {
+    "episode": 7,
+    "hold_s": 6.15,
+    "turns": 0.4874671697616577,
+    "rot_reward": 48.41095733642578
+   }
+  ],
+  "Student: proprioception only": [
+   {
+    "episode": 0,
+    "hold_s": 3.85,
+    "turns": 0.3838764727115631,
+    "rot_reward": 32.997337341308594
+   },
+   {
+    "episode": 1,
+    "hold_s": 2.2,
+    "turns": 0.07618541270494461,
+    "rot_reward": 1.0494080781936646
+   },
+   {
+    "episode": 2,
+    "hold_s": 1.35,
+    "turns": 0.03240613266825676,
+    "rot_reward": 2.8965847492218018
+   },
+   {
+    "episode": 3,
+    "hold_s": 0.65,
+    "turns": 0.008442520163953304,
+    "rot_reward": 1.7414138317108154
+   },
+   {
+    "episode": 4,
+    "hold_s": 0.30000000000000004,
+    "turns": 0.04215501993894577,
+    "rot_reward": 2.937077760696411
+   },
+   {
+    "episode": 5,
+    "hold_s": 1.8,
+    "turns": 0.12630493938922882,
+    "rot_reward": 5.248756408691406
+   },
+   {
+    "episode": 6,
+    "hold_s": 1.25,
+    "turns": 0.01869138330221176,
+    "rot_reward": 5.3712053298950195
+   },
+   {
+    "episode": 7,
+    "hold_s": 2.1,
+    "turns": 0.07102476060390472,
+    "rot_reward": 10.204803466796875
+   }
+  ]
+ },
+ "end_card": {
+  "Teacher (privileged state)": {
+   "rot_reward_per_seed": [
+    141.00955200195312,
+    126.98922729492188,
+    140.87367248535156
+   ],
+   "rot_reward": 136.2908172607422,
+   "hold_s": 14.336197916666668,
+   "episodes": 192
+  },
+  "Student: proprioception + touch": {
+   "rot_reward_per_seed": [
+    28.72018814086914,
+    24.95615005493164,
+    23.43187141418457
+   ],
+   "rot_reward": 25.702735900878906,
+   "hold_s": 3.329166666666666,
+   "episodes": 192
+  },
+  "Student: proprioception only": {
+   "rot_reward_per_seed": [
+    15.872974395751953,
+    12.873087882995605,
+    13.710613250732422
+   ],
+   "rot_reward": 14.152225494384766,
+   "hold_s": 2.24296875,
+   "episodes": 192
+  }
+ }
+}
